@@ -22,7 +22,9 @@ window.GALOIS_IMAGENES = {
     // Mundo 1 · Fuentes de Andalucía
     'campina-1-2': 'campina-1-2.webp', 'campina-1-3': 'campina-1-3.webp', 'campina-1-4': 'campina-1-4.webp',
     // Mundo 2 · Carmona
-    'campina-2-2': 'campina-2-2.webp'
+    'campina-2-2': 'campina-2-2.webp',
+    // Mundo 12 · La Campana
+    'campina-12-4': 'campina-12-4.webp', 'campina-12-5': 'campina-12-5.webp', 'campina-12-6': 'campina-12-6.webp'
   },
   fondos: {}
 };

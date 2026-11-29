@@ -218,32 +218,54 @@
       for (var w3 = 0; w3 < 5; w3++) ventana(b, 44 + w3 * 5, 48, 2, 3);
     }],
     santa_maria_campana: [5, 6, function (b, W, H) {
-      // Fachada de la plaza de Andalucía: frontón, reloj y torres asimétricas.
-      var c = '#bca887', cal = '#f4ead8', almagra = '#9f4d40';
-      b.rect(0, 55, W, H - 55, cal);
-      piedra(b, 12, 35, W - 24, H - 35, c);
-      b.rect(0, 61, 10, 2, almagra);
-      b.rect(W - 10, 61, 10, 2, almagra);
-      for (var y = 0; y < 10; y++) b.rect(37 - 2 * y, 25 + y, 6 + 4 * y, 1, c);
-      b.rect(11, 35, W - 22, 3, light(c, .22));
-      [[15, 17, 11], [50, 8, 17]].forEach(function (torre) {
-        var x = torre[0], y = torre[1], ancho = torre[2], cx = x + ancho / 2;
-        piedra(b, x, y, ancho, 30 - y, c);
-        b.rect(x - 1, y, ancho + 2, 2, light(c, .22));
-        b.ellipse(cx, y, ancho / 4, 3, '#ad9d83');
-        b.rect(cx, y - 6, 1, 3, '#675948');
-        puertaArco(b, cx, y + 10, 5, 6, '#453837');
+      // Foto de la ficha municipal: fachada de ladrillo con frontón entre dos torres
+      // desiguales (la derecha, más alta, con chapitel de azulejos), y portada
+      // de dos cuerpos en blanco y almagra con el reloj sobre la puerta.
+      var lad = '#c79a74', ll = light(lad, .12), ls = dark(lad, .16), cal = '#f6efe2', alm = '#b8453a', az = '#3a6ab8';
+      // alas laterales encaladas con fajas de almagra
+      [[0, 14], [W - 14, 14]].forEach(function (a, k) {
+        b.rect(a[0], 58, a[1], H - 58, cal); b.rect(a[0], 58, a[1], 2, alm); b.rect(a[0], 66, a[1], 1, alm);
+        b.rect(k ? a[0] : a[0] + a[1] - 2, 60, 2, H - 60, alm);
+        b.rect(k ? a[0] + 10 : a[0] + 2, 54, 2, 4, alm); b.set(k ? a[0] + 10 : a[0] + 2, 53, cal);
+        b.ellipse(a[0] + 7, 63, 2, 2, alm); b.set(a[0] + 7, 63, cal);
       });
-      puertaArco(b, W / 2, 63, 18, 17, cal);
-      b.ellipse(W / 2, 55, 3, 3, '#5d6364');
-      b.set(W / 2, 54, '#f0ece3');
-      b.rect(27, 64, 26, 3, light(c, .26));
-      [24, 30, 46, 52].forEach(function (x) {
-        b.rect(x, 69, 3, 21, almagra);
-        b.rect(x - 1, 89, 5, 3, light(c, .24));
-      });
-      puertaArco(b, W / 2, H, 15, 26, '#513626');
-      b.rect(23, H - 2, 34, 2, '#8f7c68');
+      // cuerpo de ladrillo
+      b.rect(14, 38, W - 28, H - 38, lad);
+      for (var j = 40; j < H; j += 3) for (var i = 15 + (j % 6 ? 2 : 0); i < W - 14; i += 4) b.set(i, j, ls);
+      b.rect(13, 37, W - 26, 2, ll);
+      [[18, 44], [61, 44]].forEach(function (p) { b.ellipse(p[0], p[1], 2, 2, cal); b.set(p[0], p[1], ls); });
+      [[19, 50], [59, 50]].forEach(function (p) { b.rect(p[0], p[1], 2, 4, '#3a2e2a'); b.rect(p[0] - 1, p[1] - 1, 4, 1, cal); });
+      // frontón triangular
+      for (var y = 0; y < 13; y++) { var pw = 2 + y * 4; b.rect(40 - pw / 2, 25 + y, pw, 1, lad); b.set(40 - pw / 2, 25 + y, ll); b.set(40 + pw / 2 - 1, 25 + y, ll); }
+      b.ellipse(40, 32, 2, 2, ll); b.rect(39, 22, 2, 3, ll);
+      b.rect(26, 33, 2, 2, cal); b.rect(52, 33, 2, 2, cal);
+      // torre izquierda (más baja y estrecha) con cupulín
+      piedra(b, 16, 22, 10, 16, lad); b.rect(15, 22, 12, 2, ll); b.rect(15, 30, 12, 1, ll);
+      puertaArco(b, 21, 30, 4, 6, '#2e2622'); b.rect(20, 27, 2, 2, '#c9902a');
+      b.ellipse(21, 20, 4, 2, ls); b.rect(19, 15, 4, 5, lad); b.ellipse(21, 15, 2, 2, ll); b.rect(21, 11, 1, 3, '#5a4a40');
+      // torre derecha (más alta) con chapitel de azulejos azules y blancos
+      piedra(b, 50, 14, 15, 24, lad); b.rect(49, 14, 17, 2, ll); b.rect(49, 26, 17, 1, ll);
+      b.rect(52, 16, 2, 10, cal); b.rect(61, 16, 2, 10, cal);
+      puertaArco(b, 57.5, 26, 5, 8, '#2e2622'); b.rect(56, 21, 3, 3, '#c9902a');
+      for (var t = 0; t < 8; t++) { var w2 = 12 - t * 1.3; b.rect(57.5 - w2 / 2, 13 - t, w2, 1, t % 2 ? az : cal); }
+      b.rect(57, 3, 1, 3, '#5a4a40'); b.rect(56, 4, 3, 1, '#5a4a40');
+      b.rect(51, 12, 1, 2, cal); b.rect(64, 12, 1, 2, cal);
+      // portada, cuerpo alto: hornacina con el reloj y balconcillo
+      b.rect(28, 46, 24, 24, cal); b.ellipse(40, 47, 12, 6, cal);
+      b.ellipse(40, 47, 9, 4, alm); b.ellipse(40, 47, 7, 3, cal);
+      b.rect(30, 50, 3, 20, alm); b.rect(47, 50, 3, 20, alm);
+      b.rect(26, 48, 2, 22, alm); b.rect(52, 48, 2, 22, alm);
+      b.rect(34, 51, 12, 13, alm); b.rect(35, 52, 10, 12, cal);
+      b.ellipse(40, 57, 4, 4, '#3a3a40'); b.ellipse(40, 57, 3, 3, '#ffffff'); b.rect(40, 55, 1, 3, '#2a2a30'); b.rect(40, 57, 2, 1, '#2a2a30');
+      b.rect(34, 64, 12, 1, alm); for (var r2 = 35; r2 < 46; r2 += 2) b.rect(r2, 65, 1, 3, '#7a3a30'); b.rect(33, 68, 14, 1, alm);
+      [26, 53].forEach(function (x) { b.rect(x, 43, 1, 3, cal); b.set(x, 42, alm); });
+      // cornisa y cuerpo bajo: columnas de almagra pareadas y arco de medio punto
+      b.rect(22, 70, 36, 3, cal); b.rect(22, 72, 36, 1, dark(cal, .15));
+      b.rect(23, 73, 34, 19, cal);
+      [24, 28, 49, 53].forEach(function (x) { b.rect(x, 74, 3, 18, alm); b.rect(x, 74, 1, 18, light(alm, .2)); b.rect(x - 1, 73, 5, 1, dark(cal, .12)); });
+      puertaArco(b, 40, 92, 13, 19, '#b9a48a'); puertaArco(b, 40, 92, 10, 17, '#5a3a24');
+      b.rect(40, 77, 1, 15, '#3e2818'); for (var d = 80; d < 92; d += 3) b.rect(35, d, 10, 1, '#4a3020');
+      b.rect(21, 92, 38, 4, '#ddd2bf'); b.rect(21, 92, 38, 1, '#ffffff');
     }],
     torre_homenaje: [3, 5, function (b, W, H) {
       var c = '#d0aa72'; piedra(b, 4, 8, W - 8, H - 8, c); almenas(b, 4, 8, W - 8, c); b.rect(4, 8, 3, H - 8, dark(c, .12));
