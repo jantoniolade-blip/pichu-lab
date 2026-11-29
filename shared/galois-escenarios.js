@@ -85,6 +85,75 @@
       puertaArco(b, W / 2, H, 18, 26, '#3a2618'); b.rect(W / 2 - 9, H - 14, 18, 1, '#6a4a2a');
       b.rect(W / 2 - 1, 0, 1, 14, '#6a6a6a'); b.rect(W / 2, 0, 9, 6, '#d83a3a'); b.rect(W / 2, 3, 9, 3, '#f2c14e');
     }],
+    monclova: [6, 5, function (b, W, H) {
+      // Torre del homenaje y galería en dos plantas, vistas desde el jardín.
+      var c = '#cb9b70', sombra = '#8f6853';
+      piedra(b, 4, 10, 33, H - 10, c);
+      almenas(b, 4, 10, 33, c);
+      piedra(b, 37, 12, 8, H - 12, sombra);
+      b.rect(4, 11, 41, 2, light(c, .25));
+      puertaArco(b, 22, 46, 9, 14, '#62483a');
+      b.rect(15, 46, 14, 2, '#f0d0a4');
+      for (var i = 15; i < 29; i += 3) b.rect(i, 43, 1, 4, '#533c31');
+      ventana(b, 18, 59, 6, 7);
+      tejas(b, 44, 34, W - 45, 9, '#9c5137');
+      piedra(b, 44, 43, W - 47, H - 43, '#d4ad82');
+      for (var x = 52; x < W - 5; x += 11) {
+        puertaArco(b, x, 58, 7, 11, '#62483a');
+        puertaArco(b, x, H, 8, 17, '#62483a');
+      }
+      b.rect(44, 58, W - 47, 2, '#b88a66');
+    }],
+    puerta_cordoba: [5, 4, function (b, W, H) {
+      // Fachada actual de Echamorro, entre los dos torreones.
+      var c = '#c6a27a', frente = '#e2c9a4';
+      [2, W - 19].forEach(function (x) {
+        piedra(b, x, 18, 17, H - 18, c);
+        almenas(b, x, 18, 17, c);
+        b.rect(x + 13, 19, 4, H - 19, dark(c, .18));
+        b.rect(x, 30, 17, 2, dark(c, .18));
+        ventana(b, x + 6, 38, 3, 8);
+      });
+      piedra(b, 18, 23, W - 36, H - 23, frente);
+      for (var y = 0; y < 9; y++) b.rect(39 - 2 * y, 13 + y, 2 + 4 * y, 1, frente);
+      b.rect(22, 22, W - 44, 3, '#ebd8b9');
+      [22, W - 26].forEach(function (x) {
+        b.rect(x, 27, 4, H - 27, '#f0ddbe');
+        b.rect(x - 1, 26, 6, 2, '#b99b7d');
+        b.rect(x - 1, H - 6, 6, 3, '#b99b7d');
+      });
+      puertaArco(b, W / 2, H, 23, 31, '#ae896b');
+      puertaArco(b, W / 2, H, 17, 27, '#3b2b2b');
+      ventana(b, 38, 25, 4, 6);
+    }],
+    santa_maria_campana: [5, 6, function (b, W, H) {
+      // Fachada de la plaza de Andalucía: frontón, reloj y torres asimétricas.
+      var c = '#bca887', cal = '#f4ead8', almagra = '#9f4d40';
+      b.rect(0, 55, W, H - 55, cal);
+      piedra(b, 12, 35, W - 24, H - 35, c);
+      b.rect(0, 61, 10, 2, almagra);
+      b.rect(W - 10, 61, 10, 2, almagra);
+      for (var y = 0; y < 10; y++) b.rect(37 - 2 * y, 25 + y, 6 + 4 * y, 1, c);
+      b.rect(11, 35, W - 22, 3, light(c, .22));
+      [[15, 17, 11], [50, 8, 17]].forEach(function (torre) {
+        var x = torre[0], y = torre[1], ancho = torre[2], cx = x + ancho / 2;
+        piedra(b, x, y, ancho, 30 - y, c);
+        b.rect(x - 1, y, ancho + 2, 2, light(c, .22));
+        b.ellipse(cx, y, ancho / 4, 3, '#ad9d83');
+        b.rect(cx, y - 6, 1, 3, '#675948');
+        puertaArco(b, cx, y + 10, 5, 6, '#453837');
+      });
+      puertaArco(b, W / 2, 63, 18, 17, cal);
+      b.ellipse(W / 2, 55, 3, 3, '#5d6364');
+      b.set(W / 2, 54, '#f0ece3');
+      b.rect(27, 64, 26, 3, light(c, .26));
+      [24, 30, 46, 52].forEach(function (x) {
+        b.rect(x, 69, 3, 21, almagra);
+        b.rect(x - 1, 89, 5, 3, light(c, .24));
+      });
+      puertaArco(b, W / 2, H, 15, 26, '#513626');
+      b.rect(23, H - 2, 34, 2, '#8f7c68');
+    }],
     torre_homenaje: [3, 5, function (b, W, H) {
       var c = '#d0aa72'; piedra(b, 4, 8, W - 8, H - 8, c); almenas(b, 4, 8, W - 8, c); b.rect(4, 8, 3, H - 8, dark(c, .12));
       ventana(b, W / 2 - 2, 20, 4, 8); ventana(b, W / 2 - 2, 40, 4, 8); puertaArco(b, W / 2, H, 10, 16, '#3a2618');
