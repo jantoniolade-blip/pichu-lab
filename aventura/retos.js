@@ -1,5 +1,5 @@
 /* =====================================================================
-   GALOIS LEGACY · retos matemáticos de las 50 aventuras
+   GALOIS LEGACY · retos matemáticos de las 65 aventuras
    ---------------------------------------------------------------------
    Basados en coleccion/BIBLIA_50_AVENTURAS.md. Cada generador devuelve:
      { texto, respuesta, distractores[], explicacion, pista, numerica, visual }
@@ -321,6 +321,129 @@
     var r1 = ri(1, 3), a1 = ri(2, 5), r2 = r1 + 1, a2 = a1 + ri(2, 4); while (r1 * (r2 + a2) === r2 * (r1 + a1)) a2++;
     var mejor = r1 / (r1 + a1) > r2 / (r2 + a2) ? 'La bolsa A' : 'La bolsa B';
     return q('Para abrir el laberinto hay que sacar bola roja. Bolsa A: ' + r1 + ' rojas y ' + a1 + ' azules. Bolsa B: ' + r2 + ' rojas y ' + a2 + ' azules. ¿Qué bolsa conviene?', mejor, [mejor === 'La bolsa A' ? 'La bolsa B' : 'La bolsa A', 'Da igual', 'La que tenga más bolas rojas'], 'P(roja en A) = ' + r1 + '/' + (r1 + a1) + ' ≈ ' + (r1 / (r1 + a1)).toFixed(2) + '; P(roja en B) = ' + r2 + '/' + (r2 + a2) + ' ≈ ' + (r2 / (r2 + a2)).toFixed(2) + '. No basta con contar las rojas: hay que compararlas con el total.', 'Calcula la probabilidad en cada bolsa.');
+  };
+
+  /* ===================== Utilidades para medidas y decimales ===================== */
+  function r6(x) { return Math.round(x * 1e6) / 1e6; }
+  function dc(n) { n = r6(n); var neg = n < 0, p = String(Math.abs(n)).split('.'); return (neg ? '−' : '') + miles(p[0]) + (p[1] ? ',' + p[1] : ''); }
+  function dq(texto, n, cerca, explicacion, pista, extra) {
+    var ds = [];
+    function add(x) { x = r6(x); if (x !== r6(n) && x >= 0 && ds.indexOf(x) < 0) ds.push(x); }
+    (cerca || []).forEach(add);
+    [n * 10, n / 10, n + 1, n + 0.1, n * 100, n - 1].forEach(function (x) { if (ds.length < 4) add(x); });
+    return q(texto, dc(n), ds.map(dc), explicacion, pista, Object.assign({ numerica: true }, extra || {}));
+  }
+  function R6ok(a, b) { return !igual(a, b); }
+  function dec1() { return ri(11, 99) / 10; }
+
+  /* ===================== MUNDO 11 · Perímetros y áreas (La Luisiana) ===================== */
+  G['11-1'] = function (d) {
+    if (d === 0 && R() < .5) { var l = ri(3, 15) * 5; return num('Una plaza cuadrada de la colonia mide ' + l + ' m de lado. ¿Cuántos metros de cordel hacen falta para rodearla?', 4 * l, [l * l, 2 * l, l + 4], 'El perímetro es la suma de todos los lados. Un cuadrado tiene 4 lados iguales: 4 · ' + l + ' = ' + 4 * l + ' m.', 'Suma los cuatro lados.'); }
+    var a = ri(3, d === 2 ? 25 : 12) * (d === 0 ? 10 : 5), b = ri(2, d === 2 ? 18 : 9) * (d === 0 ? 10 : 5); if (a === b) a += 5;
+    return num('Una manzana rectangular de La Luisiana mide ' + a + ' m de largo y ' + b + ' m de ancho. ¿Cuál es su perímetro?', 2 * (a + b), [a * b, a + b, 2 * a + b], 'Perímetro = suma de los cuatro lados = ' + a + ' + ' + b + ' + ' + a + ' + ' + b + ' = 2 · (' + a + ' + ' + b + ') = ' + 2 * (a + b) + ' m.', 'Un rectángulo tiene dos lados largos y dos cortos.');
+  };
+  G['11-2'] = function (d) {
+    if (R() < .2) return q('Cuadradón dice que el área de una parcela se mide en metros. ¿En qué unidad se mide realmente una superficie?', 'm²', ['m', 'm³', 'km'], 'El área mide superficie: cuántos cuadrados de 1 m de lado caben. Por eso se mide en metros cuadrados (m²). El metro (m) mide longitudes y el m³, volúmenes.', 'Piensa en baldosas cuadradas que cubren el suelo.');
+    var a = ri(3, d === 2 ? 30 : 15), b = ri(2, d === 2 ? 20 : 12); if (a === b) a++;
+    return num('Una suerte de tierra rectangular mide ' + a + ' m × ' + b + ' m. ¿Cuál es su área en m²?', a * b, [2 * (a + b), a + b, a * b * 2], 'Área del rectángulo = base · altura = ' + a + ' · ' + b + ' = ' + a * b + ' m². (El perímetro sería ' + 2 * (a + b) + ' m: no hay que confundirlos).', 'Multiplica el largo por el ancho.');
+  };
+  G['11-3'] = function (d) {
+    if (d === 2 && R() < .5) { var B = ri(6, 14) * 2, b2 = ri(2, B / 2 - 1) * 2, h2 = ri(3, 10); return num('Una ventana de la casa de postas tiene forma de trapecio: bases de ' + B + ' dm y ' + b2 + ' dm, y altura de ' + h2 + ' dm. ¿Cuál es su área en dm²?', (B + b2) / 2 * h2, [(B + b2) * h2, B * b2, B + b2 + h2], 'Área del trapecio = (base mayor + base menor) / 2 · altura = (' + B + ' + ' + b2 + ') / 2 · ' + h2 + ' = ' + (B + b2) / 2 + ' · ' + h2 + ' = ' + (B + b2) / 2 * h2 + ' dm².', 'Haz la media de las dos bases y multiplica por la altura.'); }
+    var base = ri(2, 12) * 2, h = ri(3, d === 0 ? 8 : 15);
+    return num('El frontón de la casa de postas es un triángulo de base ' + base + ' m y altura ' + h + ' m. ¿Cuál es su área en m²?', base * h / 2, [base * h, base + h, base * h * 2], 'Área del triángulo = base · altura / 2 = ' + base + ' · ' + h + ' / 2 = ' + base * h / 2 + ' m². Un triángulo es la mitad de un rectángulo con su misma base y altura.', 'Calcula base por altura y divide entre 2.');
+  };
+  G['11-4'] = function (d) {
+    var A = ri(8, d === 2 ? 20 : 14), Bb = ri(6, d === 2 ? 16 : 12), a = ri(2, A - 4), b = ri(2, Bb - 3), area = A * Bb - a * b;
+    if (d === 2 && R() < .4) return num('El huerto en forma de L es un rectángulo de ' + A + ' m × ' + Bb + ' m al que le falta una esquina de ' + a + ' m × ' + b + ' m. ¿Cuántos metros de valla rodean el huerto?', 2 * (A + Bb), [2 * (A + Bb) - 2 * (a + b), area, 2 * (A + Bb) + 2 * (a + b)], 'Curiosidad: al quitar una esquina, los dos lados que desaparecen se sustituyen por dos lados iguales hacia dentro. El perímetro de la L es el mismo que el del rectángulo: 2 · (' + A + ' + ' + Bb + ') = ' + 2 * (A + Bb) + ' m.', 'Dibuja la L y recorre su borde lado a lado.');
+    return num('El huerto en forma de L es un rectángulo de ' + A + ' m × ' + Bb + ' m al que le falta una esquina de ' + a + ' m × ' + b + ' m. ¿Cuál es el área del huerto en m²?', area, [A * Bb, A * Bb + a * b, 2 * (A + Bb)], 'Se calcula el rectángulo completo y se resta la esquina que falta: ' + A + ' · ' + Bb + ' − ' + a + ' · ' + b + ' = ' + A * Bb + ' − ' + a * b + ' = ' + area + ' m².', 'Rectángulo grande menos el trozo que falta.');
+  };
+  G['11-5'] = function (d, fase) {
+    if (fase === 1) return pick([
+      function () { return q('Perímetrax pregunta: para saber cuánta valla hace falta alrededor de la plaza, ¿qué hay que calcular?', 'El perímetro', ['El área', 'El volumen', 'La diagonal'], 'La valla rodea la plaza: es una longitud, el contorno. Eso es el perímetro, y se mide en metros.', '¿La valla cubre el suelo o lo rodea?'); },
+      function () { return q('Perímetrax pregunta: para saber cuántas baldosas cubren la plaza, ¿qué hay que calcular?', 'El área', ['El perímetro', 'La altura', 'El número de lados'], 'Las baldosas cubren la superficie: hay que calcular el área, que se mide en unidades cuadradas (m²).', '¿Las baldosas rodean o cubren?'); }
+    ])();
+    if (fase === 2) { var a = ri(4, 10) * 2, b = ri(3, 9), h = ri(2, 6), s = a * b + a * h / 2; return num('La casa del colono es un rectángulo de ' + a + ' m × ' + b + ' m coronado por un tejado triangular de base ' + a + ' m y altura ' + h + ' m. ¿Cuál es el área total de la fachada en m²?', s, [a * b + a * h, a * b, 2 * (a + b) + h], 'Se suman las dos figuras: rectángulo ' + a + ' · ' + b + ' = ' + a * b + ' m² y triángulo ' + a + ' · ' + h + ' / 2 = ' + a * h / 2 + ' m². Total: ' + s + ' m².', 'Descompón la fachada en un rectángulo y un triángulo.'); }
+    var x = ri(3, 12) * 5, y = ri(2, 8) * 5, p = ri(2, d ? 6 : 3), t = 2 * (x + y) * p;
+    return num('Hay que vallar una suerte de ' + x + ' m × ' + y + ' m. Cada metro de valla cuesta ' + p + ' €. ¿Cuánto cuesta vallarla entera?', t, [x * y * p, (x + y) * p, 2 * (x + y)], 'Primero el perímetro: 2 · (' + x + ' + ' + y + ') = ' + 2 * (x + y) + ' m. Después el coste: ' + 2 * (x + y) + ' · ' + p + ' = ' + t + ' €. La valla rodea la parcela: es perímetro, no área.', 'Calcula los metros de valla y multiplica por el precio.');
+  };
+
+  /* ===================== MUNDO 12 · Medida (La Campana) ===================== */
+  var UNI = { l: ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'], m: ['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg'], c: ['kl', 'hl', 'dal', 'l', 'dl', 'cl', 'ml'] };
+  function conv(v, tipo, de, a) { var L = UNI[tipo]; return r6(v * Math.pow(10, L.indexOf(a) - L.indexOf(de))); }
+  function convQ(texto, v, tipo, de, a, pista) {
+    var r = conv(v, tipo, de, a), k = UNI[tipo].indexOf(a) - UNI[tipo].indexOf(de), f = Math.pow(10, Math.abs(k));
+    return dq(texto, r, [r * 10, r / 10, k > 0 ? v / f : v * f, r * 100], 'De ' + de + ' a ' + a + ' hay ' + Math.abs(k) + ' escalón' + (Math.abs(k) > 1 ? 'es' : '') + ' en la escalera de unidades: se ' + (k > 0 ? 'multiplica' : 'divide') + ' por ' + miles(f) + '. ' + dc(v) + ' ' + de + ' = ' + dc(r) + ' ' + a + '.', pista || 'Cada escalón de la escalera de unidades vale 10.');
+  }
+  G['12-1'] = function (d) {
+    if (d === 0) { var k = ri(2, 9); return convQ('Las pesas del mercado: ¿cuántos gramos son ' + k + ' kg?', k, 'm', 'kg', 'g', '1 kg = 1000 g.'); }
+    if (d === 1 || R() < .5) { var v = dec1(); return convQ('La balanza marca ' + dc(v) + ' kg de trigo. ¿Cuántos gramos son?', v, 'm', 'kg', 'g', '1 kg = 1000 g: la coma se mueve tres lugares a la derecha.'); }
+    var g = ri(1, 19) * 50; return convQ('Un saco de garbanzos pesa ' + g + ' g. ¿Cuántos kilos son?', g, 'm', 'g', 'kg', 'Para pasar de gramos a kilos se divide entre 1000.');
+  };
+  G['12-2'] = function (d) {
+    var o = pick(d === 0 ? [['m', 'cm', ri(2, 9)], ['km', 'm', ri(2, 9)], ['cm', 'mm', ri(2, 30)]] : d === 1 ? [['m', 'cm', dec1()], ['cm', 'm', ri(12, 480)], ['km', 'm', dec1()], ['mm', 'cm', ri(15, 95)]] : [['dam', 'dm', dec1()], ['hm', 'm', ri(2, 40) / 10], ['mm', 'm', ri(150, 2500)], ['cm', 'km', ri(2, 9) * 10000]]);
+    return convQ('Centimetrín ha cortado el cordel del campanero: un trozo mide ' + dc(o[2]) + ' ' + o[0] + '. ¿Cuánto mide en ' + o[1] + '?', o[2], 'l', o[0], o[1]);
+  };
+  G['12-3'] = function (d) {
+    if (d === 2 && R() < .5) { var m = ri(2, 9), c = ri(5, 95); return dq('La espadaña necesita un sillar de ' + m + ' m y otro de ' + c + ' cm. ¿Cuántos metros miden juntos?', r6(m + c / 100), [m + c, r6(m + c / 10), r6(m * 100 + c)], 'Primero se pasa todo a la misma unidad: ' + c + ' cm = ' + dc(c / 100) + ' m. Luego se suma: ' + m + ' + ' + dc(c / 100) + ' = ' + dc(m + c / 100) + ' m.', 'No se pueden sumar metros y centímetros sin convertir antes.'); }
+    var km = d === 0 ? ri(1, 5) : dec1(), mt = ri(1, 9) * (d === 0 ? 100 : 50), tot = r6(km * 1000 + mt);
+    return dq('El camino hasta la espadaña mide ' + dc(km) + ' km y luego ' + mt + ' m más. ¿Cuántos metros son en total?', tot, [r6(km + mt), r6(km * 100 + mt), r6(km * 1000 + mt * 10)], 'Se pasan los kilómetros a metros: ' + dc(km) + ' km = ' + dc(km * 1000) + ' m. Después se suma: ' + dc(km * 1000) + ' + ' + mt + ' = ' + dc(tot) + ' m.', 'Convierte primero los km a metros (× 1000).');
+  };
+  G['12-4'] = function (d) {
+    if (d >= 1 && R() < .25) return q('Unidad Perdida pregunta: ¿cuánta agua cabe en un cubo de 1 dm de arista (1 dm³)?', '1 l', ['1 ml', '10 l', '1 kl'], 'Un decímetro cúbico equivale exactamente a un litro: 1 dm³ = 1 l. Un brik de leche de un litro ocupa más o menos eso.', 'Un litro de leche ocupa un cubo de unos 10 cm de lado.');
+    var o = pick(d === 0 ? [['l', 'ml', ri(2, 9)], ['l', 'cl', ri(2, 9)]] : [['ml', 'l', ri(5, 95) * 100], ['l', 'ml', dec1()], ['cl', 'l', ri(25, 150)], ['hl', 'l', dec1()], ['dl', 'cl', ri(2, 30)]]);
+    return convQ('Centimetrín ha vaciado una tinaja de aceite: tenía ' + dc(o[2]) + ' ' + o[0] + '. ¿Cuántos ' + o[1] + ' son?', o[2], 'c', o[0], o[1]);
+  };
+  G['12-5'] = function (d, fase) {
+    if (fase === 1) return pick([
+      function () { return q('Unidad Perdida pregunta: ¿cuántas veces cabe un metro en un decámetro?', '10', ['100', '1000', '2'], 'En el sistema métrico decimal cada unidad es 10 veces la inmediatamente menor: 1 dam = 10 m, 1 hm = 100 m, 1 km = 1000 m.', '«Deca» significa diez.'); },
+      function () { return q('Para pasar de una unidad a la inmediatamente MENOR (por ejemplo, de m a dm), ¿qué se hace?', 'Multiplicar por 10', ['Dividir entre 10', 'Multiplicar por 100', 'Sumar 10'], 'Bajar un escalón en la escalera de unidades es pasar a una unidad más pequeña: el número se hace 10 veces mayor. 3 m = 30 dm.', 'Si la unidad es más pequeña, necesitas más unidades.'); }
+    ])();
+    if (fase === 2) { var h = ri(1, 6), da = ri(1, 9), m = ri(1, 9), t = h * 100 + da * 10 + m; return num('Para afinar la campana: ' + h + ' hm + ' + da + ' dam + ' + m + ' m = ? m', t, [h + da + m, h * 10 + da * 10 + m, h * 1000 + da * 10 + m], 'Se pasa todo a metros: ' + h + ' hm = ' + h * 100 + ' m y ' + da + ' dam = ' + da * 10 + ' m. Total: ' + h * 100 + ' + ' + da * 10 + ' + ' + m + ' = ' + t + ' m.', '1 hm = 100 m y 1 dam = 10 m.'); }
+    if (d >= 1 && R() < .5) { var ha = ri(2, 9); return num('El cortijo de La Campana tiene ' + ha + ' hectáreas de girasol. Sabiendo que 1 ha = 10 000 m², ¿cuántos m² son?', ha * 10000, [ha * 1000, ha * 100, ha * 100000], ha + ' · 10 000 = ' + miles(ha * 10000) + ' m². Una hectárea es un cuadrado de 100 m de lado: 100 · 100 = 10 000 m².', 'Multiplica por 10 000.'); }
+    var m2 = ri(2, 9); return num('El suelo del campanario mide ' + m2 + ' m². ¿Cuántos dm² son?', m2 * 100, [m2 * 10, m2 * 1000, m2], 'En las unidades de superficie cada escalón vale 100, no 10: 1 m² = 10 dm · 10 dm = 100 dm². ' + m2 + ' m² = ' + m2 * 100 + ' dm².', 'Un cuadrado de 1 m de lado tiene 10 dm de lado.');
+  };
+
+  /* ===================== MUNDO 13 · Números decimales (Lantejuela) ===================== */
+  G['13-1'] = function (d) {
+    var e = ri(0, 4), v = [];
+    var cand = [r6(e + ri(1, 9) / 10), r6(e + ri(10, 99) / 100), r6(e + ri(100, 999) / 1000), r6(e + ri(1, 9) / 10 + ri(1, 9) / 1000)];
+    cand.forEach(function (x) { if (v.indexOf(x) < 0 && v.length < 3) v.push(x); });
+    while (v.length < 3) { var x = r6(e + ri(1, 99) / 100); if (v.indexOf(x) < 0) v.push(x); }
+    var s = v.slice().sort(function (a, b) { return a - b; }), f = function (arr) { return arr.map(dc).join(' < '); };
+    if (d === 0) return q('La guarda midió el agua en tres puntos: ' + v.map(dc).join(' m; ') + ' m. ¿Cuál es la medida MAYOR?', dc(s[2]), [dc(s[0]), dc(s[1])], 'Se compara la parte entera y después las cifras decimales una a una: décimas, centésimas, milésimas. Tener más cifras no significa ser mayor. La mayor es ' + dc(s[2]) + '.', 'Compara primero las décimas.');
+    var perms = [[0, 2, 1], [1, 0, 2], [2, 1, 0], [1, 2, 0], [2, 0, 1]].map(function (pp) { return f(pp.map(function (i) { return s[i]; })); });
+    return q('Ordena de menor a mayor las mediciones de la libreta: ' + v.map(dc).join('; '), f(s), perms, 'Se comparan las décimas, luego las centésimas y luego las milésimas (se pueden añadir ceros a la derecha para igualar: ' + s.map(function (x) { return x.toFixed(3).replace('.', ','); }).join(', ') + '). Orden: ' + f(s) + '.', 'Iguala el número de decimales añadiendo ceros.');
+  };
+  G['13-2'] = function (d) {
+    var a, b, resta = R() < .55;
+    if (d === 0) { a = ri(11, 49) / 10; b = ri(1, 9) / 10; }
+    else if (d === 1) { a = ri(101, 499) / 100; b = ri(11, 99) / 100; }
+    else { a = ri(3, 9); b = ri(11, 199) / 100; }
+    a = r6(a); b = r6(b); if (resta && b > a) { var t = a; a = b; b = t; }
+    var r = resta ? r6(a - b) : r6(a + b), mal = resta ? r6(a - b * 10) : r6(a + b / 10);
+    return dq('El nivel de la laguna era de ' + dc(a) + ' m y ' + (resta ? 'ha bajado ' : 'ha subido ') + dc(b) + ' m. ¿Cuál es el nivel ahora?', r, [resta ? r6(a + b) : r6(a - b), mal, r6(r + 0.1), r6(r - 0.01)], 'Se colocan las comas en columna (unidades con unidades, décimas con décimas...) y se ' + (resta ? 'resta' : 'suma') + ': ' + dc(a) + (resta ? ' − ' : ' + ') + dc(b) + ' = ' + dc(r) + ' m.', 'Escribe los números uno debajo del otro con las comas alineadas.');
+  };
+  G['13-3'] = function (d) {
+    var k = pick(d === 0 ? [10, 100] : [10, 100, 1000]), por = R() < .5, n = r6(ri(101, 9999) / pick([10, 100, 1000])), r = por ? r6(n * k) : r6(n / k), z0 = String(k).length - 1;
+    return dq('Un tablón del observatorio mide ' + dc(n) + ' dm. ¿Cuánto da ' + dc(n) + (por ? ' × ' : ' : ') + miles(k) + '?', r, [por ? r6(n / k) : r6(n * k), por ? r6(n * k / 10) : r6(n / k * 10), por ? r6(n * k * 10) : r6(n / k / 10)], 'Al ' + (por ? 'multiplicar' : 'dividir') + ' por ' + miles(k) + ' la coma se mueve ' + z0 + ' lugar' + (z0 > 1 ? 'es' : '') + ' hacia la ' + (por ? 'derecha' : 'izquierda') + ' (tantos como ceros tiene ' + miles(k) + '): ' + dc(r) + '.', (por ? 'Multiplicar' : 'Dividir') + ' por ' + miles(k) + ': cuenta los ceros.');
+  };
+  G['13-4'] = function (d) {
+    if (d >= 1 && R() < .4) {
+      var n = r6(ri(1, 9) + ri(10, 99) / 100 + ri(1, 9) / 1000), dec = pick(d === 2 ? [1, 2] : [1]), p = Math.pow(10, dec), r = r6(Math.round(n * p) / p), tr = r6(Math.floor(n * p) / p), alt = tr === r ? r6(Math.ceil(n * p) / p) : tr;
+      var fx = function (x) { return x.toFixed(dec).replace('.', ','); }, ent = String(Math.round(n));
+      return q('La profundidad media de la laguna es ' + dc(n) + ' m. Redondea ' + dc(n) + ' a las ' + (dec === 1 ? 'décimas' : 'centésimas') + '.', fx(r), [fx(alt), dc(n)].concat(R6ok(ent, fx(r)) ? [ent] : []), 'Se mira la cifra siguiente a las ' + (dec === 1 ? 'décimas' : 'centésimas') + ': si es 5 o más, se sube una unidad; si es menor que 5, se deja igual. ' + dc(n) + ' → ' + fx(r) + '.', 'Fíjate en la cifra de la derecha de la que redondeas.', { numerica: true });
+    }
+    var a = r6(ri(11, 99) / 10), b = d === 0 ? ri(2, 9) : r6(ri(11, 39) / 10), r2 = r6(a * b);
+    return dq('Cada flamenco del grupo come ' + dc(a) + ' kg de alimento por semana. ¿Cuánto comen ' + (d === 0 ? b + ' flamencos' : 'en ' + dc(b) + ' semanas un flamenco') + '? Calcula ' + dc(a) + ' × ' + dc(b) + '.', r2, [r6(r2 * 10), r6(r2 / 10), r6(a + b)], 'Se multiplica como si no hubiera comas y después se ponen en el resultado tantas cifras decimales como tienen entre los dos factores: ' + dc(a) + ' × ' + dc(b) + ' = ' + dc(r2) + '.', 'Multiplica sin comas y cuenta los decimales al final.');
+  };
+  G['13-5'] = function (d, fase) {
+    if (fase === 1) return pick([
+      function () { return q('Coma Flotante pregunta: al DIVIDIR un número entre 100, ¿qué le pasa a la coma?', 'Se mueve dos lugares a la izquierda', ['Se mueve dos lugares a la derecha', 'Se mueve un lugar a la izquierda', 'No se mueve'], 'Dividir entre 100 hace el número cien veces más pequeño: la coma se desplaza dos lugares hacia la izquierda. 45,6 : 100 = 0,456.', 'Dividir hace el número más pequeño.'); },
+      function () { return q('Coma Flotante dice que 0,7 es menor que 0,65 «porque 7 es menor que 65». ¿Qué responde Galois?', '0,7 es mayor, porque 0,70 > 0,65', ['Tiene razón: 0,7 < 0,65', 'Son iguales', 'No se pueden comparar'], 'Para comparar se iguala el número de decimales: 0,7 = 0,70 y 70 centésimas son más que 65 centésimas. Por tanto 0,7 > 0,65.', 'Añade un cero a 0,7.'); }
+    ])();
+    if (fase === 2) { var a = r6(ri(11, 99) / 10), b = r6(ri(11, 99) / 100), r = r6((a + b) * 10); return dq('Para salir de la laguna: (' + dc(a) + ' + ' + dc(b) + ') × 10 = ?', r, [r6(a + b), r6(a + b * 10), r6((a + b) * 100)], 'Primero el paréntesis: ' + dc(a) + ' + ' + dc(b) + ' = ' + dc(a + b) + '. Después × 10: la coma se mueve un lugar a la derecha → ' + dc(r) + '.', 'Resuelve primero el paréntesis.'); }
+    var n = ri(4, 12), pr = r6(ri(15, 95) / 100), tot = r6(n * pr);
+    return dq('En la reserva, cada prismático se alquila por ' + dc(pr) + ' € la hora. Un grupo de ' + n + ' alumnos alquila uno cada uno durante una hora. ¿Cuánto pagan en total?', tot, [r6(tot * 10), r6(n + pr), r6(tot / 10)], n + ' × ' + dc(pr) + ' = ' + dc(tot) + ' €. Se multiplica sin la coma (' + n + ' × ' + Math.round(pr * 100) + ' = ' + Math.round(tot * 100) + ') y se ponen dos decimales.', 'Multiplica el precio por el número de alumnos.');
   };
 
   /* ---------- API ---------- */

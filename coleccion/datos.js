@@ -1,6 +1,6 @@
-/* Galois Legacy · 10 mundos, 50 aventuras detalladas, 60 cartas culturales. */
+/* Galois Legacy · 13 mundos, 65 aventuras detalladas, 78 cartas culturales. */
 window.GALOIS_CAMPINA={
-  "version": 2,
+  "version": 3,
   "fuente": "Diseño original educativo; referencias culturales contrastadas",
   "mundos": [
     {
@@ -12,8 +12,8 @@ window.GALOIS_CAMPINA={
         "potenciator",
         "radicosmico"
       ],
-      "x": 12,
-      "y": 28,
+      "x": 58,
+      "y": 44,
       "sinopsis": "Los planos de los alarifes han perdido las reglas de las potencias.",
       "aventuras": [
         {
@@ -89,8 +89,8 @@ window.GALOIS_CAMPINA={
         "multiplax",
         "primox"
       ],
-      "x": 31,
-      "y": 19,
+      "x": 37,
+      "y": 50,
       "sinopsis": "Cada puerta de las murallas se abre con múltiplos y números primos.",
       "aventuras": [
         {
@@ -166,8 +166,8 @@ window.GALOIS_CAMPINA={
         "negatron",
         "parentesis_maldito"
       ],
-      "x": 51,
-      "y": 30,
+      "x": 87,
+      "y": 22,
       "sinopsis": "Las torres ocultan un ascensor de números positivos y negativos.",
       "aventuras": [
         {
@@ -243,8 +243,8 @@ window.GALOIS_CAMPINA={
         "denominadoron",
         "simplifract"
       ],
-      "x": 72,
-      "y": 20,
+      "x": 50,
+      "y": 71,
       "sinopsis": "Las cosechas y los mosaicos exigen repartir el todo en partes.",
       "aventuras": [
         {
@@ -320,8 +320,8 @@ window.GALOIS_CAMPINA={
         "senor_escala",
         "porcentajin"
       ],
-      "x": 88,
-      "y": 34,
+      "x": 93,
+      "y": 62,
       "sinopsis": "Desde el castillo se reconstruyen planos y rutas a escala.",
       "aventuras": [
         {
@@ -397,8 +397,8 @@ window.GALOIS_CAMPINA={
         "incognita_x",
         "polinomio_mutante"
       ],
-      "x": 12,
-      "y": 69,
+      "x": 83,
+      "y": 83,
       "sinopsis": "Inscripciones antiguas esconden expresiones algebraicas.",
       "aventuras": [
         {
@@ -474,8 +474,8 @@ window.GALOIS_CAMPINA={
         "equilibrius",
         "despejador_oscuro"
       ],
-      "x": 33,
-      "y": 58,
+      "x": 11,
+      "y": 56,
       "sinopsis": "La balanza del viejo puente solo responde a ecuaciones equilibradas.",
       "aventuras": [
         {
@@ -551,8 +551,8 @@ window.GALOIS_CAMPINA={
         "pendientor",
         "parabola_vortice"
       ],
-      "x": 53,
-      "y": 72,
+      "x": 26,
+      "y": 80,
       "sinopsis": "Las ruedas hidráulicas siguen el ritmo de las gráficas.",
       "aventuras": [
         {
@@ -628,8 +628,8 @@ window.GALOIS_CAMPINA={
         "mediana_traviesa",
         "grafico_tramposo"
       ],
-      "x": 73,
-      "y": 60,
+      "x": 12,
+      "y": 27,
       "sinopsis": "En el anfiteatro se investigan datos y gráficos engañosos.",
       "aventuras": [
         {
@@ -705,8 +705,8 @@ window.GALOIS_CAMPINA={
         "dado_caotico",
         "ruleta_imposible"
       ],
-      "x": 87,
-      "y": 79,
+      "x": 22,
+      "y": 59,
       "sinopsis": "El laberinto final se resuelve calculando posibilidades.",
       "aventuras": [
         {
@@ -767,6 +767,237 @@ window.GALOIS_CAMPINA={
       ],
       "jefe": "ruleta_imposible",
       "cartaLegendaria": "campina-10-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
+    },
+    {
+      "id": 11,
+      "nombre": "Las Suertes de los Colonos",
+      "lugar": "La Luisiana",
+      "tema": "Perímetros y áreas",
+      "enemigos": [
+        "cuadradon",
+        "perimetrax"
+      ],
+      "x": 72,
+      "y": 28,
+      "sinopsis": "Perímetrax ha arrancado las estacas que marcaban las suertes de tierra de los colonos y nadie sabe ya cuánto mide cada parcela.",
+      "aventuras": [
+        {
+          "id": "11-1",
+          "etapa": 1,
+          "nombre": "Las calles en cuadrícula",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Exploración",
+          "historia": "Recorre la traza en cuadrícula de La Luisiana y recoge las estacas de los agrimensores.",
+          "reto": "Calcula el perímetro de una manzana rectangular de 60 m × 40 m.",
+          "mecanica": "Recorrer el contorno de las manzanas",
+          "carta": "campina-11-1"
+        },
+        {
+          "id": "11-2",
+          "etapa": 2,
+          "nombre": "Las suertes de tierra",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Combate matemático",
+          "historia": "Cuadradón mezcla los metros con los metros cuadrados para quedarse con las parcelas.",
+          "reto": "Calcula el área de una parcela rectangular de 12 m × 7 m.",
+          "mecanica": "Elegir la parcela con el área correcta",
+          "carta": "campina-11-2"
+        },
+        {
+          "id": "11-3",
+          "etapa": 3,
+          "nombre": "La casa de postas",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Construcción",
+          "historia": "Reconstruye la casa de postas del Camino Real midiendo sus fachadas y frontones.",
+          "reto": "Calcula el área de un frontón triangular de base 10 m y altura 6 m.",
+          "mecanica": "Completar la fachada pieza a pieza",
+          "carta": "campina-11-3"
+        },
+        {
+          "id": "11-4",
+          "etapa": 4,
+          "nombre": "El huerto del colono",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Minijefe",
+          "historia": "Cuadradón ha juntado varias parcelas en un huerto con forma de L.",
+          "reto": "Calcula el área de una figura en L descomponiéndola en dos rectángulos.",
+          "mecanica": "Descomponer figuras compuestas",
+          "carta": "campina-11-4"
+        },
+        {
+          "id": "11-5",
+          "etapa": 5,
+          "nombre": "La plaza mayor de la colonia",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Jefe",
+          "historia": "Perímetrax encierra la plaza en un laberinto de lindes.",
+          "reto": "Distingue perímetro y área, resuelve una figura compuesta y calcula el coste de vallar una parcela.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-11-5"
+        }
+      ],
+      "jefe": "perimetrax",
+      "cartaLegendaria": "campina-11-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
+    },
+    {
+      "id": 12,
+      "nombre": "El Campanario de las Medidas",
+      "lugar": "La Campana",
+      "tema": "Medida: sistema métrico decimal",
+      "enemigos": [
+        "centimetrin",
+        "unidad_perdida"
+      ],
+      "x": 52,
+      "y": 17,
+      "sinopsis": "Unidad Perdida ha desafinado la gran campana mezclando metros, litros y kilos. Solo quien sepa cambiar de unidad podrá volver a tocarla.",
+      "aventuras": [
+        {
+          "id": "12-1",
+          "etapa": 1,
+          "nombre": "Las pesas del mercado",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Exploración",
+          "historia": "Recupera las pesas de la balanza del campanario y ordena las masas del mercado.",
+          "reto": "¿Cuántos gramos son 2,5 kg?",
+          "mecanica": "Ordenar pesas en la balanza",
+          "carta": "campina-12-1"
+        },
+        {
+          "id": "12-2",
+          "etapa": 2,
+          "nombre": "El cordel del campanero",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Combate matemático",
+          "historia": "Centimetrín corta el cordel de la campana en trozos de unidades distintas.",
+          "reto": "Expresa 3,4 m en centímetros.",
+          "mecanica": "Elegir el trozo de cordel correcto",
+          "carta": "campina-12-2"
+        },
+        {
+          "id": "12-3",
+          "etapa": 3,
+          "nombre": "La espadaña",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Construcción",
+          "historia": "Reconstruye la espadaña sumando medidas expresadas en unidades diferentes.",
+          "reto": "Calcula 1,2 km + 350 m en metros.",
+          "mecanica": "Apilar sillares con medidas convertidas",
+          "carta": "campina-12-3"
+        },
+        {
+          "id": "12-4",
+          "etapa": 4,
+          "nombre": "Las tinajas de aceite",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Minijefe",
+          "historia": "Centimetrín vacía las tinajas del cortijo y mezcla litros con mililitros.",
+          "reto": "¿Cuántos litros son 2 500 ml?",
+          "mecanica": "Llenar tinajas sin derramar",
+          "carta": "campina-12-4"
+        },
+        {
+          "id": "12-5",
+          "etapa": 5,
+          "nombre": "El toque de campana",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Jefe",
+          "historia": "Unidad Perdida desafina el toque de la gran campana.",
+          "reto": "Descubre que cada unidad es diez veces la siguiente, convierte medidas mezcladas y aplica las unidades de superficie.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-12-5"
+        }
+      ],
+      "jefe": "unidad_perdida",
+      "cartaLegendaria": "campina-12-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
+    },
+    {
+      "id": 13,
+      "nombre": "Las Lagunas Escondidas",
+      "lugar": "Lantejuela",
+      "tema": "Números decimales",
+      "enemigos": [
+        "decimalin",
+        "coma_flotante"
+      ],
+      "x": 70,
+      "y": 61,
+      "sinopsis": "Coma Flotante ha movido las comas de las mediciones de las lagunas: ya nadie sabe cuánta agua queda ni cuántas aves han llegado.",
+      "aventuras": [
+        {
+          "id": "13-1",
+          "etapa": 1,
+          "nombre": "Las libretas de la guarda",
+          "objetivo": "Números decimales",
+          "tipo": "Exploración",
+          "historia": "Recupera las hojas de las libretas de la reserva y ordena las mediciones.",
+          "reto": "Ordena 2,35; 2,5 y 2,305 de menor a mayor.",
+          "mecanica": "Ordenar marcas en la regla del nivel",
+          "carta": "campina-13-1"
+        },
+        {
+          "id": "13-2",
+          "etapa": 2,
+          "nombre": "El nivel del agua",
+          "objetivo": "Números decimales",
+          "tipo": "Combate matemático",
+          "historia": "Decimalín sube y baja el nivel de la laguna a su antojo.",
+          "reto": "Si el agua mide 1,45 m y baja 0,38 m, ¿cuánto mide ahora?",
+          "mecanica": "Sumar y restar alineando las comas",
+          "carta": "campina-13-2"
+        },
+        {
+          "id": "13-3",
+          "etapa": 3,
+          "nombre": "El observatorio de aves",
+          "objetivo": "Números decimales",
+          "tipo": "Construcción",
+          "historia": "Reconstruye el observatorio con tablones medidos en decimales.",
+          "reto": "Calcula 3,07 × 100 y 45,2 : 10.",
+          "mecanica": "Mover la coma para cortar tablones",
+          "carta": "campina-13-3"
+        },
+        {
+          "id": "13-4",
+          "etapa": 4,
+          "nombre": "El censo de flamencos",
+          "objetivo": "Números decimales",
+          "tipo": "Minijefe",
+          "historia": "Decimalín revuelve las cuentas del censo de aves.",
+          "reto": "Multiplica 2,4 × 1,5 y redondea 3,476 a las décimas.",
+          "mecanica": "Contar aves con prismáticos",
+          "carta": "campina-13-4"
+        },
+        {
+          "id": "13-5",
+          "etapa": 5,
+          "nombre": "La gran laguna",
+          "objetivo": "Números decimales",
+          "tipo": "Jefe",
+          "historia": "Coma Flotante se esconde en medio de la gran laguna.",
+          "reto": "Descubre la regla para mover la coma, opera con decimales y resuelve un problema de la reserva.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-13-5"
+        }
+      ],
+      "jefe": "coma_flotante",
+      "cartaLegendaria": "campina-13-6",
       "jefeFases": [
         "Descubrir la regla matemática",
         "Resolver el desafío",
@@ -1374,6 +1605,186 @@ window.GALOIS_CAMPINA={
       "descripcion": "Obra del arquitecto Aníbal González para la Exposición Iberoamericana de 1929. Sus bancos de azulejos representan las provincias de España.",
       "rareza": "legendaria",
       "color": "#b8779b"
+    },
+    {
+      "id": "campina-11-1",
+      "mundo": 11,
+      "etapa": 1,
+      "nombre": "Traza en cuadrícula",
+      "categoria": "patrimonio",
+      "descripcion": "La Luisiana se trazó en el siglo XVIII con calles rectas que se cruzan en ángulo recto. Es un urbanismo planificado, propio del espíritu de la Ilustración.",
+      "rareza": "comun",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-2",
+      "mundo": 11,
+      "etapa": 2,
+      "nombre": "Colonos de Centroeuropa",
+      "categoria": "historia",
+      "descripcion": "Las Nuevas Poblaciones de Andalucía se fundaron en tiempos de Carlos III con familias llegadas de Centroeuropa. Cada familia recibió una «suerte»: un lote de tierra para cultivar.",
+      "rareza": "comun",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-3",
+      "mundo": 11,
+      "etapa": 3,
+      "nombre": "El Camino Real",
+      "categoria": "historia",
+      "descripcion": "La colonia se levantó junto al antiguo Camino Real que unía Madrid con Sevilla y Cádiz. Poblarlo hacía el viaje más seguro y daba servicio a los viajeros.",
+      "rareza": "rara",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-4",
+      "mundo": 11,
+      "etapa": 4,
+      "nombre": "Pablo de Olavide",
+      "categoria": "historia",
+      "descripcion": "Ilustrado nacido en Lima, asistente de Sevilla y superintendente de las Nuevas Poblaciones. Dirigió la fundación de las colonias de Sierra Morena y Andalucía.",
+      "rareza": "rara",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-5",
+      "mundo": 11,
+      "etapa": 5,
+      "nombre": "Iglesia parroquial",
+      "categoria": "patrimonio",
+      "descripcion": "Templo de la época de la colonización, de líneas sobrias, que preside el centro del pueblo. Como el resto de la colonia, se pensó con orden y simetría.",
+      "rareza": "epica",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-6",
+      "mundo": 11,
+      "etapa": 6,
+      "nombre": "El Campillo",
+      "categoria": "campina",
+      "descripcion": "Aldea del término de La Luisiana que también nació como Nueva Población. Sus calles y parcelas recuerdan el reparto ordenado de la tierra entre los colonos.",
+      "rareza": "legendaria",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-12-1",
+      "mundo": 12,
+      "etapa": 1,
+      "nombre": "La gran campana",
+      "categoria": "tradicion",
+      "descripcion": "El nombre del pueblo evoca las campanas, que durante siglos marcaron las horas y el trabajo en el campo. Una campana es también un prodigio de medida: su tamaño decide su sonido.",
+      "rareza": "comun",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-2",
+      "mundo": 12,
+      "etapa": 2,
+      "nombre": "Torre parroquial",
+      "categoria": "patrimonio",
+      "descripcion": "La torre de la iglesia parroquial sobresale entre los tejados de La Campana y se ve desde los campos de alrededor. Desde ella se tocaban las campanas del pueblo.",
+      "rareza": "comun",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-3",
+      "mundo": 12,
+      "etapa": 3,
+      "nombre": "Campanas y relojes",
+      "categoria": "tradicion",
+      "descripcion": "Antes de los relojes de bolsillo, las campanas avisaban de las horas, de las fiestas y de los peligros. Cada toque tenía un significado que todo el pueblo conocía.",
+      "rareza": "rara",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-4",
+      "mundo": 12,
+      "etapa": 4,
+      "nombre": "Pesos y medidas antiguas",
+      "categoria": "historia",
+      "descripcion": "Antes del sistema métrico se usaban la vara, la arroba o la fanega, que cambiaban de una comarca a otra. En España el sistema métrico decimal se hizo oficial en 1849.",
+      "rareza": "rara",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-5",
+      "mundo": 12,
+      "etapa": 5,
+      "nombre": "Campiña de secano",
+      "categoria": "campina",
+      "descripcion": "Entre La Campana y Fuentes se extienden campos de cereal, girasol y olivar, con cortijos en lo alto de las lomas. Sus parcelas se miden hoy en hectáreas.",
+      "rareza": "epica",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-6",
+      "mundo": 12,
+      "etapa": 6,
+      "nombre": "El toque manual de campanas",
+      "categoria": "tradicion",
+      "descripcion": "Los toques manuales de campana son un patrimonio sonoro. En 2022 la UNESCO los reconoció en España como Patrimonio Cultural Inmaterial de la Humanidad.",
+      "rareza": "legendaria",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-13-1",
+      "mundo": 13,
+      "etapa": 1,
+      "nombre": "Lagunas endorreicas",
+      "categoria": "campina",
+      "descripcion": "Son lagunas sin salida al mar: el agua de lluvia se acumula en hondonadas y se evapora en verano. Al secarse dejan una costra blanca de sal.",
+      "rareza": "comun",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-2",
+      "mundo": 13,
+      "etapa": 2,
+      "nombre": "Aves acuáticas",
+      "categoria": "campina",
+      "descripcion": "En invierno y primavera las lagunas de la campiña reciben flamencos, cigüeñuelas, patos y otras aves. Muchas se detienen aquí durante sus migraciones.",
+      "rareza": "comun",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-3",
+      "mundo": 13,
+      "etapa": 3,
+      "nombre": "Reserva natural",
+      "categoria": "patrimonio",
+      "descripcion": "Las lagunas de Lantejuela están protegidas como reserva natural por su valor para las aves. Es un humedal raro en plena campiña de secano.",
+      "rareza": "rara",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-4",
+      "mundo": 13,
+      "etapa": 4,
+      "nombre": "Olivar de la campiña",
+      "categoria": "campina",
+      "descripcion": "El olivar rodea el pueblo y marca el paisaje en hileras ordenadas. La aceituna se pesa en kilos con decimales cuando llega a la cooperativa.",
+      "rareza": "rara",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-5",
+      "mundo": 13,
+      "etapa": 5,
+      "nombre": "Plaza e iglesia",
+      "categoria": "patrimonio",
+      "descripcion": "La iglesia parroquial y la plaza son el corazón de Lantejuela. A su alrededor se celebran las fiestas y la vida diaria del pueblo.",
+      "rareza": "epica",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-6",
+      "mundo": 13,
+      "etapa": 6,
+      "nombre": "El observatorio de aves",
+      "categoria": "campina",
+      "descripcion": "Desde los observatorios se cuentan las aves con prismáticos sin molestarlas. Los censos usan números decimales y porcentajes para seguir su evolución año a año.",
+      "rareza": "legendaria",
+      "color": "#5ab8b0"
     }
   ],
   "categorias": {
@@ -1390,5 +1801,87 @@ window.GALOIS_CAMPINA={
     "epica": "Épica",
     "legendaria": "Legendaria"
   },
-  "historiaCentral": "Los planos de los alarifes de Fuentes se han fragmentado en diez piezas del Compás de la Campiña. Cada reino conserva una pieza y seis cartas culturales. Al recuperar las diez piezas y dominar los desafíos, se restaura el archivo de Galois."
+  "historiaCentral": "Los planos de los alarifes de Fuentes se han fragmentado en trece piezas del Compás de la Campiña. Cada reino conserva una pieza y seis cartas culturales. Al recuperar las trece piezas y dominar los desafíos, se restaura el archivo de Galois.",
+  "caminos": [
+    [
+      1,
+      12,
+      13
+    ],
+    [
+      1,
+      11,
+      16
+    ],
+    [
+      1,
+      4,
+      19
+    ],
+    [
+      1,
+      13,
+      22
+    ],
+    [
+      11,
+      3,
+      13
+    ],
+    [
+      12,
+      2,
+      22
+    ],
+    [
+      4,
+      2,
+      28
+    ],
+    [
+      4,
+      13,
+      17
+    ],
+    [
+      13,
+      6,
+      15
+    ],
+    [
+      3,
+      6,
+      34
+    ],
+    [
+      6,
+      5,
+      24
+    ],
+    [
+      2,
+      8,
+      22
+    ],
+    [
+      2,
+      10,
+      33
+    ],
+    [
+      8,
+      10,
+      16
+    ],
+    [
+      10,
+      7,
+      2
+    ],
+    [
+      7,
+      9,
+      8
+    ]
+  ]
 };

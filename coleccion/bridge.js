@@ -17,6 +17,8 @@
    ===================================================================== */
 (function () {
   'use strict';
+  function NM() { var c = window.GALOIS_CAMPINA; return c && c.mundos ? c.mundos.length : 13; }
+  function NC() { var c = window.GALOIS_CAMPINA; return c && c.cartas ? c.cartas.length : 78; }
   var DB = 'galoisLegacy.coleccion.v1', ACTIVE = 'galoisLegacy.coleccion.perfil.v1';
   var BASE = new URL('.', document.currentScript ? document.currentScript.src : document.baseURI).href;
   var ALBUM_URL = BASE + 'index.html';
@@ -51,15 +53,15 @@
     'primera-carta': { nombre: 'Primera carta', desc: 'Consigue tu primera carta del álbum.', icono: '🃏' },
     'coleccion-10': { nombre: 'Coleccionista', desc: 'Reúne 10 cartas.', icono: '📚' },
     'coleccion-30': { nombre: 'Gran coleccionista', desc: 'Reúne 30 cartas.', icono: '🏛️' },
-    'coleccion-60': { nombre: 'Álbum completo', desc: 'Reúne las 60 cartas.', icono: '👑' },
+    'coleccion-60': { nombre: 'Álbum completo', desc: 'Reúne todas las cartas del álbum.', icono: '👑' },
     'sin-errores': { nombre: 'Mente clara', desc: 'Derrota a un jefe sin fallar ninguna pregunta.', icono: '💎' },
     'maestro': { nombre: 'Maestría', desc: 'Completa una aventura en dificultad Maestro.', icono: '🎓' },
     'nivel-5': { nombre: 'Aventurero curtido', desc: 'Alcanza el nivel 5.', icono: '⭐' },
     'nivel-10': { nombre: 'Leyenda de la Campiña', desc: 'Alcanza el nivel 10.', icono: '🌟' },
     'cofres-5': { nombre: 'Buscatesoros', desc: 'Abre 5 cofres del saber.', icono: '🗝️' },
-    'compas': { nombre: 'El Compás restaurado', desc: 'Completa los diez mundos.', icono: '🧭' }
+    'compas': { nombre: 'El Compás restaurado', desc: 'Completa todos los mundos de la Campiña.', icono: '🧭' }
   };
-  for (var w = 1; w <= 10; w++) LOGROS['mundo-' + w] = { nombre: 'Mundo ' + w + ' superado', desc: 'Derrota al jefe del mundo ' + w + ' y recupera su pieza del Compás.', icono: '🏅' };
+  for (var w = 1; w <= NM(); w++) LOGROS['mundo-' + w] = { nombre: 'Mundo ' + w + ' superado', desc: 'Derrota al jefe del mundo ' + w + ' y recupera su pieza del Compás.', icono: '🏅' };
 
   function comprobarLogros(p, r, ctx) {
     var nuevos = [], add = function (id) { if (LOGROS[id] && r.logros.indexOf(id) < 0) { r.logros.push(id); nuevos.push(Object.assign({ id: id }, LOGROS[id])); } };
@@ -68,14 +70,14 @@
     if (p.cartas.length >= 1) add('primera-carta');
     if (p.cartas.length >= 10) add('coleccion-10');
     if (p.cartas.length >= 30) add('coleccion-30');
-    if (p.cartas.length >= 60) add('coleccion-60');
+    if (p.cartas.length >= NC()) add('coleccion-60');
     var niv = nivelDe(r.xp); if (niv >= 5) add('nivel-5'); if (niv >= 10) add('nivel-10');
     if (Object.keys(r.cofres).length >= 5) add('cofres-5');
     if (ctx && ctx.jefeSinErrores) add('sin-errores');
     if (ctx && ctx.maestro) add('maestro');
     var completos = 0;
-    for (var m = 1; m <= 10; m++) if (r.aventuras[m + '-5'] && r.aventuras[m + '-5'].hecha) { add('mundo-' + m); completos++; if (r.insignias.indexOf(m) < 0) r.insignias.push(m); }
-    if (completos === 10) add('compas');
+    for (var m = 1; m <= NM(); m++) if (r.aventuras[m + '-5'] && r.aventuras[m + '-5'].hecha) { add('mundo-' + m); completos++; if (r.insignias.indexOf(m) < 0) r.insignias.push(m); }
+    if (completos === NM()) add('compas');
     return nuevos;
   }
 
@@ -124,7 +126,7 @@
      preguntas de una aventura (la validación la hace el motor). */
   function completarAventura(o) {
     var all = window.GALOIS_CAMPINA, world = +o.mundo, etapa = +o.etapa;
-    if (!all || !(world >= 1 && world <= 10) || !(etapa >= 1 && etapa <= 5)) return null;
+    if (!all || !(world >= 1 && world <= NM()) || !(etapa >= 1 && etapa <= 5)) return null;
     var db = leer(), p = perfil(db), r = rpgDe(p), id = world + '-' + etapa, prev = r.aventuras[id];
     var mult = o.dificultad === 'maestro' ? 1.5 : o.dificultad === 'explorador' ? 1 : 1.25;
     var nivelAntes = nivelDe(r.xp), primera = !(prev && prev.hecha);

@@ -22,9 +22,15 @@ const checks = {
   '7-2': q => { const m = q.texto.match(/x − (\d+) = (−?\d+)/); return num(q.respuesta) - +m[1] === num(m[2]); },
   '7-3': q => { const m = q.texto.match(/(\d+)x \+ (\d+) = (\d*)x \+ (\d+)/); const x = num(q.respuesta), c = m[3] === '' ? 1 : +m[3]; return m[1] * x + +m[2] === c * x + +m[4]; },
   '9-2': q => { const d = q.texto.match(/MEDIA de ([\d, ]+)\?/)[1].split(',').map(Number); return Math.abs(num(q.respuesta) - d.reduce((a, b) => a + b) / d.length) < 1e-9; },
+  '11-1': q => { const m = q.texto.match(/mide (\d+) m de largo y (\d+) m/); return !m || num(q.respuesta) === 2 * (+m[1] + +m[2]); },
+  '11-2': q => { const m = q.texto.match(/mide (\d+) m × (\d+) m/); return !m || num(q.respuesta) === m[1] * m[2]; },
+  '11-3': q => { const m = q.texto.match(/base (\d+) m y altura (\d+) m/); return !m || num(q.respuesta) === m[1] * m[2] / 2; },
+  '12-3': q => { const m = q.texto.match(/mide ([\d,]+) km y luego (\d+) m/); return !m || Math.abs(num(q.respuesta) - (num(m[1]) * 1000 + +m[2])) < 1e-6; },
+  '13-2': q => { const m = q.texto.match(/era de ([\d,]+) m y ha (bajado|subido) ([\d,]+) m/); return Math.abs(num(q.respuesta) - (num(m[1]) + (m[2] === 'bajado' ? -1 : 1) * num(m[3]))) < 1e-6; },
+  '13-3': q => { const m = q.texto.match(/da ([\d,]+) ([×:]) ([\d ]+)\?/); const a = num(m[1]), k = num(m[3]); return Math.abs(num(q.respuesta) - (m[2] === '×' ? a * k : a / k)) < 1e-6; },
   '10-5': q => { if (q.fase !== 2) return true; const m = q.texto.match(/(\d+) bolas rojas y (\d+) azules/); return Math.abs(num(q.respuesta) - m[1] / (+m[1] + +m[2])) < 1e-9; }
 };
-for (let w = 1; w <= 10; w++) for (let e = 1; e <= 5; e++) for (let dif = 0; dif <= 2; dif++) for (let it = 0; it < 150; it++) {
+for (let w = 1; w <= 13; w++) for (let e = 1; e <= 5; e++) for (let dif = 0; dif <= 2; dif++) for (let it = 0; it < 150; it++) {
   const id = w + '-' + e, qs = R.preguntas(w, e, dif);
   if (!qs.length) { mal(id, 'sin preguntas'); continue; }
   if (e === 5 && dif > 0 && qs.length !== 6) mal(id, 'jefe debe tener 6 preguntas', qs.length);

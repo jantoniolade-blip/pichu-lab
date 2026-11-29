@@ -16,7 +16,7 @@
   var REDUCIDO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  var NOMBRE_ENEMIGO = { potenciator: 'Potenciator', radicosmico: 'Radicósmico', multiplax: 'Múltiplax', primox: 'Prímox', negatron: 'Negatrón', parentesis_maldito: 'Paréntesis Maldito', denominadoron: 'Denominadorón', simplifract: 'Simplifract', senor_escala: 'Señor Escala', porcentajin: 'Porcentajín', incognita_x: 'Incógnita X', polinomio_mutante: 'Polinomio Mutante', equilibrius: 'Equilibrius', despejador_oscuro: 'Despejador Oscuro', pendientor: 'Pendientor', parabola_vortice: 'Parábola Vórtice', mediana_traviesa: 'Mediana Traviesa', grafico_tramposo: 'Gráfico Tramposo', dado_caotico: 'Dado Caótico', ruleta_imposible: 'Ruleta Imposible' };
+  var NOMBRE_ENEMIGO = { potenciator: 'Potenciator', radicosmico: 'Radicósmico', multiplax: 'Múltiplax', primox: 'Prímox', negatron: 'Negatrón', parentesis_maldito: 'Paréntesis Maldito', denominadoron: 'Denominadorón', simplifract: 'Simplifract', senor_escala: 'Señor Escala', porcentajin: 'Porcentajín', incognita_x: 'Incógnita X', polinomio_mutante: 'Polinomio Mutante', equilibrius: 'Equilibrius', despejador_oscuro: 'Despejador Oscuro', pendientor: 'Pendientor', parabola_vortice: 'Parábola Vórtice', mediana_traviesa: 'Mediana Traviesa', grafico_tramposo: 'Gráfico Tramposo', dado_caotico: 'Dado Caótico', ruleta_imposible: 'Ruleta Imposible', cuadradon: 'Cuadradón', perimetrax: 'Perímetrax', centimetrin: 'Centimetrín', unidad_perdida: 'Unidad Perdida', decimalin: 'Decimalín', coma_flotante: 'Coma Flotante' };
   var HABILIDAD = { galois: 'eliminar', sophie_germain: 'eliminar', al_juarismi: 'eliminar', gauss: 'doble', fibonacci: 'doble', hipatia: 'escudo', euler: 'pista', emmy_noether: 'pista', ada_lovelace: 'pista', ramanujan: 'pista', fermat: 'pista' };
   var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto' };
   var MUS = window.GaloisMusica || { tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
@@ -35,7 +35,11 @@
   var pruebaHechas = {};
   function hecha(m, e) { if (PRUEBA && pruebaHechas[m + '-' + e]) return true; var a = estado().aventuras[m + '-' + e]; return !!(a && a.hecha); }
   function docente() { try { return localStorage.getItem('galoisLegacy.docente') === '1'; } catch (e) { return false; } }
-  function desbloqueado(m) { return m === 1 || hecha(m - 1, 5) || docente(); }
+  var CAM = window.GaloisCaminos || { vecinos: function (m) { return m > 1 ? [{ id: m - 1, km: 0 }] : []; }, pintar: function () {} };
+  // Camino no lineal: Fuentes (1) está abierto; cada pueblo se abre al vencer al jefe de un pueblo vecino.
+  function desbloqueado(m) { return m === 1 || docente() || CAM.vecinos(m).some(function (v) { return hecha(v.id, 5); }); }
+  function lugar(id) { var w = D.mundos[id - 1]; return w ? w.lugar : ''; }
+  function todosHechos() { return D.mundos.every(function (w) { return hecha(w.id, 5); }); }
   function pendiente(m) { for (var e = 1; e <= 5; e++) if (!hecha(m, e)) return e; return 0; }
 
   /* ---------- Sonido (sintetizado, sin archivos) ---------- */
@@ -72,6 +76,8 @@
   function cargarMundo(id) {
     var def = MW.lista.find(function (m) { return m.id === id; }), wd = D.mundos[id - 1];
     W = { def: def, datos: wd, id: id };
+    var uf = window.GaloisArte && GaloisArte.fondo && GaloisArte.fondo(id);
+    if (uf) { var im = new Image(), Wc = W; im.onload = function () { Wc.fondoImg = im; }; im.src = uf; }
     G.mundo = id; G.recogidos = {}; G.hablado = {};
     // capas de tiles (dos fotogramas para agua y trigo)
     capas = [0, 1].map(function (f) {
@@ -333,7 +339,7 @@
     $('rExpl').hidden = true; $('rPista').hidden = true;
     var o = $('rOpciones'); o.innerHTML = '';
     if (escribir()) {
-      o.innerHTML = '<div class="teclado"><output id="rEntrada" aria-live="polite"></output><div class="teclas">' + ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '/'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '<button type="button" data-k="⌫" aria-label="Borrar">⌫</button><button type="button" class="ok" data-k="ok">Comprobar ✔</button></div></div>';
+      o.innerHTML = '<div class="teclado"><output id="rEntrada" aria-live="polite"></output><div class="teclas">' + ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', /,/.test(q.respuesta) ? ',' : '/'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '<button type="button" data-k="⌫" aria-label="Borrar">⌫</button><button type="button" class="ok" data-k="ok">Comprobar ✔</button></div></div>';
       o.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, out = $('rEntrada'); if (k === 'ok') return responder(out.textContent); if (k === '⌫') out.textContent = out.textContent.slice(0, -1); else if (out.textContent.length < 8) out.textContent += k; }; });
     } else {
       B.opciones.forEach(function (op, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.textContent = op; b.dataset.op = op; b.onclick = function () { responder(op, b); }; o.appendChild(b); });
@@ -453,8 +459,8 @@
       '<ul class="botin">' + (r.xp ? '<li>⭐ +' + r.xp + ' XP</li>' : '') + (r.monedas ? '<li><span class="moneda"></span> +' + r.monedas + ' monedas</li>' : '') + (r.subeNivel ? '<li class="sube">⬆ ¡Nivel ' + r.nivel + '!</li>' : '') + (r.insignia ? '<li>🏅 Insignia del mundo ' + r.insignia + '</li>' : '') + '</ul>' +
       (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : (r.cofre || r.prueba ? '' : '<p class="nota">' + (r.primera === false ? 'Ya habías superado esta aventura: repetirla da un poco de experiencia, pero no más cartas.' : 'Ya tienes todas las cartas normales de este mundo.') + '</p>')) +
       (r.logros && r.logros.length ? '<h3>Logros</h3><ul class="botin">' + r.logros.map(function (l) { return '<li>' + l.icono + ' ' + esc(l.nombre) + '</li>'; }).join('') + '</ul>' : '') +
-      (B && B.etapa === 5 && W.id < 10 ? '<p class="nota">Se ha abierto el camino hacia ' + esc(D.mundos[W.id].lugar) + '.</p>' : '') +
-      (B && B.etapa === 5 && W.id === 10 ? '<p class="nota">¡Has reunido las diez piezas! El Compás de los Alarifes vuelve a brillar sobre la Campiña.</p>' : '');
+      (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">Caminos abiertos desde ' + esc(W.datos.lugar) + ': ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)) + ' (' + v.km + ' km)'; }).join(', ') + '.</p>' : '') +
+      (B && B.etapa === 5 && todosHechos() ? '<p class="nota">¡Has reunido las ' + D.mundos.length + ' piezas! El Compás de los Alarifes vuelve a brillar sobre la Campiña.</p>' : '');
     p.hidden = false; SFX.cofre();
     var cc = $('pCofre'), x2 = cc.getContext('2d'), fr = 0; x2.imageSmoothingEnabled = false; clearInterval(G.cofreInt);
     G.cofreInt = setInterval(function () { x2.clearRect(0, 0, 64, 64); x2.drawImage(E.objeto('cofre', Math.min(3, fr), leg ? 'legendaria' : (r.cartas && r.cartas.some(function (c) { return c.rareza === 'epica'; }) ? 'epica' : '')), 0, 0, 64, 64); if (++fr > 3) clearInterval(G.cofreInt); }, REDUCIDO ? 0 : 180);
@@ -509,11 +515,18 @@
     var panel = $('reto').getBoundingClientRect(), altoEsc = Math.max(90, Math.min(VH, panel.top / ESC));
     var sh = B.sacudir > 0 ? Math.round((Math.random() - .5) * 4) : 0;
     // cielo y suelo del mundo
-    var cielo = ctx.createLinearGradient(0, 0, 0, altoEsc); cielo.addColorStop(0, '#2a3a78'); cielo.addColorStop(1, '#f0a868');
-    ctx.fillStyle = cielo; ctx.fillRect(0, 0, VW, VH);
-    var suelo = Math.round(altoEsc * .78);
-    for (var x = 0; x < VW; x += T) for (var y = suelo; y < VH; y += T) ctx.drawImage(E.tile(W.def.mapa.t[12][8] === ':' ? '.' : '.', x / T | 0, y / T | 0, 0), x + sh, y);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, suelo, VW, 3);
+    var suelo = Math.round(altoEsc * .78), fondoImg = W.fondoImg;
+    if (fondoImg) {
+      // ilustración del mundo (assets/galois/imagenes.js): cubre la escena; el suelo queda en el tercio inferior
+      ctx.fillStyle = '#1a1124'; ctx.fillRect(0, 0, VW, VH);
+      ctx.save(); GaloisArte.cubrir(ctx, fondoImg, sh, 0, VW, altoEsc); ctx.restore(); ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, suelo + 2, VW, altoEsc - suelo);
+    } else {
+      var cielo = ctx.createLinearGradient(0, 0, 0, altoEsc); cielo.addColorStop(0, '#2a3a78'); cielo.addColorStop(1, '#f0a868');
+      ctx.fillStyle = cielo; ctx.fillRect(0, 0, VW, VH);
+      for (var x = 0; x < VW; x += T) for (var y = suelo; y < VH; y += T) ctx.drawImage(E.tile(W.def.mapa.t[12][8] === ':' ? '.' : '.', x / T | 0, y / T | 0, 0), x + sh, y);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, suelo, VW, 3);
+    }
     // monumento de fondo
     var obra = edificios.find(function (b) { return b.obra; }) || edificios[0];
     var ed = E.edificio(obra.t, obra.o), k = Math.min(1, (suelo - 8) / ed.canvas.height);
@@ -521,7 +534,7 @@
       var prog = B.aciertos / B.necesarios, hh = Math.round(ed.canvas.height * (0.25 + .75 * prog));
       ctx.globalAlpha = .25; ctx.drawImage(ed.canvas, VW * .62 - ed.canvas.width * k / 2, suelo - ed.canvas.height * k, ed.canvas.width * k, ed.canvas.height * k); ctx.globalAlpha = 1;
       ctx.drawImage(ed.canvas, 0, ed.canvas.height - hh, ed.canvas.width, hh, VW * .62 - ed.canvas.width * k / 2, suelo - hh * k, ed.canvas.width * k, hh * k);
-    } else { ctx.globalAlpha = .35; ctx.drawImage(ed.canvas, VW * .5 - ed.canvas.width * k / 2, suelo - ed.canvas.height * k, ed.canvas.width * k, ed.canvas.height * k); ctx.globalAlpha = 1; }
+    } else if (!fondoImg) { ctx.globalAlpha = .35; ctx.drawImage(ed.canvas, VW * .5 - ed.canvas.width * k / 2, suelo - ed.canvas.height * k, ed.canvas.width * k, ed.canvas.height * k); ctx.globalAlpha = 1; }
     // héroe
     var hoja = S.hojaHeroe(G.heroeId), hx = Math.round(VW * .24), hk = Math.max(1, Math.min(2, Math.floor(altoEsc / 70)));
     if (B.hA !== 'idle' && B.hA !== 'victory' && B.hA !== 'defeat' && G.t - B.hT > S.duracion(hoja, B.hA) + .1) B.hA = 'idle';
@@ -562,11 +575,12 @@
   function abrirCampina() {
     G.modo = 'campina'; MUS.tocar('campina'); $('hud').hidden = true; $('controles').hidden = true; $('campina').hidden = false;
     var cont = $('cMarcas'); cont.innerHTML = '';
+    CAM.pintar(cont.parentNode, function (a, b) { return hecha(a, 5) || hecha(b, 5); });
     D.mundos.forEach(function (w) {
       var ok = desbloqueado(w.id), p = pendiente(w.id), n = 5 - (p === 0 ? 0 : 6 - p) ;
       var hechas = [1, 2, 3, 4, 5].filter(function (e) { return hecha(w.id, e); }).length;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cm' + (ok ? '' : ' bloq') + (hechas === 5 ? ' hecho' : '');
-      b.style.left = w.x + '%'; b.style.top = w.y + '%';
+      b.style.left = w.x + '%'; b.style.top = w.y + '%'; b.dataset.m = w.id;
       b.innerHTML = '<span class="num">' + w.id + '</span><span class="nom">' + esc(w.lugar) + '</span><span class="pr">' + (ok ? hechas + '/5' : '🔒') + '</span>';
       b.setAttribute('aria-label', 'Mundo ' + w.id + ': ' + w.lugar + ', ' + w.tema + (ok ? ', ' + hechas + ' de 5 aventuras' : ', bloqueado'));
       b.onclick = function () { fichaMundo(w); };
@@ -580,9 +594,11 @@
     $('cFicha').innerHTML = '<h2>' + w.id + ' · ' + esc(w.nombre) + '</h2><p class="lugar">' + esc(w.lugar) + ' · <b>' + esc(w.tema) + '</b></p><p>' + esc(w.sinopsis) + '</p>' +
       '<div class="enem">' + w.enemigos.map(function (e) { return '<img src="../assets/pichu-royale/enemigos/' + e + '.png" alt="" width="48" height="48"><span>' + NOMBRE_ENEMIGO[e] + '</span>'; }).join('') + '</div>' +
       '<ol class="avs">' + w.aventuras.map(function (a, i) { return '<li class="' + (hecha(w.id, i + 1) ? 'ok' : '') + '">' + esc(a.nombre) + ' <small>' + esc(a.tipo) + '</small></li>'; }).join('') + '</ol>' +
-      (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver a ' : 'Entrar en ') + esc(w.lugar) + '</button>' : '<p class="bloqueo">🔒 Derrota al jefe del mundo ' + (w.id - 1) + ' (' + esc(D.mundos[w.id - 2].lugar) + ') para abrir este camino.</p>');
+      '<p class="caminos">🛤 Caminos: ' + CAM.vecinos(w.id).map(function (v) { return (hecha(v.id, 5) ? '✔ ' : '') + esc(lugar(v.id)) + ' · ' + v.km + ' km'; }).join(' — ') + '</p>' +
+      (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver a ' : 'Entrar en ') + esc(w.lugar) + '</button>' : '<p class="bloqueo">🔒 Derrota al jefe de un pueblo vecino (' + CAM.vecinos(w.id).map(function (v) { return esc(lugar(v.id)); }).join(', ') + ') para abrir este camino.</p>');
     var b = $('cEntrar'); if (b) b.onclick = function () { cargarMundo(w.id); };
-    document.querySelectorAll('.cm').forEach(function (m, i) { m.setAttribute('aria-current', String(i + 1 === w.id)); });
+    document.querySelectorAll('.cm').forEach(function (m) { m.setAttribute('aria-current', String(+m.dataset.m === w.id)); });
+    var tocado = document.querySelector('.cm[aria-current="true"]'); if (tocado && tocado.parentNode.lastChild !== tocado) tocado.parentNode.appendChild(tocado);
   }
 
   /* ---------- Menús (misiones, inventario, tienda, ajustes) ---------- */
@@ -633,14 +649,15 @@
   /* ---------- Arranque ---------- */
   function iniciar() {
     ajustar();
+    if (window.GaloisArte && GaloisArte.precargar) GaloisArte.precargar();
     try { G.heroeId = localStorage.getItem('galoisLegacy.heroe') || estado().heroe || 'galois'; G.sonido = localStorage.getItem('galoisLegacy.sonido') !== '0'; } catch (e) {}
     if (!S.heroes[G.heroeId]) G.heroeId = 'galois';
     G.dif = estado().dificultad || 'aventurero';
     var m = +params.get('mundo');
-    if (m >= 1 && m <= 10 && desbloqueado(m)) cargarMundo(m); else abrirCampina();
-    if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe del mundo anterior.');
+    if (m >= 1 && m <= D.mundos.length && desbloqueado(m)) cargarMundo(m); else abrirCampina();
+    if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe de un pueblo vecino.');
     requestAnimationFrame(bucle);
-    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); } };
+    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina };
   }
   iniciar();
 })();

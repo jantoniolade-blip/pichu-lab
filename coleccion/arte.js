@@ -11,6 +11,22 @@
 (function (root) {
   'use strict';
   var S = root.GaloisSprites, E = root.GaloisEscenarios;
+  // ilustraciones externas opcionales (assets/galois/imagenes.js)
+  var BASE = ((document.currentScript && document.currentScript.src) || '').replace(/coleccion\/arte\.js(\?.*)?$/, 'assets/galois/');
+  var EXT = root.GALOIS_IMAGENES || { cartas: {}, fondos: {} }, FOTO = {}, precarga = null;
+  function cargar(url) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = url; }); }
+  function precargar() {
+    if (precarga) return precarga;
+    var ids = Object.keys(EXT.cartas || {});
+    precarga = Promise.all(ids.map(function (id) { return cargar(BASE + 'cartas/' + EXT.cartas[id]).then(function (im) { if (im) { FOTO[id] = im; delete cache[id]; } }); }));
+    return precarga;
+  }
+  function fondo(mundo) { var f = (EXT.fondos || {})[mundo]; return f ? BASE + 'fondos/' + f : null; }
+  function cubrir(x, im, dx, dy, dw, dh) {
+    var r = Math.max(dw / im.naturalWidth, dh / im.naturalHeight), sw = dw / r, sh = dh / r;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, dx, dy, dw, dh);
+  }
   if (!S || !E) return;
   var Buf = S.Buf, dark = S.dark, light = S.light, mix = S.mix, hash = S.hash;
   var CW = 128, CH = 176, AX = 8, AY = 8, AW = 112, AH = 124;
@@ -40,7 +56,13 @@
     'campina-9-4': ['busto', {}], 'campina-9-5': ['busto', { barba: true }], 'campina-9-6': ['edif', { t: 'columnas', cielo: 'oro', esc: 2 }],
     'campina-10-1': ['devocion', { manto: '#2f9a5a', palio: '#3a7a4a' }], 'campina-10-2': ['devocion', { manto: '#3a5ac8', palio: '#f2c14e', rayos: true }],
     'campina-10-3': ['edif', { t: 'giralda', esc: .75 }], 'campina-10-4': ['edif', { t: 'alcazar', jardin: true }], 'campina-10-5': ['futbol', { kit: 'blanco' }],
-    'campina-10-6': ['edif', { t: 'plaza_espana', cielo: 'oro', esc: .75 }]
+    'campina-10-6': ['edif', { t: 'plaza_espana', cielo: 'oro', esc: .75 }],
+    'campina-11-1': ['plano', {}], 'campina-11-2': ['trigo', { gente: true }], 'campina-11-3': ['calle', {}],
+    'campina-11-4': ['busto', {}], 'campina-11-5': ['edif', { t: 'iglesia', cielo: 'tarde' }], 'campina-11-6': ['olivar', { cielo: 'oro' }],
+    'campina-12-1': ['edif', { t: 'campana' , esc: 1.4 }], 'campina-12-2': ['edif', { t: 'iglesia' }], 'campina-12-3': ['edif', { t: 'campana', cielo: 'noche', esc: 1.4 }],
+    'campina-12-4': ['pergamino', {}], 'campina-12-5': ['trigo', { cielo: 'tarde' }], 'campina-12-6': ['edif', { t: 'campana', cielo: 'oro', esc: 1.6 }],
+    'campina-13-1': ['laguna', {}], 'campina-13-2': ['laguna', { aves: true }], 'campina-13-3': ['laguna', { cielo: 'tarde', aves: true }],
+    'campina-13-4': ['olivar', { colinas: true }], 'campina-13-5': ['edif', { t: 'iglesia', cielo: 'tarde' }], 'campina-13-6': ['edif', { t: 'observatorio', cielo: 'oro', esc: 1.6 }]
   };
 
   function cieloDe(b, tipo, seed) {
@@ -171,6 +193,18 @@
       for (var k = 0; k < 12; k++) { var t = k / 12 * Math.PI * 2; b.line(cx, cy, cx + Math.cos(t) * r, cy + Math.sin(t) * r, '#5a3a24', 2); b.rect(cx + Math.cos(t) * r - 3, cy + Math.sin(t) * r - 3, 6, 6, '#8a6a4a'); }
       b.ellipse(cx, cy, 7, 7, '#3a2418'); for (var w = 0; w < 10; w++) b.rect(hash(w, 1, 1) * AW, 102 + hash(1, w, 2) * 20, 6, 1, '#8ac4f4');
     },
+    laguna: function (b, o) {
+      cieloDe(b, o.cielo || 'dia', 13); b.rect(0, 52, AW, AH - 52, '#b8a85a');
+      for (var i = 0; i < 30; i++) b.set(hash(i, 3, 2) * AW, 54 + hash(i, 4, 2) * 20, '#9a8a48');
+      b.ellipse(56, 88, 52, 22, '#efe6c8'); b.ellipse(56, 88, 46, 18, '#3f8ad0'); b.ellipse(48, 84, 30, 9, '#5aa0e0');
+      for (var k = 0; k < 6; k++) b.rect(18 + k * 14, 80 + (k % 3) * 6, 6, 1, '#a8dcf5');
+      [[6, 70], [100, 74], [10, 104], [104, 100]].forEach(function (p) { for (var j = 0; j < 4; j++) b.rect(p[0] + j * 2, p[1] - 6 - (j % 2) * 3, 1, 8, '#4a7a2a'); });
+      if (o.aves) [[40, 82], [56, 86], [70, 80]].forEach(function (p, i) {
+        b.rect(p[0], p[1] - 4, 1, 8, '#e05a7a'); b.rect(p[0] + 2, p[1] - 4, 1, 8, '#e05a7a');
+        b.ellipse(p[0] + 1, p[1] - 8, 5, 3, '#f59ab0'); b.rect(p[0] + 4, p[1] - 16, 1, 8, '#f59ab0'); b.rect(p[0] + 4, p[1] - 17, 3, 2, '#f59ab0'); b.rect(p[0] + 6, p[1] - 16, 2, 2, '#2a2a34');
+      });
+      [[20, 30], [30, 26], [84, 22]].forEach(function (p) { b.rect(p[0], p[1], 3, 1, '#2a2a34'); b.rect(p[0] + 4, p[1], 3, 1, '#2a2a34'); b.set(p[0] + 3, p[1] + 1, '#2a2a34'); });
+    },
     rio: function (b) {
       cieloDe(b, 'tarde', 4); b.rect(0, 50, AW, 20, '#5a9a4a');
       for (var y = 66; y < AH; y++) { var w = 20 + (y - 66) * 1.6, cx = 56 + Math.sin(y / 12) * 8; b.rect(0, y, AW, 1, '#5aa34a'); b.rect(cx - w / 2, y, w, 1, '#3a7fd0'); if (y % 5 === 0) b.rect(cx - w / 4 + hash(y, 0, 1) * w / 2, y, 5, 1, '#8ac4f4'); }
@@ -261,7 +295,8 @@
     x.fillStyle = '#1a1124'; x.fillRect(0, 0, CW, CH);
     x.fillStyle = mc[1]; x.fillRect(2, 2, CW - 4, CH - 4); x.fillStyle = mc[0]; x.fillRect(4, 4, CW - 8, CH - 8);
     x.fillStyle = '#1a1124'; x.fillRect(AX - 2, AY - 2, AW + 4, AH + 4);
-    ilustracion(c).toCanvas(cv, AX, AY);
+    var foto = FOTO[c.id];
+    if (!foto) ilustracion(c).toCanvas(cv, AX, AY);
     // cartela inferior: mundo, estrellas de rareza
     x.fillStyle = '#241930'; x.fillRect(8, 138, 112, 30); x.fillStyle = mc[1]; x.fillRect(8, 138, 112, 2);
     var b = new Buf(112, 30), n = { comun: 1, rara: 2, epica: 3, legendaria: 4 }[c.rareza] || 1;
@@ -270,6 +305,15 @@
     b.toCanvas(cv, 8, 138);
     // esquinas
     x.fillStyle = '#1a1124'; [[0, 0], [CW - 2, 0], [0, CH - 2], [CW - 2, CH - 2]].forEach(function (p) { x.fillRect(p[0], p[1], 2, 2); });
+    if (foto) {
+      // carta en alta resolución: marco pixel art ampliado ×4 + ilustración nítida
+      var K = 4, hd = document.createElement('canvas'); hd.width = CW * K; hd.height = CH * K; var y = hd.getContext('2d');
+      y.imageSmoothingEnabled = false; y.drawImage(cv, 0, 0, CW * K, CH * K);
+      cubrir(y, foto, AX * K, AY * K, AW * K, AH * K);
+      y.fillStyle = 'rgba(255,255,255,.18)'; y.fillRect(AX * K, AY * K, AW * K, 2 * K);
+      try { var u = hd.toDataURL('image/webp', .9); if (u.indexOf('data:image/webp') !== 0) u = hd.toDataURL('image/jpeg', .9); return (cache[c.id] = u); }
+      catch (e) { return (cache[c.id] = foto.src); }   // abierto con file:// el navegador no deja componer: se muestra la ilustración sola
+    }
     return (cache[c.id] = cv.toDataURL('image/png'));
   }
 
@@ -292,5 +336,5 @@
     return (cacheR[mundo] = cv.toDataURL('image/png'));
   }
 
-  root.GaloisArte = { carta: carta, reverso: reverso, motivos: M };
+  root.GaloisArte = { carta: carta, reverso: reverso, motivos: M, precargar: precargar, fondo: fondo, cubrir: cubrir };
 })(window);

@@ -204,6 +204,23 @@
       b.rect(3, 12, 2, 18, '#6a4a2a'); b.rect(W - 5, 12, 2, 18, '#6a4a2a'); b.rect(2, 20, W - 4, 8, '#8a5a36');
       for (var k = 0; k < 4; k++) b.ellipse(7 + k * 6, 19, 2, 2, o.genero || '#f09a2a');
     }],
+    campana: [3, 4, function (b, W, H) {
+      // espadaña encalada con una gran campana de bronce
+      b.rect(4, 10, W - 8, H - 10, '#f6f1e6'); b.rect(4, 10, W - 8, 2, '#d9a441'); b.rect(4, H - 4, W - 8, 4, '#d8cdb8');
+      b.rect(W / 2 - 10, 2, 20, 10, '#f6f1e6'); b.rect(W / 2 - 3, 0, 6, 3, '#f6f1e6'); b.rect(W / 2 - 1, 0, 2, 2, '#d9a441');
+      b.rect(W / 2 - 8, 14, 16, 22, '#2a2a3a');
+      b.rect(W / 2 - 2, 15, 4, 3, '#8a5a1a'); b.ellipse(W / 2, 22, 5, 5, '#c9902a'); b.rect(W / 2 - 7, 22, 14, 9, '#c9902a');
+      b.rect(W / 2 - 8, 30, 16, 3, '#a8701a'); b.rect(W / 2 - 4, 21, 2, 8, '#f2c14e'); b.ellipse(W / 2, 34, 2, 2, '#6a4a1a');
+      puertaArco(b, W / 2, H, 10, 12, '#5a3018');
+    }],
+    observatorio: [3, 3, function (b, W, H) {
+      // caseta de madera para observar aves, sobre pilotes
+      b.rect(6, H - 10, 3, 10, '#6a4a2a'); b.rect(W - 9, H - 10, 3, 10, '#6a4a2a');
+      b.rect(3, 14, W - 6, H - 22, '#9a6a3a'); for (var x = 3; x < W - 3; x += 4) b.rect(x, 14, 1, H - 22, '#7a5028');
+      tejado(b, 1, 8, W - 2, 6, '#5a7a3a');
+      b.rect(8, 20, W - 16, 4, '#2a1a10'); b.rect(10, 21, 3, 2, '#ffe28a'); b.rect(W - 14, 21, 3, 2, '#ffe28a');
+      b.rect(W / 2 - 4, H - 12, 8, 4, '#d9c08a');
+    }],
     ermita: [3, 3, function (b, W, H) {
       b.rect(6, 16, W - 12, H - 16, '#f6f1e6'); tejado(b, 10, 10, W - 20, 6, '#c0583a'); b.rect(W / 2 - 4, 2, 8, 9, '#f6f1e6'); b.rect(W / 2 - 1, 4, 2, 3, '#d9a441'); puertaArco(b, W / 2, H, 8, 14, '#5a3018');
     }]

@@ -123,3 +123,24 @@ Chiptune original sintetizado con Web Audio, sin archivos de audio ni melodías 
 - **Los diez mundos tienen mapa propio** (`aventura/mundos.js`, vista completa en `herramientas/mapas.html`): Carmona amurallada con la necrópolis fuera de la muralla y se entra por el arco de la Puerta de Sevilla; Écija con sus torres y el Genil; Marchena entre hileras de olivos con el Arco de la Rosa; Estepa con el camino entre rocas hasta el Cerro de San Cristóbal; Osuna con la Universidad, la Colegiata y la calle San Pedro; Triana con el río y el Puente de Isabel II; Alcalá con el Guadaíra, sus molinos y el castillo; Itálica con su cuadrícula romana, el anfiteatro y Santiponce; Sevilla con el Guadalquivir, la Torre del Oro, la Giralda, la Catedral y un **laberinto de setos** en los jardines del Alcázar donde espera el jefe final.
 - **Atacar con el compás** (X/J o botón B): corta matorrales y aturde enemigos; si tocas uno aturdido, empiezas el combate con escudo (no salta preguntas). **Saltar** (C/K o botón ⤴): salta vallas, rocas y macetas. Hay cofres escondidos tras matorrales y vallas.
 - Las puertas monumentales (Carmona, Marchena, Universidad de Osuna) se pueden atravesar por su arco.
+
+
+## Noviembre de 2026 · tres pueblos nuevos y caminos no lineales
+
+### Mundos 11-13
+
+| Mundo | Pueblo | Tema | Enemigos (jefe en segundo lugar) | Obra que se reconstruye |
+|---|---|---|---|---|
+| 11 · Las Suertes de los Colonos | La Luisiana | Perímetros y áreas | Cuadradón, Perímetrax | Casa de postas del Camino Real |
+| 12 · El Campanario de las Medidas | La Campana | Medida: sistema métrico decimal | Centimetrín, Unidad Perdida | Espadaña de la gran campana |
+| 13 · Las Lagunas Escondidas | Lantejuela | Números decimales | Decimalín, Coma Flotante | Observatorio de aves |
+
+Cada uno tiene mapa propio, vecinos, cofres, tienda, 5 aventuras con retos generados (`aventura/retos.js`, comprobados en `pruebas/retos.test.js`), música propia y 6 cartas culturales (el álbum pasa de 60 a 78). Los datos se generan con `node herramientas/mundos-nuevos.js` (idempotente). Textos culturales generales: conviene que el profesorado los revise, sobre todo los nombres de las iglesias parroquiales, que se han dejado sin advocación.
+
+### Caminos (`shared/galois-caminos.js`)
+
+La aventura ya no es lineal. Los pueblos se unen por caminos con distancias aproximadas por carretera (`caminos` en `coleccion/datos.js`) y el mapa de la Campiña (`assets/galois/mapa/campina-caminos.svg`, vista cenital con el Guadalquivir, el Genil y el Guadaíra) los dibuja con sus kilómetros. Al empezar solo está abierto Fuentes de Andalucía; al vencer al jefe de un pueblo se abren **todos sus vecinos**. Desde Fuentes: La Campana (13 km), La Luisiana (16 km), Marchena (19 km) y Lantejuela (22 km). El Compás se restaura al completar los 13 pueblos.
+
+### Ilustraciones opcionales para cartas y combates
+
+`assets/galois/imagenes.js` lista las ilustraciones externas (por ejemplo, creadas con ChatGPT). Si una carta está en la lista, el juego compone su marco pixel art con la ilustración en alta resolución; si un mundo tiene fondo, se usa en los combates. Lo que no está en la lista se sigue dibujando por código. Prompts y nombres de archivo: `assets/galois/PROMPTS-IMAGENES.md` (se regenera con `node herramientas/prompts-imagenes.js`).

@@ -88,3 +88,5 @@ button{font:inherit;cursor:pointer}
 .botonB{right:max(118px,calc(env(safe-area-inset-right) + 100px));bottom:max(22px,env(safe-area-inset-bottom));background:#4f9ee8;box-shadow:inset -4px -4px 0 #2a64a8,4px 4px 0 #000}
 .botonS{right:max(60px,calc(env(safe-area-inset-right) + 46px));bottom:max(122px,calc(env(safe-area-inset-bottom) + 110px));background:#6cc35a;box-shadow:inset -4px -4px 0 #2f7d33,4px 4px 0 #000}
 @media (max-width:760px){.botonB,.botonS{width:56px;height:56px}.botonB{right:104px}.botonS{right:52px;bottom:108px}}
+.c-ficha .caminos{font-size:17px;color:#e8dcc0;line-height:1.3}
+img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}

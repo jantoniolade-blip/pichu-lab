@@ -1,5 +1,5 @@
 /* =====================================================================
-   GALOIS LEGACY · los diez mundos jugables
+   GALOIS LEGACY · los trece mundos jugables
    ---------------------------------------------------------------------
    Cada mundo tiene un mapa propio de 32×24 tiles, monumentos, vecinos, cofres
    del saber y cinco aventuras (coleccion/datos.js):
@@ -44,7 +44,7 @@
       ],
       vecinos: [
         { v: 'maestra', x: 6, y: 13, nombre: 'Profesora Florinda', aventura: 1, dir: 'down',
-          dialogo: ['¡Por fin llegas! Soy la profesora Florinda, del IES Alarifes Ruiz Florindo.', 'Los planos de los antiguos alarifes guardaban el Compás de los Alarifes, pero se ha roto en diez piezas repartidas por la Campiña.', 'Para empezar, recoge los tres fragmentos del cuaderno del maestro de obras que el viento ha esparcido por el pueblo. ✦'],
+          dialogo: ['¡Por fin llegas! Soy la profesora Florinda, del IES Alarifes Ruiz Florindo.', 'Los planos de los antiguos alarifes guardaban el Compás de los Alarifes, pero se ha roto en trece piezas repartidas por la Campiña.', 'Para empezar, recoge los tres fragmentos del cuaderno del maestro de obras que el viento ha esparcido por el pueblo. ✦'],
           pedido: 'Busca los tres fragmentos brillantes (✦) y vuelve a hablar conmigo.', listo: '¡Los tienes todos! Ahora ordena los materiales del maestro: compara los números cifra a cifra.' },
         { v: 'abuela', x: 18, y: 13, nombre: 'Doña Remedios', dialogo: ['En Fuentes siempre ha habido agua: de ahí viene el nombre del pueblo.', 'Si te faltan fuerzas, el puesto de la plaza vende pociones a cambio de monedas.'] },
         { v: 'agricultor', x: 22, y: 15, nombre: 'Manolo el del trigo', dialogo: ['Esta es tierra de cereal y olivar. Cada espiga cuenta... ¡y mucho más si se multiplican como las potencias!', 'He visto un bloque amarillo con un exponente rondando por mis trigales.'] },
@@ -289,6 +289,95 @@
       ],
       fragmentos: [[6, 6], [29, 16], [14, 20]], enemigo2: [8, 20], minijefe: [16, 19], jefe: [28, 12], obra: 0,
       cofres: [c('c10-a', 5, 1, 20), c('c10-b', 29, 13, 20), c('c10-c', 30, 22)] });
+  })();
+
+  /* ---------- 11 · La Luisiana: la colonia trazada a cordel ---------- */
+  (function () {
+    var m = base('.', 121);
+    m.rect(1, 6, 30, 1, ':').rect(1, 12, 30, 1, ':').rect(1, 18, 30, 1, ':');   // calles rectas en cuadrícula
+    m.rect(8, 1, 1, 22, ':').rect(15, 1, 1, 23, ':').rect(23, 1, 1, 22, ':');
+    m.rect(12, 9, 7, 3, '=');                                                  // plaza mayor
+    m.rect(1, 19, 7, 4, 'w');                                                  // suertes de trigo
+    for (var y = 20; y <= 22; y += 2) for (var x = 25; x <= 30; x += 2) m.t[y][x] = 'o';
+    salida(m, 15);
+    mundo({ id: 11, mapa: m, inicio: [15, 21],
+      edificios: [
+        { t: 'palacio', x: 2, y: 1, nombre: 'Casa de postas del Camino Real', obra: true, o: { cal: '#f4ead2' }, texto: 'La colonia nació junto al Camino Real de Madrid a Sevilla y Cádiz. Hay que reconstruir la casa de postas midiendo su fachada.' },
+        { t: 'iglesia', x: 17, y: 0, nombre: 'Iglesia parroquial', texto: 'Templo de la época de la colonización, en el centro de la traza en cuadrícula. Perímetrax se ha encerrado detrás.' },
+        { t: 'casa', x: 9, y: 2 }, { t: 'casa', x: 24, y: 2 }, { t: 'casa', x: 27, y: 2 },
+        { t: 'casa', x: 2, y: 8 }, { t: 'casa', x: 9, y: 8 }, { t: 'casa', x: 24, y: 8 }, { t: 'casa', x: 27, y: 8 },
+        { t: 'casa', x: 2, y: 14 }, { t: 'casa', x: 9, y: 14 }, { t: 'casa', x: 24, y: 14 },
+        { t: 'fuente', x: 16, y: 9, nombre: 'Fuente de la plaza', texto: 'Las calles de La Luisiana se cruzan en ángulo recto: es una ciudad planificada en el siglo XVIII.' },
+        { t: 'puesto', x: 19, y: 14, nombre: 'Mercado de la colonia', o: { toldo: '#3a7fd0', genero: '#e8c890' } }
+      ],
+      vecinos: [
+        { v: 'maestra', x: 13, y: 12, nombre: 'Agrimensora Elsa', aventura: 1, dialogo: ['¡Bienvenido a La Luisiana! Esta colonia se trazó con regla y cordel en tiempos de Carlos III.', 'Perímetrax ha arrancado las estacas que marcaban las suertes de tierra de los colonos. Tráeme las tres estacas ✦ y volveremos a medir.'],
+          pedido: 'Busca las tres estacas (✦) y vuelve a hablar conmigo.', listo: '¡Ya están! Mide conmigo el contorno de las manzanas: eso es el perímetro.' },
+        { v: 'abuela', x: 20, y: 12, nombre: 'Doña Margarita', dialogo: ['Las primeras familias de colonos llegaron de muy lejos, de Centroeuropa, para cultivar estas tierras.', 'A cada familia le dieron una «suerte»: un lote de tierra del mismo tamaño para todas.'] },
+        tienda(10, 12),
+        { v: 'alumno', x: 22, y: 6, nombre: 'Hugo', dialogo: ['El perímetro se mide en metros; el área, en metros cuadrados. ¡No los mezcles!', 'Para el área de un triángulo: base por altura entre dos.'] }
+      ],
+      fragmentos: [[3, 21], [30, 16], [12, 3]], enemigo2: [28, 21], minijefe: [5, 17], jefe: [20, 8], obra: 0,
+      cofres: [c('c11-a', 1, 1), c('c11-b', 30, 22, 20), c('c11-c', 13, 16)] });
+  })();
+
+  /* ---------- 12 · La Campana: la espadaña y los campos de secano ---------- */
+  (function () {
+    var m = base('.', 132);
+    m.rect(1, 12, 30, 1, ':').rect(15, 1, 1, 23, ':').rect(5, 6, 22, 1, ':');
+    m.rect(11, 7, 9, 4, '=');                                                  // plaza
+    m.rect(1, 14, 12, 8, 'w').rect(1, 13, 12, 1, 'f');                         // trigales con su cerca (hay que saltarla)
+    m.rect(18, 14, 13, 8, 'c');
+    for (var y = 15; y <= 21; y += 3) for (var x = 19; x <= 30; x += 3) m.t[y][x] = 'o';
+    salida(m, 15);
+    mundo({ id: 12, mapa: m, inicio: [15, 21],
+      edificios: [
+        { t: 'campana', x: 12, y: 1, nombre: 'Espadaña de la gran campana', obra: true, texto: 'Unidad Perdida ha desafinado la gran campana. Hay que reconstruir la espadaña convirtiendo bien las medidas.' },
+        { t: 'iglesia', x: 17, y: 0, nombre: 'Iglesia parroquial', texto: 'Su torre sobresale entre los tejados de La Campana y se ve desde todos los campos de alrededor.' },
+        { t: 'casa', x: 2, y: 2 }, { t: 'casa', x: 6, y: 2 }, { t: 'casa', x: 23, y: 2 }, { t: 'casa', x: 26, y: 2 },
+        { t: 'casa', x: 2, y: 7 }, { t: 'casa', x: 22, y: 7 }, { t: 'casa', x: 26, y: 7 },
+        { t: 'puesto', x: 6, y: 8, nombre: 'Puesto de pesos y medidas', o: { toldo: '#3a7fd0', genero: '#c8b080' }, texto: 'Antes del sistema métrico se pesaba en arrobas y se medía en varas. En España el sistema métrico decimal es oficial desde 1849.' },
+        { t: 'fuente', x: 13, y: 8, nombre: 'Fuente de la plaza' },
+        { t: 'almazara', x: 25, y: 16, nombre: 'Almazara del cortijo', texto: 'Aquí se mide el aceite en litros... y antes, en arrobas.' }
+      ],
+      vecinos: [
+        { v: 'molinera', x: 17, y: 9, nombre: 'Rosario, la campanera', aventura: 1, dialogo: ['¡Ay, que la campana suena desafinada! Unidad Perdida ha revuelto todas las medidas del pueblo.', 'Se han perdido las tres pesas de la balanza del campanario. Búscalas ✦ y aprenderemos a pasar de una unidad a otra.'],
+          pedido: 'Busca las tres pesas (✦) y vuelve a hablar conmigo.', listo: '¡Las tres pesas! Ahora, a convertir: kilos en gramos, metros en centímetros...' },
+        { v: 'agricultor', x: 20, y: 12, nombre: 'Antonio el del cortijo', dialogo: ['Aquí el campo se mide en hectáreas: una hectárea son 10 000 m².', 'Mi abuelo medía en fanegas... ¡y cada comarca tenía la suya!'] },
+        tienda(10, 12),
+        { v: 'alumna', x: 4, y: 12, nombre: 'Lola', dialogo: ['Para pasar de una unidad grande a otra más pequeña se multiplica: de km a m, por 1000.', 'La cerca de los trigales se puede saltar (botón ⤴).'] }
+      ],
+      fragmentos: [[3, 18], [29, 1], [12, 20]], enemigo2: [21, 20], minijefe: [8, 19], jefe: [24, 10], obra: 0,
+      cofres: [c('c12-a', 1, 1), c('c12-b', 30, 22, 20), c('c12-c', 29, 10)] });
+  })();
+
+  /* ---------- 13 · Lantejuela: las lagunas de la campiña ---------- */
+  (function () {
+    var m = base('.', 143);
+    m.rect(1, 1, 11, 8, 's').rect(2, 2, 9, 6, '~').rect(2, 2, 1, 1, 's').rect(10, 2, 1, 1, 's').rect(2, 7, 1, 1, 's').rect(10, 7, 1, 1, 's');
+    m.rect(23, 1, 7, 5, 's').rect(24, 2, 5, 3, '~');
+    m.rect(19, 14, 12, 8, 's').rect(20, 15, 10, 6, '~').rect(20, 15, 1, 1, 's').rect(29, 15, 1, 1, 's').rect(20, 20, 1, 1, 's').rect(29, 20, 1, 1, 's');
+    m.rect(1, 12, 30, 1, ':').rect(15, 1, 1, 23, ':').rect(12, 9, 1, 3, ':');
+    m.rect(9, 13, 5, 3, '=');
+    for (var y = 17; y <= 21; y += 2) for (var x = 2; x <= 11; x += 3) m.t[y][x] = 'o';
+    m.rect(18, 6, 1, 3, 'm');
+    salida(m, 15);
+    mundo({ id: 13, mapa: m, inicio: [15, 21],
+      edificios: [
+        { t: 'observatorio', x: 12, y: 3, nombre: 'Observatorio de aves', obra: true, texto: 'Desde aquí se cuentan las aves de las lagunas sin molestarlas. Hay que reconstruirlo con tablones medidos en decimales.' },
+        { t: 'iglesia', x: 17, y: 5, nombre: 'Iglesia parroquial', texto: 'La iglesia y la plaza son el corazón de Lantejuela.' },
+        { t: 'casa', x: 2, y: 13 }, { t: 'casa', x: 5, y: 13 }, { t: 'casa', x: 23, y: 7 }, { t: 'casa', x: 26, y: 7 },
+        { t: 'fuente', x: 10, y: 14, nombre: 'Fuente de la plaza' }
+      ],
+      vecinos: [
+        { v: 'jardinero', x: 14, y: 7, nombre: 'Inés, guarda de la reserva', aventura: 1, dialogo: ['¡Silencio, que se asustan los flamencos! Soy la guarda de las lagunas de Lantejuela.', 'Coma Flotante ha descolocado las comas de mis libretas y ya no sé cuánta agua hay. Recupera las tres hojas ✦ de mis libretas.'],
+          pedido: 'Busca las tres hojas de la libreta (✦) y vuelve a hablar conmigo.', listo: '¡Gracias! Ahora ordena las medidas: 2,5 es mayor que 2,35, aunque tenga menos cifras.' },
+        { v: 'agricultor', x: 8, y: 16, nombre: 'Pepe el aceitunero', dialogo: ['En verano las lagunas se secan y queda una costra blanca de sal.', 'Una aceituna pesa unos 4,5 gramos... ¡en el campo hay decimales por todas partes!'] },
+        tienda(13, 12),
+        { v: 'alumna', x: 22, y: 13, nombre: 'Irene', dialogo: ['Al multiplicar por 10, la coma se mueve un lugar a la derecha.', 'Para sumar decimales, coloca las comas en columna.'] }
+      ],
+      fragmentos: [[1, 10], [30, 13], [18, 21]], enemigo2: [6, 22], minijefe: [27, 22], jefe: [6, 9], obra: 0,
+      cofres: [c('c13-a', 1, 1), c('c13-b', 30, 1, 20), c('c13-c', 30, 22)] });
   })();
 
   root.GaloisMundos = { lista: M, W: W, H: H };

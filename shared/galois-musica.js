@@ -48,7 +48,10 @@
     7: ['andaluz', 64, 118, 'cadencia'], // Triana: aire flamenco
     8: ['lidio', 60, 102, 'viaje'],      // Alcalá: agua y molinos
     9: ['menor', 57, 94, 'epica'],       // Itálica: ruinas romanas
-    10: ['andaluz', 62, 110, 'cadencia'] // Sevilla: final
+    10: ['andaluz', 62, 110, 'cadencia'], // Sevilla
+    11: ['mayor', 60, 100, 'luminosa'],  // La Luisiana: calles rectas, aire ilustrado
+    12: ['mixolidio', 65, 106, 'viaje'], // La Campana: campanas y secano
+    13: ['lidio', 62, 92, 'luminosa']    // Lantejuela: lagunas y aves
   };
 
   function nota(esc, raiz, grado, oct) {

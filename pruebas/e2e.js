@@ -1,9 +1,11 @@
 /* Pruebas de extremo a extremo con Playwright (Chromium).
    Uso: node pruebas/e2e.js   (abre las páginas con file://, sin servidor)
    1. Sin errores de JavaScript en portada, álbum, aventura y los tres juegos.
-   2. Cada objetivo de los 10 mapas es alcanzable caminando desde el inicio.
-   3. Partida completa de los 10 mundos en modo prueba (?prueba=1, sin guardar
-      recompensas): se responde bien a todo y se comprueba que avanzan las aventuras.
+   2. Cada objetivo de los 13 mapas es alcanzable caminando desde el inicio.
+   3. Partida completa de los 13 mundos en modo prueba (?prueba=1, sin guardar
+      recompensas), siguiendo los caminos: al empezar solo está abierto Fuentes,
+      al vencer a un jefe se abren sus pueblos vecinos. Se responde bien a todo y
+      se comprueba que avanzan las aventuras.
    4. Reglas de recompensa: cartas aleatorias, legendaria con excelencia, sin
       cartas extra al repetir, y ninguna recompensa por solo abrir la página. */
 const { chromium } = require('playwright');
@@ -73,7 +75,15 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
     const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } }); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     await p.goto(raiz + 'aventura/index.html?prueba=1'); await p.waitForTimeout(400);
-    for (let m = 1; m <= 10; m++) {
+    const total = await p.evaluate(() => GALOIS_CAMPINA.mundos.length);
+    const abiertos0 = await p.evaluate(() => GALOIS_CAMPINA.mundos.filter(w => __GL.desbloqueado(w.id)).map(w => w.id));
+    ok(abiertos0.join() === '1', 'al empezar solo está abierto Fuentes de Andalucía (' + abiertos0.join() + ')');
+    const hechos = [];
+    for (let paso = 0; paso < total; paso++) {
+      // siguiente pueblo abierto y sin completar, el de menor número
+      const m = await p.evaluate(h => GALOIS_CAMPINA.mundos.map(w => w.id).find(id => !h.includes(id) && __GL.desbloqueado(id)), hechos);
+      if (!m) { ok(false, 'quedan pueblos sin camino abierto tras completar ' + hechos.join(',')); break; }
+      if (paso === 1) { const ab = await p.evaluate(() => GALOIS_CAMPINA.mundos.filter(w => __GL.desbloqueado(w.id)).map(w => w.id)); ok([1, 4, 11, 12, 13].every(x => ab.includes(x)) && !ab.includes(2), 'tras Fuentes se abren La Campana, La Luisiana, Marchena y Lantejuela (' + ab.join(',') + ')'); }
       await p.evaluate(mm => __GL.cargarMundo(mm), m);
       for (let e = 1; e <= 5; e++) {
         await p.evaluate(ee => __GL.iniciarAventura(ee), e);
@@ -92,7 +102,12 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
       }
       const pend = await p.evaluate(() => __GL.pendiente());
       ok(pend === 0, 'mundo ' + m + ': las cinco aventuras se completan respondiendo bien');
+      hechos.push(m);
     }
+    ok(hechos.length === total, 'se recorren los ' + total + ' pueblos siguiendo los caminos (' + hechos.join(' → ') + ')');
+    await p.evaluate(() => __GL.abrirCampina());
+    const marcas = await p.evaluate(() => ({ cm: document.querySelectorAll('.cm').length, km: document.querySelectorAll('.gl-km').length, caminos: GALOIS_CAMPINA.caminos.length }));
+    ok(marcas.cm === total && marcas.km === marcas.caminos, 'el mapa de la Campiña muestra ' + marcas.cm + ' pueblos y ' + marcas.km + ' caminos con distancia');
     ok(errs.length === 0, 'partida sin errores JS' + (errs.length ? ' → ' + errs.slice(0, 3).join(' | ') : ''));
     const guardado = await p.evaluate(() => GaloisColeccion.rpg.estado());
     ok(guardado.xp === 0 && guardado.cartas.length === 0, 'el modo prueba no guarda recompensas');

@@ -23,3 +23,4 @@ dl.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
 details summary{cursor:pointer;margin-top:10px;font-weight:800}
 @media (prefers-reduced-motion:reduce){.flip .cara,.brillo,.card.nueva,.card.nueva .frente,.card.nueva .dorso{animation:none;transition:none}}
 .card.r-comun{border-color:#b8bccb}.card.r-rara{border-color:#6ab4f0}.card.r-epica{border-color:#c49af0}.card.r-legendaria{border-color:#f4ca60;box-shadow:0 0 0 2px #a67b2d,5px 6px 0 #0b0915}
+img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}

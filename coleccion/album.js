@@ -31,7 +31,7 @@ function pintarRPG(){
 function actualizar(){
  var ids=guardadas(),worlds=D.mundos.filter(function(w){return D.cartas.filter(function(c){return c.mundo===w.id}).every(function(c){return ids.indexOf(c.id)>=0})}).length;
  var vistasAntes=vistas()[A.activo()];var nuevas=Array.isArray(vistasAntes)?ids.filter(function(i){return vistasAntes.indexOf(i)<0}):[];
- $('nCards').textContent=ids.length+' / '+D.cartas.length;$('nWorlds').textContent=worlds+' de '+D.mundos.length+' reinos completos';$('progress').value=ids.length;
+ $('nCards').textContent=ids.length+' / '+D.cartas.length;$('nWorlds').textContent=worlds+' de '+D.mundos.length+' reinos completos';$('progress').max=D.cartas.length;$('progress').value=ids.length;
  var fW=$('fWorld').value,fC=$('fCat').value,fS=$('fState').value,fR=$('fRar').value;
  var shown=D.cartas.filter(function(c){return (!fW||String(c.mundo)===fW)&&(!fC||c.categoria===fC)&&(!fR||c.rareza===fR)&&(!fS||(fS==='owned'?ids.indexOf(c.id)>=0:ids.indexOf(c.id)<0))});
  $('album').innerHTML=shown.map(function(c){var own=ids.indexOf(c.id)>=0,wc=D.mundos[c.mundo-1],nueva=nuevas.indexOf(c.id)>=0;
@@ -47,15 +47,15 @@ function mostrar(id){var c=D.cartas.find(function(x){return x.id===id});if(!c)re
  (ok?'<button type="button" class="girar" id="girar">↻ Ver reverso</button>':'')+'</div><h2>'+(ok?esc(c.nombre):'Carta por descubrir')+'</h2>'+
  '<p class="fact">'+(ok?esc(c.descripcion):'Desbloquéala superando una aventura distinta en '+esc(w.lugar)+'. Las cinco primeras salen al azar; la sexta, legendaria, premia una victoria excelente contra el jefe.')+'</p>'+
  '<dl class="meta"><dt>Mundo</dt><dd>'+w.id+' · '+esc(w.nombre)+' ('+esc(w.lugar)+')</dd>'+(ok?'<dt>Familia</dt><dd>'+esc(CATS[c.categoria])+'</dd><dt>Rareza</dt><dd>'+esc(RAR[c.rareza])+'</dd>':'')+(ok&&av?'<dt>Aventura relacionada</dt><dd>'+esc(av.nombre)+'</dd>':'')+'</dl>'+
- (ok?'<p><a href="'+src[String(w.id)]+'" target="_blank" rel="noopener noreferrer">Conocer el patrimonio del lugar ↗</a></p>':'');
+ (ok&&src[String(w.id)]?'<p><a href="'+src[String(w.id)]+'" target="_blank" rel="noopener noreferrer">Conocer el patrimonio del lugar ↗</a></p>':'');
  var g=$('girar');if(g)g.onclick=function(){$('flipGrande').classList.toggle('girada');g.textContent=$('flipGrande').classList.contains('girada')?'↻ Ver anverso':'↻ Ver reverso'};
  $('detalle').showModal()}
 function exportar(){var data=datosPerfil();var out={app:'galoisLegacyColeccion',version:2,perfil:A.activo(),cartas:guardadas(),retos:data.retos||{},rpg:data.rpg||null};var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='galois-progreso-'+A.activo().replace(/[^a-z0-9-]/gi,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},300)}
 function fusionarRPG(p,r){if(!r||typeof r!=='object')return;var m=p.rpg&&typeof p.rpg==='object'?p.rpg:{};
  m.xp=Math.max(+m.xp||0,Math.min(1e6,+r.xp||0));m.monedas=Math.max(+m.monedas||0,Math.min(1e6,+r.monedas||0));
- m.insignias=[...new Set((m.insignias||[]).concat((Array.isArray(r.insignias)?r.insignias:[]).filter(function(x){return x>=1&&x<=10})))];
+ m.insignias=[...new Set((m.insignias||[]).concat((Array.isArray(r.insignias)?r.insignias:[]).filter(function(x){return x>=1&&x<=D.mundos.length})))];
  var L=A.LOGROS||{};m.logros=[...new Set((m.logros||[]).concat((Array.isArray(r.logros)?r.logros:[]).filter(function(x){return L[x]})))];
- m.aventuras=m.aventuras||{};if(r.aventuras&&typeof r.aventuras==='object')Object.keys(r.aventuras).forEach(function(k){if(/^(10|[1-9])-[1-5]$/.test(k)&&r.aventuras[k]&&r.aventuras[k].hecha)m.aventuras[k]={hecha:true,mejor:Math.max(0,+r.aventuras[k].mejor||0),dificultad:String(r.aventuras[k].dificultad||'aventurero').slice(0,12)}});
+ m.aventuras=m.aventuras||{};if(r.aventuras&&typeof r.aventuras==='object')Object.keys(r.aventuras).forEach(function(k){if(/^(1[0-3]|[1-9])-[1-5]$/.test(k)&&r.aventuras[k]&&r.aventuras[k].hecha)m.aventuras[k]={hecha:true,mejor:Math.max(0,+r.aventuras[k].mejor||0),dificultad:String(r.aventuras[k].dificultad||'aventurero').slice(0,12)}});
  m.cofres=m.cofres||{};if(r.cofres&&typeof r.cofres==='object')Object.keys(r.cofres).forEach(function(k){if(k.length<=40)m.cofres[k]=true});
  m.inv=m.inv||{};m.inv.pocion=Math.max(+m.inv.pocion||0,Math.min(99,+(r.inv&&r.inv.pocion)||0));p.rpg=m}
 function importar(file){if(!file)return;var r=new FileReader();r.onload=function(){try{var obj=JSON.parse(String(r.result)),known=new Set(D.cartas.map(function(x){return x.id}));if(obj.app!=='galoisLegacyColeccion'||!Array.isArray(obj.cartas))throw Error('Formato incorrecto');var db=A.leer(),key=A.activo(),p=db.perfiles[key]||{retos:{},cartas:[]};p.retos=p.retos||{};p.cartas=[...new Set((p.cartas||[]).concat(obj.cartas.filter(function(x){return known.has(x)})))];if(obj.retos&&typeof obj.retos==='object'){Object.entries(obj.retos).forEach(function(pair){if(!/^(10|[1-9])$/.test(pair[0])||!pair[1]||typeof pair[1]!=='object')return;var existing=p.retos[pair[0]]||{};Object.keys(pair[1]).filter(function(k){return k.length<=70}).forEach(function(k){if(pair[1][k]===true)existing[k]=true});p.retos[pair[0]]=existing})}fusionarRPG(p,obj.rpg);db.perfiles[key]=p;localStorage.setItem('galoisLegacy.coleccion.v1',JSON.stringify(db));actualizar();$('feedback').textContent='Progreso importado a '+key+' correctamente.'}catch(e){$('feedback').textContent='No se pudo importar: '+e.message}};r.readAsText(file)}
@@ -67,4 +67,5 @@ $('fRar').innerHTML+=Object.keys(RAR).map(function(k){return '<option value="'+k
 $('album').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)mostrar(b.dataset.id)});
 $('close').onclick=function(){$('detalle').close()};
 $('export').onclick=exportar;$('importFile').addEventListener('change',function(e){importar(e.target.files[0]);e.target.value=''});actualizar();
+if(ART&&ART.precargar)ART.precargar().then(function(){if(Object.keys((window.GALOIS_IMAGENES||{}).cartas||{}).length)actualizar()});
 })();

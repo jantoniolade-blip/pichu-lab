@@ -70,5 +70,5 @@ global.window = {}; require(f);
 const D = window.GALOIS_CAMPINA; let n = 0;
 D.cartas.forEach(c => { if (T[c.id]) { c.descripcion = T[c.id]; n++; } });
 D.version = 2;
-fs.writeFileSync(f, '/* Galois Legacy · 10 mundos, 50 aventuras detalladas, 60 cartas culturales. */\nwindow.GALOIS_CAMPINA=' + JSON.stringify(D, null, 2) + ';\n');
+fs.writeFileSync(f, '/* Galois Legacy · 13 mundos, 65 aventuras detalladas, 78 cartas culturales. */\nwindow.GALOIS_CAMPINA=' + JSON.stringify(D, null, 2) + ';\n');
 console.log('Descripciones actualizadas:', n);

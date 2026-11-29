@@ -183,7 +183,7 @@
     <div class="intro">
       <article class="gl-box">
         <h2 class="gl-titulo">La historia</h2>
-        <p>El Compás de los Alarifes ha perdido diez piezas por los pueblos de la Campiña y Sevilla. Parte de Fuentes de Andalucía, explora 10 mundos matemáticos y reconstruye sus secretos; cada victoria puede concederte una carta cultural para tu álbum.</p>
+        <p>El Compás de los Alarifes ha perdido trece piezas por los pueblos de la Campiña y Sevilla. Parte de Fuentes de Andalucía, elige tu camino hacia los pueblos más cercanos, explora 13 mundos matemáticos y reconstruye sus secretos; cada victoria puede concederte una carta cultural para tu álbum.</p>
       </article>
       <article class="gl-box">
         <h2 class="gl-titulo">Los protagonistas</h2>
@@ -230,7 +230,7 @@
     </div>
     <div class="mapa-wrap gl-box">
       <div class="mapa" id="mapaBox">
-        <img class="gl-sprite" src="assets/galois/mapa/campina-sevillana.svg" alt="Mapa narrativo de diez reinos de Matemáticas inspirados en pueblos sevillanos, con caminos entre los campos, castillos y el río." width="192" height="120">
+        <img class="gl-sprite" src="assets/galois/mapa/campina-caminos.svg" alt="Mapa narrativo de trece pueblos de la Campiña sevillana unidos por caminos, con los ríos Guadalquivir, Genil y Guadaíra." width="192" height="120">
       </div>
     </div>
     <div class="reinos" id="reinos"></div>
@@ -246,13 +246,14 @@
 <script src="shared/galois-data.js"></script>
 <script src="coleccion/datos.js"></script>
 <script src="shared/galois-campina.js"></script>
+<script src="shared/galois-caminos.js"></script>
 <script src="shared/galois-sprites.js"></script>
 <script src="shared/galois-musica.js"></script>
 <script>
 (function () {
   'use strict';
   var D = window.GALOIS;
-  var ENEMIGOS = {"potenciator":"Potenciator","radicosmico":"Radicósmico","multiplax":"Múltiplax","primox":"Prímox","negatron":"Negatrón","parentesis_maldito":"Paréntesis Maldito","denominadoron":"Denominadorón","simplifract":"Simplifract","senor_escala":"Señor Escala","porcentajin":"Porcentajín","incognita_x":"Incógnita X","polinomio_mutante":"Polinomio Mutante","equilibrius":"Equilibrius","despejador_oscuro":"Despejador Oscuro","pendientor":"Pendientor","parabola_vortice":"Parábola Vórtice","mediana_traviesa":"Mediana Traviesa","grafico_tramposo":"Gráfico Tramposo","dado_caotico":"Dado Caótico","ruleta_imposible":"Ruleta Imposible"};
+  var ENEMIGOS = {"potenciator":"Potenciator","radicosmico":"Radicósmico","multiplax":"Múltiplax","primox":"Prímox","negatron":"Negatrón","parentesis_maldito":"Paréntesis Maldito","denominadoron":"Denominadorón","simplifract":"Simplifract","senor_escala":"Señor Escala","porcentajin":"Porcentajín","incognita_x":"Incógnita X","polinomio_mutante":"Polinomio Mutante","equilibrius":"Equilibrius","despejador_oscuro":"Despejador Oscuro","pendientor":"Pendientor","parabola_vortice":"Parábola Vórtice","mediana_traviesa":"Mediana Traviesa","grafico_tramposo":"Gráfico Tramposo","dado_caotico":"Dado Caótico","ruleta_imposible":"Ruleta Imposible","cuadradon":"Cuadradón","perimetrax":"Perímetrax","centimetrin":"Centimetrín","unidad_perdida":"Unidad Perdida","decimalin":"Decimalín","coma_flotante":"Coma Flotante"};
   var TODOS = D.heroes.concat(D.aliados);
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -329,6 +330,7 @@
 
   // ---------- Mapa y reinos ----------
   var mapa = $('mapaBox'), lista = $('reinos');
+  if (window.GaloisCaminos) GaloisCaminos.pintar(mapa);
   D.reinos.forEach(function (r) {
     var clase = 'marca' + (r.tipo === 'inicio' ? ' inicio' : '') + (r.bloqueado ? ' bloq' : '');
     var dentro = r.tipo === 'inicio'

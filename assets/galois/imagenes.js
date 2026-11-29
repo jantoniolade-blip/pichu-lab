@@ -1,0 +1,21 @@
+/* =====================================================================
+   GALOIS LEGACY · ilustraciones opcionales (generadas fuera, p. ej. con ChatGPT)
+   ---------------------------------------------------------------------
+   Si una carta o un mundo aparece aquí, el juego usa esa imagen; si no,
+   dibuja el pixel art por código como siempre. Así se pueden ir añadiendo
+   poco a poco sin romper nada.
+     cartas: 'id-de-la-carta': 'archivo'  → assets/galois/cartas/archivo
+             (ilustración vertical 3:4 SIN marco ni textos: el marco, las
+              estrellas de rareza y el número los pone el juego)
+     fondos: número de mundo: 'archivo'   → assets/galois/fondos/archivo
+             (escenario horizontal 16:9 para los combates, con el suelo
+              despejado en el tercio inferior)
+   Ejemplo:
+     cartas: { 'campina-1-1': 'campina-1-1.webp' },
+     fondos: { 1: 'mundo-1.webp' }
+   La lista de ids y los prompts están en assets/galois/PROMPTS-IMAGENES.md
+   ===================================================================== */
+window.GALOIS_IMAGENES = {
+  cartas: {},
+  fondos: {}
+};
