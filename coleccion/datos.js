@@ -1012,7 +1012,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Castillo de la Monclova",
       "categoria": "patrimonio",
-      "descripcion": "Fortaleza de origen medieval situada en el término de Fuentes de Andalucía, en plena campiña. Sus muros recuerdan siglos de frontera y vigilancia de los caminos.",
+      "descripcion": "Fortaleza de origen medieval en el término de Fuentes de Andalucía. La torre del homenaje cuadrangular y almenada se alza junto a una galería de arcos en dos plantas.",
       "rareza": "comun",
       "color": "#dda455"
     },
@@ -1052,7 +1052,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Iglesia de San José",
       "categoria": "patrimonio",
-      "descripcion": "Templo del patrimonio religioso de Fuentes de Andalucía. Como otras iglesias de la villa, muestra la arquitectura andaluza de la Edad Moderna, con ladrillo, cal y torre.",
+      "descripcion": "Iglesia del antiguo convento mercedario de Fuentes de Andalucía. Juan Ruiz Florindo culminó la fachada en 1737.",
       "rareza": "epica",
       "color": "#dda455"
     },
@@ -1092,7 +1092,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Puerta de Córdoba",
       "categoria": "patrimonio",
-      "descripcion": "Puerta de origen romano, reformada en la Edad Moderna con aspecto clásico. Se abría al camino que llevaba hacia Córdoba.",
+      "descripcion": "Puerta romana por la que pasaba la Vía Augusta. Su fachada actual es neoclásica y tiene un gran arco central entre dos torreones.",
       "rareza": "rara",
       "color": "#c485d8"
     },
@@ -1650,9 +1650,9 @@ window.GALOIS_CAMPINA={
       "id": "campina-11-5",
       "mundo": 11,
       "etapa": 5,
-      "nombre": "Iglesia parroquial",
+      "nombre": "Purísima Concepción de La Luisiana",
       "categoria": "patrimonio",
-      "descripcion": "Templo de la época de la colonización, de líneas sobrias, que preside el centro del pueblo. Como el resto de la colonia, se pensó con orden y simetría.",
+      "descripcion": "La parroquia de la Purísima Concepción fue la primera construcción de la colonia. Se inauguró en 1769.",
       "rareza": "epica",
       "color": "#7fb0d8"
     },
@@ -1680,9 +1680,9 @@ window.GALOIS_CAMPINA={
       "id": "campina-12-2",
       "mundo": 12,
       "etapa": 2,
-      "nombre": "Torre parroquial",
+      "nombre": "Santa María la Blanca de La Campana",
       "categoria": "patrimonio",
-      "descripcion": "La torre de la iglesia parroquial sobresale entre los tejados de La Campana y se ve desde los campos de alrededor. Desde ella se tocaban las campanas del pueblo.",
+      "descripcion": "La iglesia de Santa María la Blanca se alza en la plaza de Andalucía. Sus dos torres desiguales la distinguen en el paisaje del pueblo.",
       "rareza": "comun",
       "color": "#c8a050"
     },
@@ -1752,7 +1752,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Reserva natural",
       "categoria": "patrimonio",
-      "descripcion": "Las lagunas de Lantejuela están protegidas como reserva natural por su valor para las aves. Es un humedal raro en plena campiña de secano.",
+      "descripcion": "La reserva natural del Complejo Endorreico de la Lantejuela protege las lagunas de la Ballestera y Calderón Chica, situadas en el término de Osuna. Sus aguas someras y salinas atraen a numerosas aves.",
       "rareza": "rara",
       "color": "#5ab8b0"
     },
@@ -1772,7 +1772,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Plaza e iglesia",
       "categoria": "patrimonio",
-      "descripcion": "La iglesia parroquial y la plaza son el corazón de Lantejuela. A su alrededor se celebran las fiestas y la vida diaria del pueblo.",
+      "descripcion": "La iglesia de la Purísima Concepción está en la plaza de España de Lantejuela. El templo actual, de una sola nave y pequeño campanario, se inauguró en 1964.",
       "rareza": "epica",
       "color": "#5ab8b0"
     },
