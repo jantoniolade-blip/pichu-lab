@@ -77,8 +77,8 @@
     m.rect(26, 15, 2, 1, 'm');                                             // matorral que esconde un cofre
     mundo({ id: 2, mapa: m, inicio: [15, 21],
       edificios: [
-        { t: 'puerta', x: 13, y: 16, paso: [2], nombre: 'Puerta de Sevilla', obra: true, texto: 'La gran puerta fortificada de Carmona. Por su arco se entra en la ciudad desde el camino de Sevilla.' },
-        { t: 'castillo', x: 8, y: 3, nombre: 'Alcázar de la Puerta de Sevilla', texto: 'Fortaleza que protege la entrada a la ciudad. Prímox custodia aquí el último sello.' },
+        { t: 'puerta_sevilla', x: 13, y: 16, paso: [2], nombre: 'Puerta de Sevilla', obra: true, texto: 'La gran puerta fortificada de Carmona, enmarcada en su alcázar: la torre alta, el muro en talud y el arco de herradura. Por aquí se entra desde el camino de Sevilla.' },
+        { t: 'alcazar_arriba', x: 8, y: 3, nombre: 'Alcázar de Arriba', texto: 'En lo más alto de Carmona, el alcázar del rey Don Pedro: una torre arruinada, lienzos de muralla y el Parador asomado a la vega. Prímox custodia aquí el último sello.' },
         { t: 'puerta_cordoba', x: 21, y: 0, nombre: 'Puerta de Córdoba', texto: 'Por esta puerta de origen romano pasaba la Vía Augusta. Su fachada actual es neoclásica.' },
         { t: 'necropolis', x: 2, y: 4, nombre: 'Necrópolis romana', texto: 'Carmona conserva una necrópolis romana con tumbas excavadas en la roca.' },
         { t: 'necropolis', x: 2, y: 14, nombre: 'Tumbas romanas' },

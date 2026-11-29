@@ -20,7 +20,9 @@ window.GALOIS_IMAGENES = {
   // «Estado de la revisión»). Las demás cartas usan el pixel art por código.
   cartas: {
     // Mundo 1 · Fuentes de Andalucía
-    'campina-1-2': 'campina-1-2.webp', 'campina-1-3': 'campina-1-3.webp', 'campina-1-4': 'campina-1-4.webp'
+    'campina-1-2': 'campina-1-2.webp', 'campina-1-3': 'campina-1-3.webp', 'campina-1-4': 'campina-1-4.webp',
+    // Mundo 2 · Carmona
+    'campina-2-2': 'campina-2-2.webp'
   },
   fondos: {}
 };

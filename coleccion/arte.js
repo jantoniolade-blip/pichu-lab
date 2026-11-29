@@ -38,8 +38,8 @@
   var M = {
     'campina-1-1': ['edif', { t: 'monclova', cielo: 'tarde' }], 'campina-1-2': ['devocion', { manto: '#f4f4ff', palio: '#7aa0d8', nieve: true }],
     'campina-1-3': ['alarifes', {}], 'campina-1-4': ['trigo', {}], 'campina-1-5': ['edif', { t: 'iglesia' }], 'campina-1-6': ['edif', { t: 'palacio', cielo: 'oro' }],
-    'campina-2-1': ['edif', { t: 'puerta' }], 'campina-2-2': ['muralla', {}], 'campina-2-3': ['edif', { t: 'puerta_cordoba', cielo: 'noche' }],
-    'campina-2-4': ['edif', { t: 'necropolis', cielo: 'tarde', esc: 2 }], 'campina-2-5': ['futbol', { kit: 'blanco' }], 'campina-2-6': ['edif', { t: 'castillo', cielo: 'oro' }],
+    'campina-2-1': ['edif', { t: 'puerta_sevilla' }], 'campina-2-2': ['muralla', {}], 'campina-2-3': ['edif', { t: 'puerta_cordoba', cielo: 'noche' }],
+    'campina-2-4': ['edif', { t: 'necropolis', cielo: 'tarde', esc: 2 }], 'campina-2-5': ['futbol', { kit: 'blanco' }], 'campina-2-6': ['edif', { t: 'alcazar_puerta_sevilla', cielo: 'oro' }],
     'campina-3-1': ['edif', { t: 'torre_barroca', esc: .85 }], 'campina-3-2': ['edif', { t: 'torre_barroca', cielo: 'tarde', esc: .85 }], 'campina-3-3': ['plaza', {}],
     'campina-3-4': ['mosaico', { c: ['#c85a3a', '#2a4a7a', '#d9a441', '#e8dcc0'] }], 'campina-3-5': ['futbol', { kit: 'blanco' }], 'campina-3-6': ['torres', {}],
     'campina-4-1': ['edif', { t: 'puerta', cielo: 'tarde' }], 'campina-4-2': ['muralla', { cielo: 'tarde' }], 'campina-4-3': ['olivar', {}],
