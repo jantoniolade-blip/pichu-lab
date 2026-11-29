@@ -86,23 +86,45 @@
       b.rect(W / 2 - 1, 0, 1, 14, '#6a6a6a'); b.rect(W / 2, 0, 9, 6, '#d83a3a'); b.rect(W / 2, 3, 9, 3, '#f2c14e');
     }],
     monclova: [6, 5, function (b, W, H) {
-      // Torre del homenaje y galería en dos plantas, vistas desde el jardín.
-      var c = '#cb9b70', sombra = '#8f6853';
-      piedra(b, 4, 10, 33, H - 10, c);
-      almenas(b, 4, 10, 33, c);
-      piedra(b, 37, 12, 8, H - 12, sombra);
-      b.rect(4, 11, 41, 2, light(c, .25));
-      puertaArco(b, 22, 46, 9, 14, '#62483a');
-      b.rect(15, 46, 14, 2, '#f0d0a4');
-      for (var i = 15; i < 29; i += 3) b.rect(i, 43, 1, 4, '#533c31');
-      ventana(b, 18, 59, 6, 7);
-      tejas(b, 44, 34, W - 45, 9, '#9c5137');
-      piedra(b, 44, 43, W - 47, H - 43, '#d4ad82');
-      for (var x = 52; x < W - 5; x += 11) {
-        puertaArco(b, x, 58, 7, 11, '#62483a');
-        puertaArco(b, x, H, 8, 17, '#62483a');
-      }
-      b.rect(44, 58, W - 47, 2, '#b88a66');
+      // Vista desde el jardín (foto de referencia): capilla con espadaña a la
+      // izquierda, torre del homenaje almenada en el centro, con balcón de forja,
+      // y a la derecha la galería de dos plantas rematada por un torreón.
+      var t = '#c8ad88', tl = light(t, .1), ts = dark(t, .16), o = '#e2b874', ol = light(o, .15), os = dark(o, .18), teja = '#a8563a', cal = '#f2e6cc';
+      // capilla
+      b.rect(2, 34, 25, H - 34, o); b.rect(2, 34, 3, H - 34, os);
+      for (var y = 0; y < 7; y++) b.rect(14 - 3 - y * 2, 27 + y, 6 + y * 4, 1, y % 2 ? teja : light(teja, .12));
+      b.rect(0, 33, 28, 2, dark(teja, .2));
+      b.rect(10, 14, 8, 13, o); b.ellipse(14, 14, 4, 3, o); puertaArco(b, 14, 22, 4, 6, '#2e2622'); b.rect(13, 18, 2, 3, '#c9902a');
+      b.rect(14, 6, 1, 6, '#5a4a40'); b.rect(12, 8, 5, 1, '#5a4a40'); b.set(10, 11, ol); b.set(18, 11, ol);
+      b.ellipse(14, 31, 2, 2, cal); b.set(14, 31, '#3a4a8a');
+      [5, 8, 20, 23].forEach(function (x) { b.rect(x, 38, 2, H - 42, cal); b.rect(x, 38, 1, H - 42, '#ffffff'); });
+      b.rect(4, 52, 21, 2, cal); b.rect(4, 36, 21, 2, cal);
+      puertaArco(b, 14, 50, 6, 11, '#c9a04a'); b.rect(10, 49, 9, 1, '#2a2a30'); for (var r = 11; r < 19; r += 2) b.rect(r, 46, 1, 3, '#2a2a30');
+      puertaArco(b, 14, H, 9, 18, '#5a3a24'); b.ellipse(14, H - 14, 4, 2, '#3a2a22'); b.rect(14, H - 12, 1, 12, '#3e2818');
+      b.rect(3, H - 3, 23, 3, cal);
+      // galería de dos plantas
+      b.rect(52, 40, 32, H - 40, o); b.rect(52, 40, 32, 1, ol);
+      b.rect(50, 35, 34, 5, teja); for (var k = 51; k < 84; k += 3) b.set(k, 37, dark(teja, .25)); b.rect(50, 39, 34, 1, dark(teja, .3));
+      for (var v = 0; v < 5; v++) { var vx = 56 + v * 6; puertaArco(b, vx, 52, 5, 9, os); puertaArco(b, vx, 52, 3, 8, '#2a3040'); }
+      b.rect(52, 54, 32, 2, ol);
+      for (var a2 = 0; a2 < 3; a2++) { var ax = 59 + a2 * 9; puertaArco(b, ax, H, 8, 20, os); puertaArco(b, ax, H, 6, 18, dark(o, .35)); }
+      [54, 63, 72, 81].forEach(function (x) { b.rect(x, 62, 1, H - 62, cal); b.rect(x - 1, 61, 3, 1, cal); });
+      // torreón de la derecha con tejado a cuatro aguas
+      b.rect(83, 32, 13, H - 32, o); b.rect(93, 32, 3, H - 32, os);
+      for (var y2 = 0; y2 < 7; y2++) b.rect(89 - 1 - y2, 25 + y2, 2 + y2 * 2, 1, y2 % 2 ? teja : light(teja, .12));
+      b.rect(82, 32, 15, 1, dark(teja, .3)); b.rect(89, 21, 1, 4, '#5a4a40');
+      puertaArco(b, 89, 54, 4, 9, '#2a3040'); b.rect(86, 54, 7, 1, '#2a2a30'); for (var r2 = 86; r2 < 93; r2 += 2) b.rect(r2, 51, 1, 3, '#2a2a30');
+      ventana(b, 88, 64, 2, 4);
+      // torre del homenaje (delante), con el tramo izquierdo más alto
+      piedra(b, 26, 10, 28, H - 10, t);
+      b.rect(26, 10, 4, H - 10, ts); b.rect(26, 9, 28, 2, tl);
+      piedra(b, 30, 4, 12, 6, t); almenas(b, 30, 4, 12, tl); almenas(b, 42, 10, 12, tl); almenas(b, 26, 10, 4, tl);
+      b.rect(37, 0, 1, 1, '#6a6a6a');
+      b.rect(30, 14, 4, 7, '#e8e4dc'); b.rect(31, 15, 2, 5, '#3a6ab8');
+      b.rect(37, 30, 7, 2, '#c87a5a'); puertaArco(b, 40.5, 38, 5, 8, '#c87a5a'); puertaArco(b, 40.5, 38, 3, 7, '#3a2a22');
+      b.rect(37, 38, 8, 1, '#2a2a30'); for (var r3 = 37; r3 < 45; r3 += 2) b.rect(r3, 35, 1, 3, '#2a2a30'); b.set(38, 39, '#2a2a30'); b.set(43, 39, '#2a2a30');
+      ventana(b, 39, 56, 5, 6, true);
+      b.rect(26, H - 3, 28, 3, tl);
     }],
     puerta_cordoba: [5, 4, function (b, W, H) {
       // Fachada actual de Echamorro, entre los dos torreones.

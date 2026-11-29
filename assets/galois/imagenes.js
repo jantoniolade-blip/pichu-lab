@@ -16,6 +16,11 @@
    La lista de ids y los prompts están en assets/galois/PROMPTS-IMAGENES.md
    ===================================================================== */
 window.GALOIS_IMAGENES = {
-  cartas: {},
+  // Solo ilustraciones revisadas contra su referencia (ver PROMPTS-IMAGENES.md,
+  // «Estado de la revisión»). Las demás cartas usan el pixel art por código.
+  cartas: {
+    // Mundo 1 · Fuentes de Andalucía
+    'campina-1-2': 'campina-1-2.webp', 'campina-1-3': 'campina-1-3.webp', 'campina-1-4': 'campina-1-4.webp'
+  },
   fondos: {}
 };
