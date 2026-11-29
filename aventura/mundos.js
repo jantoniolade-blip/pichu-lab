@@ -37,7 +37,7 @@
       edificios: [
         { t: 'ies', x: 1, y: 7, nombre: 'IES Alarifes Ruiz Florindo', texto: 'El instituto, punto de partida de la aventura. En sus aulas comienza la búsqueda del Compás de los Alarifes.' },
         { t: 'iglesia', x: 13, y: 1, nombre: 'Iglesia barroca', obra: true, texto: 'Una iglesia barroca de Fuentes con su espadaña. Los alarifes de la familia Ruiz Florindo trabajaron en el barroco del siglo XVIII.' },
-        { t: 'castillo', x: 24, y: 0, nombre: 'Castillo de la Monclova', texto: 'Fortaleza de la campiña, en el término de Fuentes. Radicósmico se ha encerrado en su bóveda.' },
+        { t: 'monclova', x: 24, y: 0, nombre: 'Castillo de la Monclova', texto: 'En esta fortaleza de la campiña destacan la torre del homenaje cuadrangular y la galería de dos plantas. Radicósmico se ha encerrado en su bóveda.' },
         { t: 'palacio', x: 24, y: 7, nombre: 'Casa palacio', texto: 'Una casa señorial con portada de ladrillo y balcón de forja, como las de las familias nobles de Fuentes.' },
         { t: 'fuente', x: 15, y: 10, nombre: 'La fuente de la plaza', texto: 'Fuentes de Andalucía debe su nombre al agua de sus manantiales y fuentes.' },
         { t: 'casa', x: 18, y: 1, nombre: 'Casa encalada' }, { t: 'casa', x: 8, y: 15, nombre: 'Casa encalada', o: { teja: '#b04a30' } }
@@ -79,7 +79,7 @@
       edificios: [
         { t: 'puerta', x: 13, y: 16, paso: [2], nombre: 'Puerta de Sevilla', obra: true, texto: 'La gran puerta fortificada de Carmona. Por su arco se entra en la ciudad desde el camino de Sevilla.' },
         { t: 'castillo', x: 8, y: 3, nombre: 'Alcázar de la Puerta de Sevilla', texto: 'Fortaleza que protege la entrada a la ciudad. Prímox custodia aquí el último sello.' },
-        { t: 'puerta', x: 21, y: 0, nombre: 'Puerta de Córdoba', o: { piedra: '#b8946a' }, texto: 'Otra de las puertas de la muralla, en el camino hacia Córdoba.' },
+        { t: 'puerta_cordoba', x: 21, y: 0, nombre: 'Puerta de Córdoba', texto: 'Por esta puerta de origen romano pasaba la Vía Augusta. Su fachada actual es neoclásica.' },
         { t: 'necropolis', x: 2, y: 4, nombre: 'Necrópolis romana', texto: 'Carmona conserva una necrópolis romana con tumbas excavadas en la roca.' },
         { t: 'necropolis', x: 2, y: 14, nombre: 'Tumbas romanas' },
         { t: 'casa', x: 20, y: 4 }, { t: 'casa', x: 24, y: 4 }, { t: 'palacio', x: 21, y: 10, nombre: 'Casa señorial' }, { t: 'casa', x: 9, y: 12 }, { t: 'fuente', x: 16, y: 11, nombre: 'Fuente de la plaza' }
@@ -131,7 +131,7 @@
       edificios: [
         { t: 'almazara', x: 2, y: 10, nombre: 'Almazara tradicional', obra: true, texto: 'En la almazara se muele la aceituna para obtener el aceite de oliva.' },
         { t: 'puerta', x: 13, y: 6, paso: [2], nombre: 'Puerta de Sevilla de Marchena', texto: 'Puerta de la antigua muralla, también llamada Arco de la Rosa.' },
-        { t: 'iglesia', x: 3, y: 1, nombre: 'Iglesia de San Juan', texto: 'Simplifract ha robado el libro de las cosechas y se esconde junto a la iglesia.' },
+        { t: 'iglesia', x: 3, y: 1, nombre: 'Iglesia de San Juan Bautista', texto: 'Simplifract ha robado el libro de las cosechas y se esconde junto a la iglesia.' },
         { t: 'casa', x: 9, y: 2 }, { t: 'palacio', x: 23, y: 10, nombre: 'Casa de labor' }, { t: 'fuente', x: 21, y: 3 }
       ],
       vecinos: [
@@ -154,7 +154,7 @@
     mundo({ id: 5, mapa: m, inicio: [15, 21],
       edificios: [
         { t: 'torre_homenaje', x: 24, y: 1, nombre: 'Torre del Homenaje', texto: 'Desde el cerro, la torre domina la campiña: a Estepa la llaman «el Balcón de Andalucía».' },
-        { t: 'iglesia', x: 18, y: 1, nombre: 'Iglesia de Santa María', texto: 'Iglesia junto al castillo, en lo alto del Cerro de San Cristóbal.' },
+        { t: 'iglesia', x: 18, y: 1, nombre: 'Iglesia de Santa María la Mayor', texto: 'Iglesia junto al castillo, en lo alto del Cerro de San Cristóbal.' },
         { t: 'ermita', x: 3, y: 2, nombre: 'Ermita del camino', obra: true, texto: 'Hay que reconstruir su plano a escala.' },
         { t: 'puesto', x: 4, y: 9, nombre: 'Obrador de mantecados', o: { toldo: '#d9a441', genero: '#e8c890' }, texto: 'Estepa es famosa por sus mantecados y polvorones.' },
         { t: 'casa', x: 9, y: 2 }, { t: 'casa', x: 9, y: 7 }, { t: 'fuente', x: 8, y: 15 }
@@ -303,7 +303,7 @@
     mundo({ id: 11, mapa: m, inicio: [15, 21],
       edificios: [
         { t: 'palacio', x: 2, y: 1, nombre: 'Casa de postas del Camino Real', obra: true, o: { cal: '#f4ead2' }, texto: 'La colonia nació junto al Camino Real de Madrid a Sevilla y Cádiz. Hay que reconstruir la casa de postas midiendo su fachada.' },
-        { t: 'iglesia', x: 17, y: 0, nombre: 'Iglesia parroquial', texto: 'Templo de la época de la colonización, en el centro de la traza en cuadrícula. Perímetrax se ha encerrado detrás.' },
+        { t: 'iglesia', x: 17, y: 0, nombre: 'Iglesia de la Purísima Concepción', texto: 'Inaugurada en 1769, fue la primera construcción de la colonia. Perímetrax se ha encerrado detrás.' },
         { t: 'casa', x: 9, y: 2 }, { t: 'casa', x: 24, y: 2 }, { t: 'casa', x: 27, y: 2 },
         { t: 'casa', x: 2, y: 8 }, { t: 'casa', x: 9, y: 8 }, { t: 'casa', x: 24, y: 8 }, { t: 'casa', x: 27, y: 8 },
         { t: 'casa', x: 2, y: 14 }, { t: 'casa', x: 9, y: 14 }, { t: 'casa', x: 24, y: 14 },
@@ -332,8 +332,8 @@
     salida(m, 15);
     mundo({ id: 12, mapa: m, inicio: [15, 21],
       edificios: [
-        { t: 'campana', x: 12, y: 1, nombre: 'Espadaña de la gran campana', obra: true, texto: 'Unidad Perdida ha desafinado la gran campana. Hay que reconstruir la espadaña convirtiendo bien las medidas.' },
-        { t: 'iglesia', x: 17, y: 0, nombre: 'Iglesia parroquial', texto: 'Su torre sobresale entre los tejados de La Campana y se ve desde todos los campos de alrededor.' },
+        { t: 'campana', x: 12, y: 1, nombre: 'Espadaña del reto', obra: true, texto: 'En el juego, Unidad Perdida ha desafinado esta gran campana. Reconstruye la espadaña convirtiendo bien las medidas.' },
+        { t: 'santa_maria_campana', x: 17, y: 0, nombre: 'Santa María la Blanca', texto: 'La iglesia de la plaza de Andalucía se reconoce por sus dos torres desiguales.' },
         { t: 'casa', x: 2, y: 2 }, { t: 'casa', x: 6, y: 2 }, { t: 'casa', x: 23, y: 2 }, { t: 'casa', x: 26, y: 2 },
         { t: 'casa', x: 2, y: 7 }, { t: 'casa', x: 22, y: 7 }, { t: 'casa', x: 26, y: 7 },
         { t: 'puesto', x: 6, y: 8, nombre: 'Puesto de pesos y medidas', o: { toldo: '#3a7fd0', genero: '#c8b080' }, texto: 'Antes del sistema métrico se pesaba en arrobas y se medía en varas. En España el sistema métrico decimal es oficial desde 1849.' },
@@ -365,7 +365,7 @@
     mundo({ id: 13, mapa: m, inicio: [15, 21],
       edificios: [
         { t: 'observatorio', x: 12, y: 3, nombre: 'Observatorio de aves', obra: true, texto: 'Desde aquí se cuentan las aves de las lagunas sin molestarlas. Hay que reconstruirlo con tablones medidos en decimales.' },
-        { t: 'iglesia', x: 17, y: 5, nombre: 'Iglesia parroquial', texto: 'La iglesia y la plaza son el corazón de Lantejuela.' },
+        { t: 'iglesia', x: 17, y: 5, nombre: 'Iglesia de la Purísima Concepción', texto: 'Esta iglesia de traza moderna se inauguró en 1964 y está en la plaza de España.' },
         { t: 'casa', x: 2, y: 13 }, { t: 'casa', x: 5, y: 13 }, { t: 'casa', x: 23, y: 7 }, { t: 'casa', x: 26, y: 7 },
         { t: 'fuente', x: 10, y: 14, nombre: 'Fuente de la plaza' }
       ],
