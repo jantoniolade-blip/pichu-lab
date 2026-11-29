@@ -36,9 +36,9 @@
 
   /* Motivo de cada carta: [tipo, opciones] */
   var M = {
-    'campina-1-1': ['edif', { t: 'castillo', cielo: 'tarde' }], 'campina-1-2': ['devocion', { manto: '#f4f4ff', palio: '#7aa0d8', nieve: true }],
+    'campina-1-1': ['edif', { t: 'monclova', cielo: 'tarde' }], 'campina-1-2': ['devocion', { manto: '#f4f4ff', palio: '#7aa0d8', nieve: true }],
     'campina-1-3': ['alarifes', {}], 'campina-1-4': ['trigo', {}], 'campina-1-5': ['edif', { t: 'iglesia' }], 'campina-1-6': ['edif', { t: 'palacio', cielo: 'oro' }],
-    'campina-2-1': ['edif', { t: 'puerta' }], 'campina-2-2': ['muralla', {}], 'campina-2-3': ['edif', { t: 'puerta', cielo: 'noche', o: { piedra: '#b8946a' } }],
+    'campina-2-1': ['edif', { t: 'puerta' }], 'campina-2-2': ['muralla', {}], 'campina-2-3': ['edif', { t: 'puerta_cordoba', cielo: 'noche' }],
     'campina-2-4': ['edif', { t: 'necropolis', cielo: 'tarde', esc: 2 }], 'campina-2-5': ['futbol', { kit: 'blanco' }], 'campina-2-6': ['edif', { t: 'castillo', cielo: 'oro' }],
     'campina-3-1': ['edif', { t: 'torre_barroca', esc: .85 }], 'campina-3-2': ['edif', { t: 'torre_barroca', cielo: 'tarde', esc: .85 }], 'campina-3-3': ['plaza', {}],
     'campina-3-4': ['mosaico', { c: ['#c85a3a', '#2a4a7a', '#d9a441', '#e8dcc0'] }], 'campina-3-5': ['futbol', { kit: 'blanco' }], 'campina-3-6': ['torres', {}],
@@ -59,7 +59,7 @@
     'campina-10-6': ['edif', { t: 'plaza_espana', cielo: 'oro', esc: .75 }],
     'campina-11-1': ['plano', {}], 'campina-11-2': ['trigo', { gente: true }], 'campina-11-3': ['calle', {}],
     'campina-11-4': ['busto', {}], 'campina-11-5': ['edif', { t: 'iglesia', cielo: 'tarde' }], 'campina-11-6': ['olivar', { cielo: 'oro' }],
-    'campina-12-1': ['edif', { t: 'campana' , esc: 1.4 }], 'campina-12-2': ['edif', { t: 'iglesia' }], 'campina-12-3': ['edif', { t: 'campana', cielo: 'noche', esc: 1.4 }],
+    'campina-12-1': ['edif', { t: 'campana' , esc: 1.4 }], 'campina-12-2': ['edif', { t: 'santa_maria_campana' }], 'campina-12-3': ['edif', { t: 'campana', cielo: 'noche', esc: 1.4 }],
     'campina-12-4': ['pergamino', {}], 'campina-12-5': ['trigo', { cielo: 'tarde' }], 'campina-12-6': ['edif', { t: 'campana', cielo: 'oro', esc: 1.6 }],
     'campina-13-1': ['laguna', {}], 'campina-13-2': ['laguna', { aves: true }], 'campina-13-3': ['laguna', { cielo: 'tarde', aves: true }],
     'campina-13-4': ['olivar', { colinas: true }], 'campina-13-5': ['edif', { t: 'iglesia', cielo: 'tarde' }], 'campina-13-6': ['edif', { t: 'observatorio', cielo: 'oro', esc: 1.6 }]
