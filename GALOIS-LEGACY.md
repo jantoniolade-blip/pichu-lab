@@ -185,3 +185,36 @@ ni cartas; con `?prueba=1` no se guarda nada; nada de esto cambia notas; no hay 
 
 **Pruebas:** `node pruebas/flujo.js` (17 comprobaciones), además de `pruebas/retos.test.js` y `pruebas/e2e.js`,
 que siguen pasando.
+
+
+## Noviembre de 2026 · Mapa de cartógrafo y jefe final
+
+### Mapa de la Campiña rediseñado
+
+Antes había cuadrados con número, candados y una etiqueta de km en cada camino: costaba distinguir nada.
+Ahora es un mapa antiguo de cartógrafo:
+
+- **Medallones** en lugar de cuadrados numerados, con el **glifo del tema** de cada pueblo (√ potencias, ÷ divisibilidad, ± enteros, ½ fracciones, % proporcionalidad…). Estados: dorado y con estrellas si está completado; con un pulso si está abierto; gris y en cursiva si es vecino de uno abierto; un punto si aún no se ha descubierto.
+- **Niebla**: la Campiña se va descubriendo según avanzas.
+- **Caminos** de tinta fina, dorados si están abiertos y punteados si están cerrados. Los **km solo aparecen en los caminos del pueblo seleccionado**.
+- Papel envejecido, viñeta y marco doble. Rotulación con IM Fell English SC y cifras con Libre Baskerville (Google Fonts).
+
+### El gancho: la Sombra del Olvido y el Archivo de Galois
+
+Las ideas de diseño se inspiran en lo que hace enganchar a los buenos RPG narrativos: un antagonista que te habla y con el que acabas empatizando, revelaciones escalonadas, un jefe final con diálogo entre fases y varios finales. Los personajes, textos, arte y nombres son **originales**: no se copia ningún juego comercial.
+
+- **El Archivo de Galois** está en el mapa desde el principio, con un **anillo de 13 piezas** que se encienden al vencer al jefe de cada pueblo.
+- **Mensajes de la Sombra** al abrir el mapa con 0, 1, 4, 7, 10 y 13 piezas (una sola vez cada uno; se pueden releer en la ficha del Archivo). Cuentan poco a poco quién es la Sombra.
+- **Jefe final** (se abre con las 13 piezas; en modo docente, siempre): 12 retos en 4 fases que mezclan todos los temas:
+  1. *Lo que se cuenta*: naturales, divisibilidad, enteros, decimales.
+  2. *Lo que se reparte*: fracciones, proporcionalidad, áreas, medida.
+  3. *Lo que se busca*: álgebra, ecuaciones, funciones, estadística, probabilidad.
+  4. *Lo que olvidaste*: la Sombra te lanza **tus propios errores del cuaderno** (si no hay, retos de transferencia de los jefes).
+  
+  Hay dos vidas extra, la Sombra habla en cada fase y el fondo es un vacío de números que cambia en la fase final.
+- **Dos finales.** *Final del Archivo* al vencer. *Final verdadero* si llegas con **130 ★ o más (de 195) y 3 errores o menos en el cuaderno**: la Sombra recuerda que era Mnemósine, la memoria de los alarifes. La ficha del Archivo muestra siempre las estrellas y los errores que llevas, así que la meta está clara.
+- Premios: 300 XP y 100 monedas la primera vez, 150 XP y 50 monedas más al conseguir el final verdadero y poco al repetir. Logros *Alarife Mayor* y *Memoria de la Campiña*.
+
+También se corrige un fallo que ya existía: pulsar dos veces «Continuar» al terminar un combate ejecutaba la victoria dos veces.
+
+Pruebas: `node pruebas/flujo.js` (28 comprobaciones).

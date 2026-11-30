@@ -65,7 +65,9 @@
     'diario-3': { nombre: 'Constancia', desc: 'Supera el reto diario tres días seguidos.', icono: '📅' },
     'diario-7': { nombre: 'Semana del Compás', desc: 'Supera el reto diario siete días seguidos.', icono: '🗓️' },
     'repaso-10': { nombre: 'Memoria de alarife', desc: 'Corrige en el repaso 10 errores de tu cuaderno.', icono: '📓' },
-    'tres-estrellas': { nombre: 'Perfeccionista', desc: 'Consigue ★★★ en todas las aventuras de un mundo.', icono: '🌠' }
+    'tres-estrellas': { nombre: 'Perfeccionista', desc: 'Consigue ★★★ en todas las aventuras de un mundo.', icono: '🌠' },
+    'jefe-final': { nombre: 'Alarife Mayor', desc: 'Derrota a la Sombra del Olvido en el Archivo de Galois.', icono: '🏛️' },
+    'final-verdadero': { nombre: 'Memoria de la Campiña', desc: 'Descubre el final verdadero: la Sombra recuerda quién fue.', icono: '🌅' }
   };
   for (var w = 1; w <= NM(); w++) LOGROS['mundo-' + w] = { nombre: 'Mundo ' + w + ' superado', desc: 'Derrota al jefe del mundo ' + w + ' y recupera su pieza del Compás.', icono: '🏅' };
 
@@ -87,6 +89,8 @@
     if (f.diario && f.diario.racha >= 3) add('diario-3');
     if (f.diario && f.diario.racha >= 7) add('diario-7');
     if ((f.corregidos || 0) >= 10) add('repaso-10');
+    if (r.final && r.final.hecho) add('jefe-final');
+    if (r.final && r.final.verdadero) add('final-verdadero');
     for (var m3 = 1; m3 <= NM(); m3++) { var tres = true; for (var e3 = 1; e3 <= 5; e3++) { var av = r.aventuras[m3 + '-' + e3]; if (!av || !av.hecha || av.mejor > 0) tres = false; } if (tres) { add('tres-estrellas'); break; } }
     var completos = 0;
     for (var m = 1; m <= NM(); m++) if (r.aventuras[m + '-5'] && r.aventuras[m + '-5'].hecha) { add('mundo-' + m); completos++; if (r.insignias.indexOf(m) < 0) r.insignias.push(m); }
@@ -131,7 +135,7 @@
   /* ---------- RPG ---------- */
   function estado() {
     var db = leer(), p = perfil(db), r = rpgDe(p), n = nivelDe(r.xp);
-    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
+    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), final: r.final ? JSON.parse(JSON.stringify(r.final)) : null, heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
   }
   function preferencias(o) { var db = leer(), p = perfil(db), r = rpgDe(p); if (o.heroe) r.heroe = String(o.heroe).slice(0, 30); if (/^(explorador|aventurero|maestro)$/.test(o.dificultad || '')) r.dificultad = o.dificultad; guardar(db); }
 
@@ -176,6 +180,16 @@
     r.monedas += monedas; r.xp += xp;
     var logros = comprobarLogros(p, r); guardar(db);
     return { monedas: monedas, xp: xp, nivel: nivelDe(r.xp), subeNivel: nivelDe(r.xp) > antes, logros: logros };
+  }
+  /* Jefe final: lo llama el motor solo tras ganar el combate del Archivo de Galois. */
+  function finalCompletado(o) {
+    var db = leer(), p = perfil(db), r = rpgDe(p), antes = nivelDe(r.xp), prev = r.final || {};
+    var primera = !prev.hecho, verdaderoNuevo = !!o.verdadero && !prev.verdadero;
+    var xp = primera ? 300 : verdaderoNuevo ? 150 : 25, monedas = primera ? 100 : verdaderoNuevo ? 50 : 5;
+    r.xp += xp; r.monedas += monedas;
+    r.final = { hecho: true, verdadero: !!(prev.verdadero || o.verdadero), mejor: prev.hecho ? Math.min(prev.mejor, +o.errores || 0) : (+o.errores || 0), veces: (prev.veces || 0) + 1 };
+    var logros = comprobarLogros(p, r); guardar(db);
+    return { xp: xp, monedas: monedas, logros: logros, primera: primera, nivel: nivelDe(r.xp), subeNivel: nivelDe(r.xp) > antes, final: JSON.parse(JSON.stringify(r.final)) };
   }
   function usarPocion() { var db = leer(), p = perfil(db), r = rpgDe(p); if (r.inv.pocion < 1) return false; r.inv.pocion--; guardar(db); return true; }
 
@@ -226,6 +240,6 @@
   window.GaloisColeccion = {
     activo: activo, seleccionar: function (s) { try { localStorage.setItem(ACTIVE, normal(s)); } catch (e) {} return activo(); },
     leer: leer, perfil: perfil, registrarResultado: registrarResultado, avisar: avisar, LOGROS: LOGROS,
-    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, nivelDe: nivelDe, xpNivel: xpNivel }
+    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, finalCompletado: finalCompletado, nivelDe: nivelDe, xpNivel: xpNivel }
   };
 })();

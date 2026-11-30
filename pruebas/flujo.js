@@ -3,7 +3,9 @@
    - Reto adaptativo: 2 fallos seguidos bajan el nivel y dan pista; 3 aciertos lo suben.
    - Retroalimentación: «Tu respuesta» frente a la correcta, racha y combo.
    - Atajos de teclado (1-4, Intro) y avance automático tras acertar.
-   - Cuaderno de errores, repaso, progreso por tema y reto diario con guardado real. */
+   - Cuaderno de errores, repaso, progreso por tema y reto diario con guardado real.
+   - Mapa: mensajes de la Sombra del Olvido, km solo del pueblo elegido, Archivo de Galois.
+   - Jefe final: se abre con 13 piezas, 4 fases, epílogo, premio una sola vez. */
 const { chromium } = require('playwright');
 const path = require('path');
 const raiz = 'file://' + path.resolve(__dirname, '..') + '/';
@@ -44,7 +46,12 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
   // 2. Guardado real: estadísticas, cuaderno, progreso, repaso y reto diario
   {
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(raiz + 'aventura/index.html'); await p.waitForTimeout(400);
+    await p.goto(raiz + 'aventura/index.html'); await p.waitForTimeout(900);
+    ok(await p.isVisible('#voz'), 'la Sombra del Olvido habla al abrir el mapa por primera vez');
+    await p.click('#vSeguir'); await p.click('#vSeguir'); await p.waitForTimeout(200);
+    ok(await p.isHidden('#voz'), 'el mensaje de la Sombra se cierra');
+    ok(await p.evaluate(() => !document.querySelector('.cm-final').classList.contains('abierto')), 'el Archivo de Galois empieza cerrado');
+    ok(await p.evaluate(() => document.querySelectorAll('.gl-km.ver').length > 0 && document.querySelectorAll('.gl-km.ver').length < GALOIS_CAMPINA.caminos.length), 'solo se ven los km de los caminos del pueblo seleccionado');
     ok(/Reto diario/.test(await p.textContent('#cDiario')), 'botón de reto diario en la Campiña');
     await p.click('#cDiario'); await p.waitForTimeout(300);
     ok(/Reto diario/.test(await p.textContent('#rTitulo')), 'el reto diario abre un combate');
@@ -64,6 +71,42 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
     const d1 = await p.evaluate(() => GaloisFlujo.completarDiario()), d2 = await p.evaluate(() => GaloisFlujo.completarDiario());
     ok(d1.nuevo && d1.racha === 1 && !d2.nuevo, 'el reto diario cuenta una vez al día y empieza la racha');
     await p.close();
+  }
+  // 3. Jefe final: se abre con las 13 piezas, 4 fases, epílogo y premio una sola vez
+  {
+    const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', e => errs.push(e.message));
+    await p.goto(raiz + 'aventura/index.html'); await p.waitForTimeout(300);
+    await p.evaluate(() => { for (let m = 1; m <= 13; m++) for (let e = 1; e <= 5; e++) GaloisColeccion.rpg.completarAventura({ mundo: m, etapa: e, errores: 0, dificultad: 'aventurero' }); });
+    await p.reload(); await p.waitForTimeout(900);
+    ok(/Trece piezas/.test(await p.textContent('#vTexto')) || await p.evaluate(() => /Trece/.test(document.querySelector('#voz').textContent)), 'con 13 piezas la Sombra anuncia que el Archivo se abre');
+    await p.click('#vSeguir'); await p.click('#vSeguir'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => document.querySelector('.cm-final').classList.contains('abierto')), 'el Archivo se abre con las 13 piezas');
+    await p.click('#cFinal'); await p.waitForTimeout(300);
+    ok(/Fase 1 de 4/.test(await p.textContent('#rFase')) && await p.isVisible('#rVoz'), 'combate final en 4 fases con la voz de la Sombra');
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 1280, height: 800 } }); q.on('pageerror', e => errs.push(e.message));
+    await q.goto(raiz + 'aventura/index.html?prueba=1&mundo=1'); await q.waitForTimeout(400);
+    await q.evaluate(() => localStorage.setItem('galoisLegacy.docente', '1'));
+    await q.evaluate(() => __GL.iniciarFinal()); await q.waitForTimeout(200);
+    const plan = await q.evaluate(() => __GL.G.batalla.preguntas.map(x => x.fase));
+    ok([1, 2, 3, 4].every(f => plan.includes(f)) && plan.length === 12, 'el plan del jefe final tiene 12 retos repartidos en 4 fases');
+    const vistas = new Set();
+    for (let k = 0; k < 40; k++) {
+      const st = await q.evaluate(() => { const B = __GL.G.batalla; return B && !B.terminado ? B.fase : 0; }); if (!st) break; vistas.add(st);
+      await q.evaluate(() => { const r = __GL.respuesta(); const o = [...document.querySelectorAll('#rOpciones .op')].find(o => GaloisRetos.igual(o.dataset.op, r)); if (o) o.click(); else { document.querySelector('#rEntrada').textContent = r; document.querySelector('[data-k=ok]').click(); } });
+      await q.waitForTimeout(60);
+      await q.evaluate(() => { const s = document.querySelector('#rSeguir'); if (s) { s.click(); s.click(); } });   // doble clic: no debe repetir la victoria
+      await q.waitForTimeout(40);
+    }
+    ok(vistas.size === 4, 'se recorren las cuatro fases del jefe final');
+    await q.waitForTimeout(2200);
+    ok(await q.isVisible('#epilogo') && /Final/.test(await q.textContent('#eTitulo')), 'al vencer aparece el epílogo con su final');
+    await q.click('#epilogo'); await q.click('#eSeguir'); await q.waitForTimeout(300);
+    ok(await q.isVisible('#campina'), 'del epílogo se vuelve a la Campiña');
+    // premio real una sola vez
+    const r = await q.evaluate(() => { const a = GaloisColeccion.rpg.finalCompletado({ verdadero: false, errores: 0 }), b2 = GaloisColeccion.rpg.finalCompletado({ verdadero: true, errores: 0 }), c = GaloisColeccion.rpg.finalCompletado({ verdadero: true, errores: 0 }); return [a.xp, b2.xp, c.xp, c.final.verdadero]; });
+    ok(r[0] === 300 && r[1] === 150 && r[2] === 25 && r[3], 'el jefe final premia una vez, el final verdadero otra, y repetir da poco');
+    await q.close();
   }
   ok(errs.length === 0, 'sin errores JS' + (errs.length ? ' → ' + errs.join(' | ') : ''));
   await b.close();

@@ -111,3 +111,71 @@ img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}
 .temas{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}.temas li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(80px,1fr) auto;gap:10px;align-items:center;background:#142037;border:2px solid #000;padding:6px 10px}.temas li.bloq{opacity:.5}.temas small{display:block;color:var(--gl-texto-suave);font-size:15px}.temas b{font-weight:400}.temas em{font-style:normal;color:#ffe28a;font-size:17px;white-space:nowrap}
 @media (max-width:760px){.temas li{grid-template-columns:1fr auto}.temas .db{grid-column:1/-1;order:3}}
 .ritmo,.combo{white-space:nowrap}
+/* ==== Mapa de cartógrafo (rediseño) ==== */
+.c-mapa{padding:10px;background:#2a1f16;border:3px solid #000;box-shadow:inset 0 0 0 2px #8a6a3a,inset 0 0 0 6px #2a1f16,inset 0 0 0 7px #c9a86a,5px 5px 0 #000}
+.c-lienzo{overflow:hidden}
+.c-lienzo img{filter:sepia(.38) saturate(.72) contrast(.94) brightness(1.03)}
+.c-lienzo::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(58,36,20,.45) 100%);box-shadow:inset 0 0 0 1px rgba(58,36,20,.6)}
+.niebla{position:absolute;inset:0;pointer-events:none}.niebla svg{width:100%;height:100%;display:block}
+#cMarcas{position:absolute;inset:0}
+.cm,.cm-final{position:absolute;transform:translate(-50%,-14px);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;min-width:44px;min-height:44px;color:#2a1d3c;z-index:2}
+.cm .med{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a4a7a,#1a2244);border:2px solid #f2c14e;box-shadow:0 0 0 2px #2a1d3c,0 3px 6px rgba(0,0,0,.45);transition:transform .2s}
+.cm .gl{font:700 15px/1 "IM Fell English",Georgia,serif;color:#ffe7a8}
+.cm .nom{font:15px/1.05 "IM Fell English SC",Georgia,serif;color:#2a1d3c;white-space:nowrap;text-shadow:0 0 3px #f3e6c4,0 0 3px #f3e6c4,0 0 6px #f3e6c4,0 0 8px #f3e6c4;letter-spacing:.02em}
+.cm .pr{font:italic 13px/1 "IM Fell English",Georgia,serif;color:#5a3a14;text-shadow:0 0 3px #f3e6c4,0 0 4px #f3e6c4}.cm .pr:empty{display:none}
+.cm.abierto .med{animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{0%,100%{box-shadow:0 0 0 2px #2a1d3c,0 0 0 0 rgba(242,193,78,.7)}50%{box-shadow:0 0 0 2px #2a1d3c,0 0 0 7px rgba(242,193,78,0)}}
+.cm.hecho .med{background:radial-gradient(circle at 35% 30%,#ffe7a8,#d49a2a);border-color:#fff4c8}.cm.hecho .gl{color:#2a1d3c}
+.cm.cerca .med{width:20px;height:20px;background:#3a3250;border:1.5px solid #8a7fa0;box-shadow:0 0 0 1.5px #2a1d3c}.cm.cerca .gl{font-size:11px;color:#b8afcb}.cm.cerca .nom{color:#4a405c;font-style:italic;font-size:13px;opacity:.85}
+.cm.lejos .med{width:10px;height:10px;background:#3a3250;border:1px solid #6a6080;box-shadow:none}.cm.lejos .gl{display:none}
+.cm:hover .med,.cm:focus-visible .med{transform:scale(1.15)}
+.cm[aria-current="true"]{z-index:3}.cm[aria-current="true"] .med{transform:scale(1.3);outline:2px solid #fff4c8;outline-offset:2px}
+.cm[aria-current="true"] .nom{font-size:17px;color:#1a1124}
+.cm:focus-visible,.cm-final:focus-visible{outline:none}.cm:focus-visible .nom,.cm-final:focus-visible .nom{text-decoration:underline}
+/* Archivo de Galois */
+.cm-final{transform:translate(-50%,-30px)}
+.cm-final .anillo{width:60px;height:60px;position:absolute;top:0;left:50%;transform:translateX(-50%);overflow:visible}
+.cm-final .anillo path{fill:none;stroke:#3a2c5a;stroke-width:4;stroke-linecap:round}.cm-final .anillo path.on{stroke:#f2c14e;filter:drop-shadow(0 0 2px #ffe7a8)}
+.cm-final .med{position:relative;margin-top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#5a3a8a,#140a24);border:2px solid #9a7ad0;box-shadow:0 0 14px 4px rgba(90,40,140,.55)}
+.cm-final .gl{font:20px/1 Georgia,serif;color:#e8d8ff}
+.cm-final .nom{margin-top:14px;font:16px/1 "IM Fell English SC",Georgia,serif;color:#1a1124;white-space:nowrap;text-shadow:0 0 3px #f3e6c4,0 0 4px #f3e6c4,0 0 8px #f3e6c4}
+.cm-final .pr{font:italic 13px/1 "IM Fell English",Georgia,serif;color:#4a2a7a;text-shadow:0 0 3px #f3e6c4,0 0 4px #f3e6c4}
+.cm-final:not(.abierto) .med{animation:sombra 3s ease-in-out infinite}@keyframes sombra{50%{box-shadow:0 0 22px 8px rgba(90,40,140,.75)}}
+.cm-final.abierto .med{border-color:#f2c14e;animation:pulso 1.6s ease-in-out infinite}
+.cm-final.vencido .med{background:radial-gradient(circle at 35% 30%,#ffe7a8,#d49a2a);border-color:#fff4c8}.cm-final.vencido .gl{color:#2a1d3c}
+.cm-final[aria-current="true"] .med{outline:2px solid #fff4c8;outline-offset:3px}
+.piezas{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.piezas span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#241930;border:2px solid #4a3a6a;color:#7a6a9a;font:15px/1 Georgia,serif}.piezas span.ok{background:#f2c14e;border-color:#fff4c8;color:#2a1d3c}
+.pista-final{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#d8c8ff;border-left:3px solid #9a7ad0;padding-left:10px}
+.ok-final{color:#9df07a}.gl-btn.final{background:#5a3a8a;color:#fff;box-shadow:inset -4px -4px 0 #3a2266,4px 4px 0 #000}
+.voces summary{cursor:pointer;color:#c59bff}.voces p{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:17px;color:#d8c8ff;margin:6px 0}
+/* Voz de la Sombra */
+.voz{position:fixed;inset:0;z-index:13;display:grid;place-items:end center;padding:16px;background:linear-gradient(transparent 30%,rgba(10,6,20,.85));animation:aparece .6s ease-out}
+@keyframes aparece{from{opacity:0}}
+.v-caja{width:min(760px,100%);display:flex;gap:14px;align-items:flex-start;background:#140a24;border:3px solid #000;box-shadow:inset 0 0 0 2px #6a4aa0,0 0 30px rgba(90,40,140,.6),5px 5px 0 #000;padding:14px 18px;margin-bottom:max(10px,env(safe-area-inset-bottom))}
+.v-caja canvas{width:96px;height:96px;image-rendering:pixelated;flex:none}
+.v-texto{flex:1;min-width:0}.v-texto small{display:block;color:#9a8ab8;font-size:16px}.v-texto b{font-weight:400;color:#c59bff;font-size:26px}
+.v-texto p{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:21px;line-height:1.35;color:#efe4ff;min-height:3.9em;margin:6px 0 10px}
+.v-texto button{min-height:44px;padding:4px 14px;background:#5a3a8a;color:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;font:inherit;font-size:20px}
+.r-voz{margin:6px 0 0;padding:6px 10px;background:#1a0f2c;border-left:3px solid #9a7ad0;font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:18px;color:#e2d4ff}
+/* Epílogo */
+.epilogo{position:fixed;inset:0;z-index:14;overflow:auto;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 30%,#2a1a4a,#07040e 75%);cursor:pointer}
+.epilogo.verdadero{background:radial-gradient(ellipse at 50% 30%,#6a4a2a,#1a0e14 60%,#07040e)}
+.e-caja{width:min(680px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.e-caja canvas{width:144px;height:144px;image-rendering:pixelated}
+.e-texto p{font-family:"IM Fell English",Georgia,serif;font-size:23px;line-height:1.45;color:#f3e6c4;margin:0 0 14px;opacity:0;animation:linea 1.6s ease forwards}
+.epilogo.verdadero .e-texto p{color:#fff4d8}
+@keyframes linea{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.e-cierre{opacity:0;animation:linea 1.2s ease forwards;cursor:auto}.epilogo.todo .e-texto p,.epilogo.todo .e-cierre{animation:none;opacity:1}
+.e-caja h2{order:-1;font-weight:400;color:#f2c14e;font-size:30px;margin:0;letter-spacing:.04em}
+.e-datos{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#c8b8e8}
+@media (max-width:760px){
+  .cm .nom{display:none}.cm[aria-current="true"] .nom,.cm.hecho .nom{display:block;font-size:13px}.cm .pr{display:none}.cm[aria-current="true"] .pr{display:block}
+  .cm .med{width:22px;height:22px}.cm .gl{font-size:12px}.cm-final .nom{font-size:12px}.cm-final .pr{display:none}
+  .v-caja canvas{width:64px;height:64px}.v-texto p{font-size:18px}.e-texto p{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.e-texto p,.e-cierre{opacity:1}}
+.cm .nom,.cm-final .nom{background:none;padding:0}
+.cm .pr,.cm-final .pr,.e-datos,.pista-final b{font-family:"Libre Baskerville",Georgia,serif;font-variant-numeric:lining-nums}
+.cm .pr,.cm-final .pr{font-size:11px}
+.combo{margin-left:6px}
+@media (max-width:760px){.cm-final .nom{display:none}.cm-final[aria-current="true"] .nom{display:block}.cm-final .anillo{width:46px;height:46px}.cm-final .med{width:24px;height:24px;margin-top:11px}.cm-final .gl{font-size:15px}}

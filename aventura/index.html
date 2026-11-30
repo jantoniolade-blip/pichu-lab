@@ -8,7 +8,7 @@
 <title>Aventura · Galois Legacy</title>
 <link rel="icon" href="../assets/galois/identidad/logo-galois-legacy.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/galois-theme.css">
 <link rel="stylesheet" href="aventura.css">
 </head>
@@ -55,6 +55,7 @@
     <div class="r-estado"><span id="rVidas" class="vidas" role="img"></span><small id="rProgreso"></small><small id="rRitmo" class="r-ritmo" aria-live="polite"></small></div>
   </div>
   <p id="rFase" class="fase"></p>
+  <p id="rVoz" class="r-voz" hidden></p>
   <p id="rTexto" class="enunciado"></p>
   <div id="rVisual" class="visual"></div>
   <div id="rOpciones" class="opciones"></div>
@@ -88,6 +89,24 @@
   <div class="c-cuerpo">
     <div class="c-mapa gl-box"><div class="c-lienzo"><img src="../assets/galois/mapa/campina-caminos.svg" alt="Mapa de los trece pueblos de la Campiña sevillana unidos por caminos" width="192" height="120"><div id="cMarcas"></div></div></div>
     <aside id="cFicha" class="c-ficha gl-box" aria-live="polite"></aside>
+  </div>
+</section>
+
+<!-- Mensajes de la Sombra del Olvido -->
+<section id="voz" class="voz" role="dialog" aria-labelledby="vQuien" hidden>
+  <div class="v-caja">
+    <canvas id="vSombra" width="64" height="64" aria-hidden="true"></canvas>
+    <div class="v-texto"><small id="vPiezas"></small><b id="vQuien">La Sombra del Olvido</b><p id="vTexto" aria-live="polite"></p><button type="button" id="vSeguir">Continuar ▶</button></div>
+  </div>
+</section>
+
+<!-- Epílogo del jefe final -->
+<section id="epilogo" class="epilogo" aria-labelledby="eTitulo" hidden>
+  <div class="e-caja">
+    <canvas id="eSombra" width="96" height="96" aria-hidden="true"></canvas>
+    <div id="eTexto" class="e-texto"></div>
+    <div id="eCierre" class="e-cierre"></div>
+    <h2 id="eTitulo"></h2>
   </div>
 </section>
 

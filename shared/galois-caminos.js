@@ -27,34 +27,37 @@
     if (css) return; css = true;
     var s = document.createElement('style');
     s.textContent = '.gl-caminos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}' +
-      '.gl-km{position:absolute;transform:translate(-50%,-50%);font:700 13px/1 system-ui,sans-serif;color:#2a1d3c;background:#fbf0d6;border:2px solid #2a1d3c;padding:1px 4px;pointer-events:none;white-space:nowrap}' +
-      '.gl-km.cerrado{background:#c9c1ad;color:#4a4458;border-color:#4a4458}' +
-      '@media (max-width:620px){.gl-km{font-size:10px;padding:0 2px;border-width:1px}}';
+      '.gl-caminos .abierto{filter:drop-shadow(0 0 1.5px #fff4c8)}' +
+      '.gl-km{position:absolute;transform:translate(-50%,-50%);font:italic 11px/1 "Libre Baskerville",Georgia,serif;color:#2a1d3c;text-shadow:0 0 3px #fbf0d6,0 0 3px #fbf0d6,0 0 6px #fbf0d6;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .25s}' +
+      '.gl-km.ver{opacity:1}' +
+      '@media (max-width:620px){.gl-km{font-size:11px}}';
     document.head.appendChild(s);
   }
 
-  /* abierto(a, b) → true si el camino ya se ha recorrido o está disponible */
-  function pintar(cont, abierto) {
+  /* abierto(a, b) → true si el camino ya se ha recorrido o está disponible.
+     sel (opcional) → id del pueblo seleccionado: se resaltan sus caminos y se muestran sus km. */
+  function pintar(cont, abierto, sel) {
     estilos();
     [].slice.call(cont.querySelectorAll('.gl-caminos,.gl-km')).forEach(function (n) { n.remove(); });
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'gl-caminos'); svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
     var etiquetas = [];
+    function linea(a, b, color, ancho, guion, op, clase) {
+      var l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+      l.setAttribute('stroke', color); l.setAttribute('stroke-width', ancho); l.setAttribute('stroke-linecap', 'round');
+      l.setAttribute('vector-effect', 'non-scaling-stroke'); if (guion) l.setAttribute('stroke-dasharray', guion);
+      if (op != null) l.setAttribute('opacity', op); if (clase) l.setAttribute('class', clase);
+      svg.appendChild(l);
+    }
     C.forEach(function (c) {
       var a = mundo(c[0]), b = mundo(c[1]); if (!a || !b) return;
-      var ok = abierto ? abierto(c[0], c[1]) : true;
-      [['#3a2414', 9, ''], [ok ? '#f6d98c' : '#b9ad8f', 5, '9 6']].forEach(function (t) {
-        var l = document.createElementNS(NS, 'line');
-        l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
-        l.setAttribute('stroke', t[0]); l.setAttribute('stroke-width', t[1]); l.setAttribute('stroke-linecap', 'round');
-        l.setAttribute('vector-effect', 'non-scaling-stroke');
-        if (t[2]) l.setAttribute('stroke-dasharray', t[2]);
-        if (!ok) l.setAttribute('opacity', '.75');
-        svg.appendChild(l);
-      });
+      var ok = abierto ? abierto(c[0], c[1]) : true, suyo = sel != null && (c[0] === sel || c[1] === sel);
+      if (ok) { linea(a, b, '#3a2414', suyo ? 5 : 3.5, '', .55); linea(a, b, '#f6d98c', suyo ? 2.5 : 1.6, '7 4', 1, 'abierto'); }
+      else linea(a, b, '#2a1d3c', suyo ? 2 : 1.4, '1 5', suyo ? .75 : .4);
       var k = document.createElement('span');
-      k.className = 'gl-km' + (ok ? '' : ' cerrado');
+      k.className = 'gl-km' + (ok ? '' : ' cerrado') + (suyo ? ' ver' : '');
       k.textContent = c[2] + ' km';
       k.style.left = (a.x + b.x) / 2 + '%'; k.style.top = (a.y + b.y) / 2 + '%';
       etiquetas.push(k);
