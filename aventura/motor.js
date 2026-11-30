@@ -528,7 +528,8 @@
       ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, suelo, VW, 3);
     }
     // monumento de fondo
-    var obra = edificios.find(function (b) { return b.obra; }) || edificios[0];
+    // en la construcción se levanta la obra del reto; en el resto de combates se ve el monumento real del mundo (fondo: true)
+    var obra = (B.tipo !== 'construccion' && edificios.find(function (b) { return b.fondo; })) || edificios.find(function (b) { return b.obra; }) || edificios[0];
     var ed = E.edificio(obra.t, obra.o), k = Math.min(1, (suelo - 8) / ed.canvas.height);
     if (B.tipo === 'construccion') {
       var prog = B.aciertos / B.necesarios, hh = Math.round(ed.canvas.height * (0.25 + .75 * prog));

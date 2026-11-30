@@ -37,7 +37,7 @@
       edificios: [
         { t: 'ies', x: 1, y: 7, nombre: 'IES Alarifes Ruiz Florindo', texto: 'El instituto, punto de partida de la aventura. En sus aulas comienza la búsqueda del Compás de los Alarifes.' },
         { t: 'iglesia', x: 13, y: 1, nombre: 'Iglesia barroca', obra: true, texto: 'Una iglesia barroca de Fuentes con su espadaña. Los alarifes de la familia Ruiz Florindo trabajaron en el barroco del siglo XVIII.' },
-        { t: 'monclova', x: 24, y: 0, nombre: 'Castillo de la Monclova', texto: 'En esta fortaleza de la campiña destacan la torre del homenaje cuadrangular y la galería de dos plantas. Radicósmico se ha encerrado en su bóveda.' },
+        { t: 'monclova', x: 24, y: 0, fondo: true, nombre: 'Castillo de la Monclova', texto: 'En esta fortaleza de la campiña destacan la torre del homenaje cuadrangular y la galería de dos plantas. Radicósmico se ha encerrado en su bóveda.' },
         { t: 'palacio', x: 24, y: 7, nombre: 'Casa palacio', texto: 'Una casa señorial con portada de ladrillo y balcón de forja, como las de las familias nobles de Fuentes.' },
         { t: 'fuente', x: 15, y: 10, nombre: 'La fuente de la plaza', texto: 'Fuentes de Andalucía debe su nombre al agua de sus manantiales y fuentes.' },
         { t: 'casa', x: 18, y: 1, nombre: 'Casa encalada' }, { t: 'casa', x: 8, y: 15, nombre: 'Casa encalada', o: { teja: '#b04a30' } }

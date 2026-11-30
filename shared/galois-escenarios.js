@@ -90,31 +90,34 @@
       // izquierda, torre del homenaje almenada en el centro, con balcón de forja,
       // y a la derecha la galería de dos plantas rematada por un torreón.
       var t = '#c8ad88', tl = light(t, .1), ts = dark(t, .16), o = '#e2b874', ol = light(o, .15), os = dark(o, .18), teja = '#a8563a', cal = '#f2e6cc';
-      // capilla
-      b.rect(2, 34, 25, H - 34, o); b.rect(2, 34, 3, H - 34, os);
-      for (var y = 0; y < 7; y++) b.rect(14 - 3 - y * 2, 27 + y, 6 + y * 4, 1, y % 2 ? teja : light(teja, .12));
-      b.rect(0, 33, 28, 2, dark(teja, .2));
-      b.rect(10, 14, 8, 13, o); b.ellipse(14, 14, 4, 3, o); puertaArco(b, 14, 22, 4, 6, '#2e2622'); b.rect(13, 18, 2, 3, '#c9902a');
-      b.rect(14, 6, 1, 6, '#5a4a40'); b.rect(12, 8, 5, 1, '#5a4a40'); b.set(10, 11, ol); b.set(18, 11, ol);
-      b.ellipse(14, 31, 2, 2, cal); b.set(14, 31, '#3a4a8a');
-      [5, 8, 20, 23].forEach(function (x) { b.rect(x, 38, 2, H - 42, cal); b.rect(x, 38, 1, H - 42, '#ffffff'); });
-      b.rect(4, 52, 21, 2, cal); b.rect(4, 36, 21, 2, cal);
-      puertaArco(b, 14, 50, 6, 11, '#c9a04a'); b.rect(10, 49, 9, 1, '#2a2a30'); for (var r = 11; r < 19; r += 2) b.rect(r, 46, 1, 3, '#2a2a30');
-      puertaArco(b, 14, H, 9, 18, '#5a3a24'); b.ellipse(14, H - 14, 4, 2, '#3a2a22'); b.rect(14, H - 12, 1, 12, '#3e2818');
+      // capilla: en la foto la espadaña llega a tres cuartos de la torre y el
+      // alero queda a media altura
+      var cy = 10;
+      b.rect(2, 34 + cy, 25, H - 34 - cy, o); b.rect(2, 34 + cy, 3, H - 34 - cy, os);
+      for (var y = 0; y < 7; y++) b.rect(14 - 3 - y * 2, 27 + cy + y, 6 + y * 4, 1, y % 2 ? teja : light(teja, .12));
+      b.rect(0, 33 + cy, 28, 2, dark(teja, .2));
+      b.rect(10, 15 + cy, 8, 12, o); b.ellipse(14, 15 + cy, 4, 3, o); puertaArco(b, 14, 22 + cy, 4, 6, '#2e2622'); b.rect(13, 18 + cy, 2, 3, '#c9902a');
+      b.rect(14, 7 + cy, 1, 6, '#5a4a40'); b.rect(12, 9 + cy, 5, 1, '#5a4a40'); b.set(10, 12 + cy, ol); b.set(18, 12 + cy, ol);
+      b.ellipse(14, 31 + cy, 2, 2, cal); b.set(14, 31 + cy, '#3a4a8a');
+      [5, 8, 20, 23].forEach(function (x) { b.rect(x, 47, 2, H - 51, cal); b.rect(x, 47, 1, H - 51, '#ffffff'); });
+      b.rect(4, 59, 21, 2, cal); b.rect(4, 45, 21, 2, cal);
+      puertaArco(b, 14, 58, 6, 9, '#c9a04a'); b.rect(10, 57, 9, 1, '#2a2a30'); for (var r = 11; r < 19; r += 2) b.rect(r, 55, 1, 2, '#2a2a30');
+      puertaArco(b, 14, H, 9, 15, '#5a3a24'); b.ellipse(14, H - 11, 4, 2, '#3a2a22'); b.rect(14, H - 9, 1, 9, '#3e2818');
       b.rect(3, H - 3, 23, 3, cal);
-      // galería de dos plantas
-      b.rect(52, 40, 32, H - 40, o); b.rect(52, 40, 32, 1, ol);
-      b.rect(50, 35, 34, 5, teja); for (var k = 51; k < 84; k += 3) b.set(k, 37, dark(teja, .25)); b.rect(50, 39, 34, 1, dark(teja, .3));
-      for (var v = 0; v < 5; v++) { var vx = 56 + v * 6; puertaArco(b, vx, 52, 5, 9, os); puertaArco(b, vx, 52, 3, 8, '#2a3040'); }
-      b.rect(52, 54, 32, 2, ol);
-      for (var a2 = 0; a2 < 3; a2++) { var ax = 59 + a2 * 9; puertaArco(b, ax, H, 8, 20, os); puertaArco(b, ax, H, 6, 18, dark(o, .35)); }
-      [54, 63, 72, 81].forEach(function (x) { b.rect(x, 62, 1, H - 62, cal); b.rect(x - 1, 61, 3, 1, cal); });
+      // galería de dos plantas (alero algo por debajo del de la capilla)
+      var gy = 6;
+      b.rect(52, 40 + gy, 32, H - 40 - gy, o); b.rect(52, 40 + gy, 32, 1, ol);
+      b.rect(50, 35 + gy, 34, 5, teja); for (var k = 51; k < 84; k += 3) b.set(k, 37 + gy, dark(teja, .25)); b.rect(50, 39 + gy, 34, 1, dark(teja, .3));
+      for (var v = 0; v < 5; v++) { var vx = 56 + v * 6; puertaArco(b, vx, 56, 5, 8, os); puertaArco(b, vx, 56, 3, 7, '#2a3040'); }
+      b.rect(52, 57, 32, 2, ol);
+      for (var a2 = 0; a2 < 3; a2++) { var ax = 59 + a2 * 9; puertaArco(b, ax, H, 8, 19, os); puertaArco(b, ax, H, 6, 17, dark(o, .35)); }
+      [54, 63, 72, 81].forEach(function (x) { b.rect(x, 63, 1, H - 63, cal); b.rect(x - 1, 62, 3, 1, cal); });
       // torreón de la derecha con tejado a cuatro aguas
-      b.rect(83, 32, 13, H - 32, o); b.rect(93, 32, 3, H - 32, os);
-      for (var y2 = 0; y2 < 7; y2++) b.rect(89 - 1 - y2, 25 + y2, 2 + y2 * 2, 1, y2 % 2 ? teja : light(teja, .12));
-      b.rect(82, 32, 15, 1, dark(teja, .3)); b.rect(89, 21, 1, 4, '#5a4a40');
-      puertaArco(b, 89, 54, 4, 9, '#2a3040'); b.rect(86, 54, 7, 1, '#2a2a30'); for (var r2 = 86; r2 < 93; r2 += 2) b.rect(r2, 51, 1, 3, '#2a2a30');
-      ventana(b, 88, 64, 2, 4);
+      b.rect(83, 36, 13, H - 36, o); b.rect(93, 36, 3, H - 36, os);
+      for (var y2 = 0; y2 < 7; y2++) b.rect(89 - 1 - y2, 29 + y2, 2 + y2 * 2, 1, y2 % 2 ? teja : light(teja, .12));
+      b.rect(82, 36, 15, 1, dark(teja, .3)); b.rect(89, 25, 1, 4, '#5a4a40');
+      puertaArco(b, 89, 57, 4, 9, '#2a3040'); b.rect(86, 57, 7, 1, '#2a2a30'); for (var r2 = 86; r2 < 93; r2 += 2) b.rect(r2, 54, 1, 3, '#2a2a30');
+      ventana(b, 88, 66, 2, 4);
       // torre del homenaje (delante), con el tramo izquierdo más alto
       piedra(b, 26, 10, 28, H - 10, t);
       b.rect(26, 10, 4, H - 10, ts); b.rect(26, 9, 28, 2, tl);
