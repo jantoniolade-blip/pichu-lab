@@ -10,6 +10,9 @@
      tocar(pista, {mundo, fase})   pistas: campina, mundo, reto, combate,
                                    jefe, victoria, derrota
      fase(n)       intensifica la música del jefe (1-3)
+     peligro(0..1, jefe)  capas de tensión sobre la música del mundo cuando
+                   un enemigo está en pantalla (más cerca → más intensas)
+     aviso(jefe)   acorde corto cuando un enemigo entra en pantalla
      parar()       detiene con un fundido
      activar(bool), activa(), volumen(0..1), desbloquear()
    El navegador solo permite sonar tras un toque o una tecla: la pista
@@ -21,6 +24,7 @@
   var AC = null, master = null, bus = null, ruido = null;
   var activa = leer(CLAVE, '1') === '1', vol = Math.max(0, Math.min(1, +leer(CLAVE_VOL, '0.5')));
   var actual = null, pedida = null, paso = 0, siguiente = 0, timer = null, faseJefe = 1;
+  var alerta = 0, alertaObj = 0, alertaJefe = false;   // tensión de exploración (0 tranquilo · 1 enemigo encima)
   function leer(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
@@ -102,7 +106,11 @@
       t.bateria = m[0] === 'andaluz' ? 'palmas' : 'paseo'; t.bajo = 'paseo'; t.arpegio = nombre === 'reto';
       if (nombre === 'reto') { t.bpm = Math.round(t.bpm * .9); t.soloEco = true; }
     }
-    else if (nombre === 'combate') t = Object.assign(componer({ seed: 1777, escala: 'menor', raiz: 57, bpm: 138, prog: 'epica' }), { arpegio: true, bateria: 'combate', bajo: 'galope' });
+    else if (nombre === 'combate') {
+      // cada pueblo combate con su propio carácter: su escala y su tónica, a ritmo de batalla
+      var mc = op && op.mundo ? MUNDOS[op.mundo] : null;
+      t = Object.assign(componer({ seed: 1777 + (op && op.mundo || 0) * 11, escala: mc ? (mc[0] === 'mayor' || mc[0] === 'lidio' || mc[0] === 'mixolidio' ? 'dorico' : mc[0]) : 'menor', raiz: mc ? mc[1] - 5 : 57, bpm: 138, prog: 'epica' }), { arpegio: true, bateria: mc && mc[0] === 'andaluz' ? 'combatePalmas' : 'combate', bajo: 'galope' });
+    }
     else if (nombre === 'jefe') t = Object.assign(componer({ seed: 1832, escala: 'andaluz', raiz: 52, bpm: 146, prog: 'tension' }), { arpegio: true, bateria: 'combate', bajo: 'galope', jefe: true });
     else if (nombre === 'victoria') t = { jingle: [[72, 1], [76, 1], [79, 1], [84, 3], [null, 1], [79, 1], [84, 4]], bpm: 150 };
     else if (nombre === 'derrota') t = { jingle: [[67, 2], [66, 2], [65, 2], [64, 6]], bpm: 110 };
@@ -139,7 +147,8 @@
     suave:   { bombo: [0, 8], caja: [], charles: [4, 12], palma: [] },
     paseo:   { bombo: [0, 6, 8], caja: [4, 12], charles: [0, 2, 4, 6, 8, 10, 12, 14], palma: [] },
     palmas:  { bombo: [0, 8], caja: [], charles: [2, 6, 10, 14], palma: [0, 3, 6, 8, 10] }, // acento de 12 tiempos repartido (sabor flamenco)
-    combate: { bombo: [0, 3, 6, 8, 11, 14], caja: [4, 12], charles: [0, 2, 4, 6, 8, 10, 12, 14], palma: [] }
+    combate: { bombo: [0, 3, 6, 8, 11, 14], caja: [4, 12], charles: [0, 2, 4, 6, 8, 10, 12, 14], palma: [] },
+    combatePalmas: { bombo: [0, 3, 6, 8, 11, 14], caja: [12], charles: [0, 2, 4, 6, 8, 10, 12, 14], palma: [0, 3, 6, 8, 10] }
   };
 
   function programarPaso(t, s) {
@@ -172,6 +181,15 @@
     if (D.caja.indexOf(b) >= 0) golpe('caja', t, .14);
     if (D.charles.indexOf(b) >= 0 || (intens >= 2 && b % 2)) golpe('charles', t, .05);
     if (D.palma.indexOf(b) >= 0) golpe('palma', t, .12);
+    // capas de peligro en la exploración (solo sobre la música del mundo)
+    if (P.exploracion) {
+      alerta += (alertaObj - alerta) * .12;
+      if (alerta > .2) { if (b === 0 || b === 3 || b === 8 || b === 11) golpe('bombo', t, .18 + .22 * alerta); }                 // latido
+      if (alerta > .45 && b % 2 === 0) osc('triangle', raizB - 12 + (b % 4 ? 1 : 0), t, dur16 * 1.4, .06 + .08 * alerta);     // bajo inquieto con semitono
+      if (alerta > .7 && b % 4 === 2) osc('square', ac[0] + 25, t, dur16 * .6, .018 + .02 * alerta);                        // pinchazo agudo disonante
+      if (alerta > .85 && b % 2) golpe('charles', t, .04);
+      if (alertaJefe && alerta > .3 && b === 0) osc('sawtooth', raizB - 12, t, dur16 * 15, .035 + .04 * alerta);           // zumbido grave del jefe
+    }
   }
   function planificador() {
     if (!AC || !actual) return;
@@ -183,6 +201,7 @@
     if (!iniciarAudio()) return;
     if (AC.state === 'suspended') AC.resume();
     actual = pista(nombre, op); paso = 0; siguiente = AC.currentTime + .08;
+    actual.exploracion = nombre === 'mundo'; alerta = alertaObj = 0; alertaJefe = false;
     if (nombre === 'jefe') faseJefe = 1;
     master.gain.cancelScheduledValues(AC.currentTime); master.gain.setValueAtTime(activa ? vol * .5 : 0, AC.currentTime);
     clearInterval(timer); timer = setInterval(planificador, 25);
@@ -197,6 +216,14 @@
       arrancar(nombre, op);
     },
     fase: function (n) { faseJefe = Math.max(1, Math.min(3, n)); },
+    peligro: function (n, jefe) { alertaObj = Math.max(0, Math.min(1, +n || 0)); alertaJefe = !!jefe; },
+    nivelPeligro: function () { return alerta; },
+    aviso: function (jefe) {
+      if (!AC || AC.state !== 'running' || !activa || !actual || !actual.exploracion) return;
+      var t = AC.currentTime + .02, r = actual.raiz;
+      if (jefe) { [0, 1, 6].forEach(function (d, i) { osc('sawtooth', r - 12 + d, t + i * .09, .7, .05); }); golpe('bombo', t, .5); }
+      else { osc('square', r + 12, t, .12, .06); osc('square', r + 13, t + .1, .25, .06); golpe('caja', t, .12); }
+    },
     parar: function () { pedida = null; if (!AC) return; master.gain.setTargetAtTime(0, AC.currentTime, .15); setTimeout(function () { if (!pedida) { actual = null; clearInterval(timer); } }, 500); },
     activar: function (on) { activa = !!on; guardar(CLAVE, activa ? '1' : '0'); if (master) master.gain.setTargetAtTime(activa ? vol * .5 : 0, AC.currentTime, .1); if (activa && pedida && !actual && !pedida.hecha) arrancar(pedida.nombre, pedida.op); },
     activa: function () { return activa; },

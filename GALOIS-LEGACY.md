@@ -218,3 +218,10 @@ Las ideas de diseño se inspiran en lo que hace enganchar a los buenos RPG narra
 También se corrige un fallo que ya existía: pulsar dos veces «Continuar» al terminar un combate ejecutaba la victoria dos veces.
 
 Pruebas: `node pruebas/flujo.js` (28 comprobaciones).
+
+
+## Noviembre de 2026 · Música que reacciona y menos texto
+
+**Música:** la música del pueblo no se corta cuando aparece un enemigo. Se le añaden capas de tensión según la distancia: latido, bajo inquieto con semitono, pinchazo agudo disonante y charles. Cuando un enemigo entra en pantalla suena un acorde corto; con el jefe, un zumbido grave. Si el jefe todavía no se puede desafiar, solo inquieta. Cada pueblo tiene ahora su propia música de combate (su escala y su tónica, con palmas en los de modo andaluz). API nueva: `GaloisMusica.peligro(n, jefe)` y `GaloisMusica.aviso(jefe)`.
+
+**Menos texto:** cabecera del mapa solo con iconos; la ficha de cada pueblo es glifo, nombre, tema, cinco casillas de aventura con sus estrellas, los enemigos y un botón. La ficha del Archivo muestra las piezas y tres contadores (★ / 130, 📓 / 3, finales / 2). Mensajes de la Sombra, voces del jefe final, epílogos, premios y avisos reducidos a una línea. Portada más corta.

@@ -19,7 +19,7 @@
   var NOMBRE_ENEMIGO = { potenciator: 'Potenciator', radicosmico: 'Radicósmico', multiplax: 'Múltiplax', primox: 'Prímox', negatron: 'Negatrón', parentesis_maldito: 'Paréntesis Maldito', denominadoron: 'Denominadorón', simplifract: 'Simplifract', senor_escala: 'Señor Escala', porcentajin: 'Porcentajín', incognita_x: 'Incógnita X', polinomio_mutante: 'Polinomio Mutante', equilibrius: 'Equilibrius', despejador_oscuro: 'Despejador Oscuro', pendientor: 'Pendientor', parabola_vortice: 'Parábola Vórtice', mediana_traviesa: 'Mediana Traviesa', grafico_tramposo: 'Gráfico Tramposo', dado_caotico: 'Dado Caótico', ruleta_imposible: 'Ruleta Imposible', cuadradon: 'Cuadradón', perimetrax: 'Perímetrax', centimetrin: 'Centimetrín', unidad_perdida: 'Unidad Perdida', decimalin: 'Decimalín', coma_flotante: 'Coma Flotante' };
   var HABILIDAD = { galois: 'eliminar', sophie_germain: 'eliminar', al_juarismi: 'eliminar', gauss: 'doble', fibonacci: 'doble', hipatia: 'escudo', euler: 'pista', emmy_noether: 'pista', ada_lovelace: 'pista', ramanujan: 'pista', fermat: 'pista' };
   var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto' };
-  var MUS = window.GaloisMusica || { tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
+  var MUS = window.GaloisMusica || { peligro: function () {}, aviso: function () {}, tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
   var DIF = { explorador: 0, aventurero: 1, maestro: 2 };
   var F = window.GaloisFlujo;
   // Opciones de flujo: dificultad adaptativa y avance automático tras acertar (activadas por defecto)
@@ -112,12 +112,12 @@
     cofres = def.cofres.map(function (c) { return Object.assign({ abierto: estado().cofres.indexOf(c.id) >= 0, anim: 0 }, c); });
     fragmentos = def.fragmentos.map(function (p, i) { return { i: i, x: p[0] * T + 8, y: p[1] * T + 10 }; });
     G.jug.x = def.inicio[0] * T + 8; G.jug.y = def.inicio[1] * T + 14; G.jug.dir = 'up'; G.jug.salto = null; G.jug.golpe = 0; G.jug.alto = 0; particulas = [];
-    prepararEnemigos();
+    prepararEnemigos(); enVista = {};
     G.modo = 'mapa'; MUS.tocar('mundo', { mundo: id });
     $('campina').hidden = true; $('hud').hidden = false; $('controles').hidden = !tactilVisible();
     actualizarHUD();
     var e = pendiente(id);
-    mostrarAviso(wd.nombre + ' · ' + wd.lugar, e ? 'Aventura ' + e + ': ' + wd.aventuras[e - 1].nombre : '¡Mundo completado! Puedes repetir los combates para practicar.');
+    mostrarAviso(wd.lugar, e ? wd.aventuras[e - 1].nombre : '★');
   }
   function prepararEnemigos() {
     var def = W.def, wd = W.datos, p = pendiente(W.id), todo = p === 0;
@@ -226,6 +226,25 @@
     // cámara
     G.cam.x = Math.max(0, Math.min(MW.W * T - VW, J.x - VW / 2)); G.cam.y = Math.max(0, Math.min(MW.H * T - VH, J.y - VH / 2));
     if (MW.W * T < VW) G.cam.x = (MW.W * T - VW) / 2; if (MW.H * T < VH) G.cam.y = (MW.H * T - VH) / 2;
+    vigilarPeligro();
+  }
+  /* La música reacciona a los enemigos: acorde al aparecer en pantalla y tensión según la distancia. */
+  var enVista = {};
+  function vigilarPeligro() {
+    var J = G.jug, max = 0, jefeV = false, ahora = {};
+    enemigos.concat(jefe ? [jefe] : []).forEach(function (e) {
+      var vis = e.x > G.cam.x - 8 && e.x < G.cam.x + VW + 8 && e.y > G.cam.y - 8 && e.y < G.cam.y + VH + 24;
+      if (!vis) return;
+      var k = e.etapa + (e.jefe ? 'j' : ''); ahora[k] = true;
+      if (!enVista[k]) MUS.aviso && MUS.aviso(e.jefe);
+      var d = Math.hypot(e.x - J.x, e.y - J.y), n = Math.max(.25, Math.min(1, 1 - (d - 24) / 180));
+      if (e.jefe && pendiente(W.id) < 5 && pendiente(W.id) > 0) n = Math.min(n, .4);   // jefe aún no disponible: solo inquieta
+      if (e.aturdido > G.t) n *= .5;
+      if (n > max) max = n; if (e.jefe) jefeV = true;
+    });
+    enVista = ahora;
+    MUS.peligro && MUS.peligro(max, jefeV);
+    G.peligro = max;
   }
   function actualizarEnemigos(dt) {
     enemigos.forEach(function (e) {
@@ -346,7 +365,7 @@
       racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, flash: 0
     };
     if (enem && enem.sorpresa && !enem.jefe) { B.escudo = true; B.textos.push({ txt: '¡SORPRESA! 🛡', t: G.t, lado: 'c' }); enem.sorpresa = false; }
-    G.modo = 'batalla'; G.teclas = {}; MUS.tocar(etapa === 5 ? 'jefe' : tipo === 'combate' ? 'combate' : 'reto', { mundo: W.id }); G.tactil.dx = G.tactil.dy = 0;
+    G.modo = 'batalla'; G.teclas = {}; MUS.tocar(etapa === 5 ? 'jefe' : tipo === 'combate' ? 'combate' : 'reto', { mundo: W.id }); enVista = {}; G.tactil.dx = G.tactil.dy = 0;
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('reto').hidden = false;
     var titulo = cofre ? 'Cofre del saber' : 'Aventura ' + etapa + ' · ' + wd.aventuras[etapa - 1].nombre;
     $('rTitulo').textContent = titulo;
@@ -370,14 +389,14 @@
     G.modo = 'batalla'; G.teclas = {}; G.tactil.dx = G.tactil.dy = 0; MUS.tocar('combate', { mundo: W.id });
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('reto').hidden = false;
     $('rTitulo').textContent = modo === 'diario' ? '🔥 Reto diario' : '📓 Repaso del cuaderno';
-    $('rTipo').textContent = modo === 'diario' ? 'Preguntas mezcladas de tus mundos contra la Sombra del Olvido' : 'Vuelve a los retos que fallaste: tres aciertos y salen del cuaderno';
+    $('rTipo').textContent = modo === 'diario' ? '5 retos mezclados' : 'Tus errores';
     siguientePregunta();
   }
   /* ---------- Jefe final: la Sombra del Olvido en el Archivo de Galois ---------- */
   var FINAL = { x: 33, y: 31, nombre: 'El Archivo de Galois',
     fases: ['', 'Lo que se cuenta', 'Lo que se reparte', 'Lo que se busca', 'Lo que olvidaste'],
     grupos: [[1, 2, 3, 13], [4, 5, 11, 12], [6, 7, 8, 9, 10]],
-    voces: ['', 'Empecemos por lo primero que se olvida: contar bien.', 'Repartir, medir, comparar… ¿cuánto de esto recordarás dentro de un año?', 'Los patrones son lo último que se pierde. Y lo más difícil de encontrar.', 'Estos son TUS errores. Los guardé para ti. Mírales a la cara.'] };
+    voces: ['', 'Lo primero que se olvida: contar.', '¿Cuánto de esto recordarás en un año?', 'Los patrones son lo último que se pierde.', 'Tus errores. Los guardé para ti.'] };
   function finalAbierto() { return todosHechos() || docente(); }
   function piezas() { return D.mundos.filter(function (w) { return hecha(w.id, 5); }).length; }
   function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -405,7 +424,7 @@
     G.modo = 'batalla'; G.teclas = {}; G.tactil.dx = G.tactil.dy = 0; MUS.tocar('jefe', { mundo: W.id }); MUS.fase(1);
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('reto').hidden = false;
     $('rTitulo').textContent = '✦ ' + FINAL.nombre;
-    $('rTipo').textContent = 'Jefe final contra la Sombra del Olvido · todos los temas';
+    $('rTipo').textContent = 'La Sombra del Olvido';
     siguientePregunta();
   }
   function siguientePregunta() {
@@ -432,7 +451,7 @@
   function pintarPregunta() {
     var B = G.batalla, q = B.q;
     $('rFase').textContent = B.jefe ? 'Fase ' + B.fase + ' de ' + (B.totalFases || 3) + ' · ' + (B.nombresFase || FASES)[B.fase] : '';
-    $('rVoz').hidden = !B.voces; if (B.voces) $('rVoz').textContent = '«' + B.voces[B.fase] + '»' + (q.tuyo ? '  — Este reto sale de tu cuaderno de errores.' : '');
+    $('rVoz').hidden = !B.voces; if (B.voces) $('rVoz').textContent = '«' + B.voces[B.fase] + '»' + (q.tuyo ? '  📓' : '');
     $('rProgreso').textContent = (B.tipo === 'combate' || B.tipo === 'practica' ? 'Vida del enemigo: ' : 'Progreso: ') + (B.necesarios - B.aciertos) + ' / ' + B.necesarios;
     pintarRitmo();
     $('rTexto').textContent = q.texto;
@@ -529,7 +548,7 @@
       setTimeout(function () { if (dano) { animH('hurt'); B.sacudir = .3; } B.textos.push({ txt: dano ? '−' + (dano === .5 ? '½' : '1') + ' ♥' : '¡Protegido!', t: G.t, lado: 'h' }); B.vidas = Math.max(0, B.vidas - dano); pintarVidas(); }, 560);
       $('rExpl').hidden = false; $('rExpl').className = 'expl mal';
       $('rExpl').onclick = null;
-      $('rExpl').innerHTML = '<b>✘ No es correcto.</b> ' + (String(valor).trim() ? 'Tu respuesta: <s>' + esc(valor) + '</s> · ' : '') + 'Correcta: <strong>' + esc(B.q.respuesta) + '</strong>. ' + esc(B.q.explicacion) + '<small class="anotado">📓 Anotado en tu cuaderno de errores para repasarlo más adelante.</small><button type="button" id="rSeguir">Entendido: otro reto ▶</button>';
+      $('rExpl').innerHTML = '<b>✘ No es correcto.</b> ' + (String(valor).trim() ? 'Tu respuesta: <s>' + esc(valor) + '</s> · ' : '') + 'Correcta: <strong>' + esc(B.q.respuesta) + '</strong>. ' + esc(B.q.explicacion) + '<small class="anotado">📓 Anotado</small><button type="button" id="rSeguir">Entendido: otro reto ▶</button>';
       if (PRUEBA || B.tipo === 'practica' && B.q.cuaderno) { var an = $('rExpl').querySelector('.anotado'); if (an) an.remove(); }
       // la pregunta fallada se sustituye por otra parecida del mismo tipo (no se puede ganar memorizando)
       var nueva = B.q.origen ? regenerar(B.q, B.nivel, false) : null;
@@ -610,30 +629,30 @@
     var cartas = (r.cartas || []).map(function (c) { return '<div class="pc"><div class="pc-i"><img src="' + GaloisArte.carta(c) + '" alt="' + esc(c.nombre) + '"><img src="' + GaloisArte.reverso(c.mundo) + '" alt=""></div><b>' + esc(c.nombre) + '</b><small>' + esc(D.rarezas[c.rareza]) + ' · ' + esc(D.categorias[c.categoria]) + '</small></div>'; }).join('');
     var titulo = r.cofre ? '¡Cofre abierto!' : r.practica === 'diario' ? '¡Reto diario superado!' : r.practica === 'repaso' ? '¡Repaso completado!' : B && B.etapa === 5 ? '¡Jefe derrotado! Pieza del Compás recuperada' : '¡Aventura superada!';
     var est = B && B.etapa ? F.estrellas({ hecha: true, mejor: B.errores }) : 0, mejorEst = B && B.etapa && W ? F.estrellas(estado().aventuras[W.id + '-' + B.etapa]) : 0;
-    var extra = (est ? '<p class="estrellas" aria-label="' + est + ' de 3 estrellas">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= est ? 'on' : '') + '">★</span>'; }).join('') + '</p><p class="nota">' + (est === 3 ? '¡Perfecto, sin errores!' : 'Repite esta aventura sin fallos para conseguir ★★★' + (mejorEst > est ? ' (tu mejor marca: ' + '★'.repeat(mejorEst) + ')' : '') + '.') + '</p>' : '') +
-      (r.practica === 'diario' && r.racha ? '<p class="racha-dia">🔥 ' + r.racha + (r.racha === 1 ? ' día' : ' días') + ' seguidos' + (r.diarioNuevo === false ? ' · ya habías hecho el reto de hoy' : '') + '</p><p class="nota">Vuelve mañana para mantener la racha: repasar en días distintos fija lo aprendido.</p>' : '') +
-      (r.practica === 'repaso' ? '<p class="nota">' + (r.corregidos ? '📓 ' + r.corregidos + (r.corregidos === 1 ? ' error ha salido' : ' errores han salido') + ' del cuaderno para siempre.' : 'Cada error necesita tres repasos acertados, en días distintos, para salir del cuaderno.') + '</p>' : '') +
-      (B && B.mejorRacha >= 3 ? '<p class="nota">🔥 Mejor racha del combate: <b>' + B.mejorRacha + '</b>' + (r.combo ? ' · +' + r.combo + ' monedas de combo' : '') + '</p>' : '');
+    var extra = (est ? '<p class="estrellas" aria-label="' + est + ' de 3 estrellas">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= est ? 'on' : '') + '">★</span>'; }).join('') + '</p>' : '') +
+      (r.practica === 'diario' && r.racha ? '<p class="racha-dia">🔥 ' + r.racha + (r.racha === 1 ? ' día' : ' días') + '</p>' : '') +
+      (r.practica === 'repaso' && r.corregidos ? '<p class="nota">📓 −' + r.corregidos + '</p>' : '') +
+      (B && B.mejorRacha >= 3 ? '<p class="nota">🔥 ×' + B.mejorRacha + '</p>' : '');
     $('pTitulo').textContent = titulo;
     $('pCofre').className = 'cofre-anim' + (leg ? ' legendario' : '');
     $('pCuerpo').innerHTML =
       (r.prueba ? '<p class="nota">Modo de prueba: no se guardan recompensas.</p>' : '') + extra +
       '<ul class="botin">' + (r.xp ? '<li>⭐ +' + r.xp + ' XP</li>' : '') + (r.monedas ? '<li><span class="moneda"></span> +' + r.monedas + ' monedas</li>' : '') + (r.subeNivel ? '<li class="sube">⬆ ¡Nivel ' + r.nivel + '!</li>' : '') + (r.insignia ? '<li>🏅 Insignia del mundo ' + r.insignia + '</li>' : '') + '</ul>' +
-      (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : (r.cofre || r.prueba || r.practica ? '' : '<p class="nota">' + (r.primera === false ? 'Ya habías superado esta aventura: repetirla da un poco de experiencia, pero no más cartas.' : 'Ya tienes todas las cartas normales de este mundo.') + '</p>')) +
+      (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : '') +
       (r.logros && r.logros.length ? '<h3>Logros</h3><ul class="botin">' + r.logros.map(function (l) { return '<li>' + l.icono + ' ' + esc(l.nombre) + '</li>'; }).join('') + '</ul>' : '') +
-      (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">Caminos abiertos desde ' + esc(W.datos.lugar) + ': ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)) + ' (' + v.km + ' km)'; }).join(', ') + '.</p>' : '') +
-      (B && B.etapa === 5 && todosHechos() ? '<p class="nota">¡Has reunido las ' + D.mundos.length + ' piezas del Compás! <b>El Archivo de Galois se ha abierto</b>: la Sombra del Olvido te espera en el mapa.</p>' : '');
+      (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">🛤 ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)); }).join(' · ') + '</p>' : '') +
+      (B && B.etapa === 5 && todosHechos() ? '<p class="nota">✦ 13 / 13 · El Archivo de Galois se ha abierto</p>' : '');
     p.hidden = false; SFX.cofre();
     var cc = $('pCofre'), x2 = cc.getContext('2d'), fr = 0; x2.imageSmoothingEnabled = false; clearInterval(G.cofreInt);
     G.cofreInt = setInterval(function () { x2.clearRect(0, 0, 64, 64); x2.drawImage(E.objeto('cofre', Math.min(3, fr), leg ? 'legendaria' : (r.cartas && r.cartas.some(function (c) { return c.rareza === 'epica'; }) ? 'epica' : '')), 0, 0, 64, 64); if (++fr > 3) clearInterval(G.cofreInt); }, REDUCIDO ? 0 : 180);
     $('pSeguir').focus({ preventScroll: true });
   }
-  $('pSeguir').onclick = function () { $('premio').hidden = true; $('hud').hidden = false; MUS.tocar('mundo', { mundo: W.id }); G.batalla = null; G.modo = 'mapa'; $('controles').hidden = !tactilVisible(); prepararEnemigos(); empujarJugador(); actualizarHUD(); var e = pendiente(W.id); mostrarAviso(e ? 'Siguiente: aventura ' + e : '¡Mundo completado!', e ? W.datos.aventuras[e - 1].nombre : 'Sal por el camino del sur para volver a la Campiña.'); };
+  $('pSeguir').onclick = function () { $('premio').hidden = true; $('hud').hidden = false; MUS.tocar('mundo', { mundo: W.id }); G.batalla = null; G.modo = 'mapa'; $('controles').hidden = !tactilVisible(); prepararEnemigos(); empujarJugador(); actualizarHUD(); var e = pendiente(W.id); mostrarAviso(e ? W.datos.aventuras[e - 1].nombre : '¡Mundo completado!', e ? '' : '▼'); };
 
   /* ---------- Epílogo: dos finales ---------- */
   var EPILOGO = {
-    normal: ['La Sombra se deshace en polvo de tiza.', 'Las trece piezas encajan con un clic suave y el Compás de los Alarifes vuelve a girar.', 'En las estanterías del Archivo de Galois, los planos recuperan sus números, uno a uno.', 'Pero cuando el polvo se posa, queda un susurro: «Volveré con todo lo que dejes de practicar…»'],
-    verdadero: ['La Sombra no se deshace. Se queda quieta, mirando el Compás.', '«Ahora lo recuerdo. Yo no era una sombra. Era Mnemósine, la memoria de los alarifes.»', '«Me fui apagando cada vez que alguien dejaba algo sin repasar. Tú me has devuelto todo lo que sabías.»', 'La luz del Compás la atraviesa y, donde había oscuridad, aparece una figura que sonríe.', '«Me quedaré a cuidar el Archivo. Ven a verme cada día: con un poco de práctica, nada volverá a olvidarse.»']
+    normal: ['La Sombra se deshace en polvo de tiza.', 'El Compás vuelve a girar.', '«Volveré con lo que dejes de practicar…»'],
+    verdadero: ['La Sombra no se deshace.', '«Ahora recuerdo… Era Mnemósine, la memoria de los alarifes.»', '«Cuidaré el Archivo. Ven a verme cada día.»']
   };
   function mostrarEpilogo(r, B) {
     $('reto').hidden = true; MUS.tocar('victoria');
@@ -644,10 +663,10 @@
     $('eCierre').style.animationDelay = (REDUCIDO ? 0 : .6 + lineas.length * 2.2) + 's';
     $('eCierre').innerHTML = '<ul class="botin">' + (r.xp ? '<li>⭐ +' + r.xp + ' XP</li>' : '') + (r.monedas ? '<li><span class="moneda"></span> +' + r.monedas + '</li>' : '') + (r.subeNivel ? '<li class="sube">⬆ ¡Nivel ' + r.nivel + '!</li>' : '') + '</ul>' +
       (r.logros && r.logros.length ? '<ul class="botin">' + r.logros.map(function (l) { return '<li>' + l.icono + ' ' + esc(l.nombre) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="e-datos">' + tot + ' / ' + D.mundos.length * 15 + ' ★ · ' + cu + (cu === 1 ? ' error' : ' errores') + ' en el cuaderno · ' + (B ? B.errores : 0) + ' fallos en el combate final</p>' +
-      (r.verdadero ? '<p class="nota">Has visto los dos finales posibles… o eso parece. Mnemósine te espera cada día en el 🔥 Reto diario.</p>' : '<p class="nota">Hay otro final. Llega con <b>130 ★ o más</b> y con tu cuaderno de errores casi limpio (<b>3 errores o menos</b>), y la Sombra quizá recuerde quién fue.</p>') +
-      (r.prueba ? '<p class="nota">Modo de prueba: no se guardan recompensas.</p>' : '') +
-      '<button type="button" class="gl-btn" id="eSeguir">Volver a la Campiña ▶</button>';
+      '<p class="e-datos">★ ' + tot + ' · 📓 ' + cu + ' · ✘ ' + (B ? B.errores : 0) + '</p>' +
+      (r.verdadero ? '' : '<p class="nota">🌅 ★ 130 · 📓 ≤ 3</p>') +
+      (r.prueba ? '<p class="nota">Modo de prueba</p>' : '') +
+      '<button type="button" class="gl-btn" id="eSeguir">▶</button>';
     var cv2 = $('eSombra'), x2 = cv2.getContext('2d'), hoja = S.hojaEnemigo('despejador_oscuro', { jefe: true, fase: r.verdadero ? 1 : 3 }), t0 = performance.now();
     clearInterval(G.epiInt); G.epiInt = setInterval(function () { if (ep.hidden) return clearInterval(G.epiInt); x2.clearRect(0, 0, 96, 96); x2.imageSmoothingEnabled = false; S.pintar(x2, hoja, r.verdadero ? 'idle' : 'defeat', 'left', S.indice(hoja, r.verdadero ? 'idle' : 'defeat', (performance.now() - t0) / 1000), 48, 90, 1.4); }, 100);
     ep.onclick = function (e) { if (e.target.id === 'eSeguir') return; ep.classList.add('todo'); };
@@ -829,24 +848,21 @@
     document.querySelectorAll('.cm').forEach(function (m) { m.setAttribute('aria-current', 'false'); });
     var bf = document.querySelector('.cm-final'); if (bf) bf.setAttribute('aria-current', 'true');
     pintarCaminos(null);
-    $('cFicha').innerHTML = '<h2>✦ ' + FINAL.nombre + '</h2><p class="lugar">Jefe final · <b>la Sombra del Olvido</b></p>' +
-      '<p>Aquí se guardan los planos de todos los alarifes. La Sombra se alimenta de lo que se olvida y se ha encerrado dentro. Solo se abre con las trece piezas del Compás.</p>' +
-      '<p class="est-mundo">Piezas del Compás: <b>' + n + ' / 13</b></p><div class="piezas">' + D.mundos.map(function (w) { return '<span class="' + (hecha(w.id, 5) ? 'ok' : '') + '" title="' + esc(w.lugar) + '">' + esc(GLIFO[w.id]) + '</span>'; }).join('') + '</div>' +
-      '<p>Combate en <b>cuatro fases</b> que mezcla todos los temas. En la última, la Sombra te lanza <b>tus propios errores</b> del cuaderno.</p>' +
-      '<p class="pista-final">Dicen que hay dos finales. Tu Compás brilla con <b>' + tot + ' / ' + D.mundos.length * 15 + ' ★</b> y tu cuaderno guarda <b>' + cu + '</b> ' + (cu === 1 ? 'error' : 'errores') + '.</p>' +
-      (fin && fin.hecho ? '<p class="ok-final">✔ ' + (fin.verdadero ? 'Has visto el final verdadero.' : 'Has vencido a la Sombra. Aún queda otro final por descubrir.') + '</p>' : '') +
-      (finalAbierto() ? '<button type="button" class="gl-btn final" id="cFinal">⚔ ' + (fin && fin.hecho ? 'Volver a enfrentarte a la Sombra' : 'Entrar en el Archivo') + '</button>' : '<p class="bloqueo">🔒 Faltan ' + (13 - n) + ' piezas. Vence al jefe de cada pueblo para recuperarlas.</p>') +
-      (vocesVistas().length ? '<details class="voces"><summary>Mensajes de la Sombra (' + vocesVistas().length + ')</summary>' + vocesVistas().map(function (v) { return '<p>«' + esc(VOCES[v]) + '»</p>'; }).join('') + '</details>' : '');
+    $('cFicha').innerHTML = '<div class="f-cab"><span class="f-glifo final">' + (fin && fin.verdadero ? '☀' : '✦') + '</span><div><h2>' + FINAL.nombre + '</h2><p class="lugar">La Sombra del Olvido</p></div></div>' +
+      '<div class="piezas">' + D.mundos.map(function (w) { return '<span class="' + (hecha(w.id, 5) ? 'ok' : '') + '" title="' + esc(w.lugar) + '">' + esc(GLIFO[w.id]) + '</span>'; }).join('') + '</div>' +
+      '<div class="metas" title="Para el final verdadero: 130 estrellas y 3 errores o menos en el cuaderno"><span class="' + (tot >= 130 ? 'ok' : '') + '">★ ' + tot + ' / 130</span><span class="' + (cu <= 3 ? 'ok' : '') + '">📓 ' + cu + ' / 3</span><span class="m-fin">🌅 ' + (fin && fin.verdadero ? '2 / 2' : fin && fin.hecho ? '1 / 2' : '0 / 2') + '</span></div>' +
+      (finalAbierto() ? '<button type="button" class="gl-btn final" id="cFinal">⚔ ' + (fin && fin.hecho ? 'Revancha' : 'Entrar') + '</button>' : '<p class="bloqueo">🔒 ' + n + ' / 13</p>') +
+      (vocesVistas().length ? '<details class="voces"><summary>💬 ' + vocesVistas().length + '</summary>' + vocesVistas().map(function (v) { return '<p>«' + esc(VOCES[v]) + '»</p>'; }).join('') + '</details>' : '');
     var b = $('cFinal'); if (b) b.onclick = iniciarFinal;
   }
   /* Mensajes de la Sombra: aparecen al reunir 0, 1, 4, 7, 10 y 13 piezas (una sola vez cada uno). */
   var VOCES = {
-    0: '¿Otro alarife? Los planos ya no existen: me los comí, número a número. Aquí nadie recuerda nada… y así se está más tranquilo.',
-    1: 'Has recuperado una pieza. Qué curioso: al resolver aquello, una parte de mí se ha apagado. ¿Sabes lo que se siente al ser olvidado?',
-    4: 'Cuatro piezas. Te veo dudar, fallar y volver a intentarlo. Cada error que corriges me deja menos sitio donde esconderme.',
-    7: 'Más de la mitad del Compás… Antes yo también era un recuerdo. Era todo lo que la gente dejó de practicar.',
-    10: 'Diez. Ya casi oigo el Archivo zumbar otra vez. Cuando tengas las trece, ven a buscarme. Te esperaré donde termina todo lo que se olvida.',
-    13: 'Trece piezas. El Archivo de Galois se abre y yo estoy dentro. Ven… y demuéstrame que recordarás aunque yo exista.'
+    0: '¿Otro alarife? Me comí los planos, número a número. Aquí ya nadie recuerda nada.',
+    1: 'Una pieza… Al resolver aquello, una parte de mí se apagó.',
+    4: 'Cada error que corriges me deja menos sitio donde esconderme.',
+    7: 'Antes yo también era un recuerdo. Todo lo que dejasteis de practicar.',
+    10: 'Trae las trece piezas. Te espero donde termina lo olvidado.',
+    13: 'El Archivo se abre. Ven a por mí.'
   };
   function vocesVistas() { return ((C.rpg.flujo().voces) || []).slice().sort(function (a, b) { return a - b; }); }
   function vozSombra() {
@@ -855,7 +871,7 @@
     if (!toca.length || (estado().final || {}).hecho) return;
     var k = Math.max.apply(null, toca);
     C.rpg.flujo(function (f) { f.voces = (f.voces || []).concat(toca); });
-    var caja = $('voz'), txt = VOCES[k], i = 0; caja.hidden = false; $('vTexto').textContent = ''; $('vPiezas').textContent = k ? k + ' / 13 piezas del Compás' : 'Un susurro en la Campiña…';
+    var caja = $('voz'), txt = VOCES[k], i = 0; caja.hidden = false; $('vTexto').textContent = ''; $('vPiezas').textContent = k ? '✦ ' + k + ' / 13' : '…';
     var cv2 = $('vSombra'), x2 = cv2.getContext('2d'), hoja = S.hojaEnemigo('despejador_oscuro', { jefe: true, fase: k >= 10 ? 3 : k >= 4 ? 2 : 1 }), t0 = performance.now();
     clearInterval(G.vozInt); G.vozInt = setInterval(function () {
       x2.clearRect(0, 0, 64, 64); x2.imageSmoothingEnabled = false; S.pintar(x2, hoja, 'idle', 'left', S.indice(hoja, 'idle', (performance.now() - t0) / 1000), 32, 60, 1);
@@ -867,7 +883,7 @@
   }
   function pintarDiario() {
     var b = $('cDiario'); if (!b) return; var d = F.diario(), n = F.pendientes().length;
-    b.innerHTML = (d.hecho ? '✔' : '🔥') + ' Reto diario' + (d.racha ? ' · ' + d.racha + 'd' : '') + (n ? ' <span class="burbuja" title="Errores para repasar">' + n + '</span>' : '');
+    b.innerHTML = (d.hecho ? '✔' : '🔥') + (d.racha ? '<small>' + d.racha + '</small>' : '') + (n ? '<span class="burbuja" title="Errores para repasar">' + n + '</span>' : '') + '<span class="sr"> Reto diario</span>';
     b.classList.toggle('pendiente', !d.hecho);
     b.title = d.hecho ? 'Ya has hecho el reto de hoy (puedes repetirlo para practicar)' : '5 preguntas mezcladas: tus errores pendientes y temas que ya has superado';
   }
@@ -879,12 +895,11 @@
   function fichaMundo(w) {
     G.fichaFinal = false; pintarCaminos(w.id);
     var ok = desbloqueado(w.id), hechas = [1, 2, 3, 4, 5].filter(function (e) { return hecha(w.id, e); }).length;
-    $('cFicha').innerHTML = '<h2>' + w.id + ' · ' + esc(w.nombre) + '</h2><p class="lugar">' + esc(w.lugar) + ' · <b>' + esc(w.tema) + '</b></p><p>' + esc(w.sinopsis) + '</p>' +
-      '<div class="enem">' + w.enemigos.map(function (e) { return '<img src="../assets/pichu-royale/enemigos/' + e + '.png" alt="" width="48" height="48"><span>' + NOMBRE_ENEMIGO[e] + '</span>'; }).join('') + '</div>' +
-      '<p class="est-mundo">⭐ ' + estrellasMundo(w.id) + ' / 15 estrellas</p>' + (ok ? barraDominio(w.id) : '') +
-      '<ol class="avs">' + w.aventuras.map(function (a, i) { var st = F.estrellas(estado().aventuras[w.id + '-' + (i + 1)]); return '<li class="' + (hecha(w.id, i + 1) ? 'ok' : '') + '">' + esc(a.nombre) + ' <small>' + esc(a.tipo) + '</small>' + (st ? ' <span class="mini-est">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</span>' : '') + '</li>'; }).join('') + '</ol>' +
-      '<p class="caminos">🛤 Caminos: ' + CAM.vecinos(w.id).map(function (v) { return (hecha(v.id, 5) ? '✔ ' : '') + esc(lugar(v.id)) + ' · ' + v.km + ' km'; }).join(' — ') + '</p>' +
-      (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver a ' : 'Entrar en ') + esc(w.lugar) + '</button>' : '<p class="bloqueo">🔒 Derrota al jefe de un pueblo vecino (' + CAM.vecinos(w.id).map(function (v) { return esc(lugar(v.id)); }).join(', ') + ') para abrir este camino.</p>');
+    var ICONO = ['✦', '⚔', '⌂', '⚔', '♛'];
+    $('cFicha').innerHTML = '<div class="f-cab"><span class="f-glifo ' + estadoPueblo(w.id) + '">' + esc(GLIFO[w.id]) + '</span><div><h2>' + esc(w.lugar) + '</h2><p class="lugar">' + esc(w.tema) + '</p></div></div>' +
+      '<div class="f-avs">' + w.aventuras.map(function (a, i) { var st = F.estrellas(estado().aventuras[w.id + '-' + (i + 1)]), sig = ok && pendiente(w.id) === i + 1; return '<span class="av' + (st ? ' ok' : '') + (sig ? ' sig' : '') + (i === 4 ? ' jefe' : '') + '" title="' + esc(a.nombre + ' · ' + a.tipo) + '" aria-label="' + esc(a.nombre) + (st ? ', ' + st + ' estrellas' : '') + '"><i>' + ICONO[i] + '</i><b>' + (st ? '★'.repeat(st) : '') + '</b></span>'; }).join('') + '</div>' +
+      '<div class="enem">' + w.enemigos.map(function (e, k) { return '<img src="../assets/pichu-royale/enemigos/' + e + '.png" alt="' + esc(NOMBRE_ENEMIGO[e]) + '" title="' + esc(NOMBRE_ENEMIGO[e]) + '" width="' + (k ? 64 : 48) + '" height="' + (k ? 64 : 48) + '">'; }).join('') + '</div>' +
+      (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver' : 'Entrar') + '</button>' : '<p class="bloqueo">🔒 ' + CAM.vecinos(w.id).map(function (v) { return esc(lugar(v.id)); }).join(' · ') + '</p>');
     var b = $('cEntrar'); if (b) b.onclick = function () { cargarMundo(w.id); };
     document.querySelectorAll('.cm').forEach(function (m) { m.setAttribute('aria-current', String(+m.dataset.m === w.id)); });
     var bf = document.querySelector('.cm-final'); if (bf) bf.setAttribute('aria-current', 'false');
@@ -963,7 +978,7 @@
     if (m >= 1 && m <= D.mundos.length && desbloqueado(m)) cargarMundo(m); else abrirCampina();
     if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe de un pueblo vecino.');
     requestAnimationFrame(bucle);
-    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
+    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, jefe: function () { return jefe; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
   }
   iniciar();
 })();

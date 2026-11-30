@@ -43,6 +43,19 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
     await elegir(false); await p.evaluate(() => document.querySelector('#rHuir').click()); await p.waitForTimeout(800);
     await p.close();
   }
+  // 1b. Música que reacciona a los enemigos
+  {
+    const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', e => errs.push(e.message));
+    await p.goto(raiz + 'aventura/index.html?prueba=1&mundo=1'); await p.waitForTimeout(500);
+    const lejos = await p.evaluate(() => __GL.G.peligro || 0);
+    await p.evaluate(() => { const j = __GL.enemigos().concat([]); const G = __GL.G; const jf = __GL.jefe(); G.jug.x = jf.x - 30; G.jug.y = jf.y + 20; });
+    await p.waitForTimeout(300);
+    const cerca = await p.evaluate(() => __GL.G.peligro || 0);
+    ok(cerca > lejos && cerca > .2, 'la tensión musical sube al acercarse a un enemigo (' + lejos.toFixed(2) + ' → ' + cerca.toFixed(2) + ')');
+    const rms = await p.evaluate(async () => [await GaloisMusica._renderizar('combate', { mundo: 3 }, 2), await GaloisMusica._renderizar('combate', { mundo: 1 }, 2)]);
+    ok(rms.every(r => (r.rms || r) > .01), 'cada pueblo tiene su música de combate');
+    await p.close();
+  }
   // 2. Guardado real: estadísticas, cuaderno, progreso, repaso y reto diario
   {
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', e => errs.push(e.message));
@@ -78,7 +91,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
     await p.goto(raiz + 'aventura/index.html'); await p.waitForTimeout(300);
     await p.evaluate(() => { for (let m = 1; m <= 13; m++) for (let e = 1; e <= 5; e++) GaloisColeccion.rpg.completarAventura({ mundo: m, etapa: e, errores: 0, dificultad: 'aventurero' }); });
     await p.reload(); await p.waitForTimeout(900);
-    ok(/Trece piezas/.test(await p.textContent('#vTexto')) || await p.evaluate(() => /Trece/.test(document.querySelector('#voz').textContent)), 'con 13 piezas la Sombra anuncia que el Archivo se abre');
+    ok(await p.evaluate(() => /13 \/ 13/.test(document.querySelector('#vPiezas').textContent)), 'con 13 piezas la Sombra anuncia que el Archivo se abre');
     await p.click('#vSeguir'); await p.click('#vSeguir'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.querySelector('.cm-final').classList.contains('abierto')), 'el Archivo se abre con las 13 piezas');
     await p.click('#cFinal'); await p.waitForTimeout(300);
