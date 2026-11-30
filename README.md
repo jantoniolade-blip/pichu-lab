@@ -37,6 +37,18 @@ Cada juego tiene su README con lo que se ha cambiado respecto al original.
 2. Añadir la capa visual en archivos aparte (`pixel-skin.css`/`.js`) y enlazarla.
 3. Añadir o completar su reino en `reinos` de `shared/galois-data.js`.
 
+## Habilidades para desarrollar Galois Legacy
+
+El catálogo [Awesome Gamedev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) está incluido como submódulo en `herramientas/awesome-gamedev-agent-skills/`. Reúne guías para tareas como preparar sprites y escenarios, diseñar sistemas RPG y revisar la accesibilidad de los juegos.
+
+Para descargar la revisión fijada en el proyecto desde una copia local de Pichu Lab:
+
+```bash
+git submodule update --init -- herramientas/awesome-gamedev-agent-skills
+```
+
+En Claude Code o Codex, indica la tarea y pide que consulte `herramientas/awesome-gamedev-agent-skills/`. Para Galois Legacy, parte del HTML, CSS y JavaScript del proyecto al aplicar las guías.
+
 ## Probar en local
 
 ```
