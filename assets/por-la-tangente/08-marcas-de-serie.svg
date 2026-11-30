@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64"
+     role="img" aria-labelledby="titulo">
+  <title id="titulo">Por la tangente · marcas de las tres series</title>
+  <defs>
+    <symbol id="nombres-propios" viewBox="0 0 64 64">
+      <path d="M11 46 H53 M13 39 V53 M32 28 V53 M51 39 V53"/>
+      <circle cx="32" cy="15" r="4" fill="#5CD0B3" stroke="none"/>
+    </symbol>
+    <symbol id="se-ve" viewBox="0 0 64 64">
+      <path d="M10 33 Q32 8 54 33 Q32 58 10 33 Z"/>
+      <circle cx="32" cy="33" r="6"/>
+    </symbol>
+    <symbol id="donde-se-tuerce" viewBox="0 0 64 64">
+      <path d="M11 46 H23 L34 20 H53 M25 19 L42 47"/>
+    </symbol>
+  </defs>
+  <g fill="none" stroke="#5CD0B3" stroke-width="4.5" stroke-linecap="round"
+     stroke-linejoin="round">
+    <use href="#nombres-propios" x="0" y="0" width="64" height="64"/>
+    <use href="#se-ve" x="76" y="0" width="64" height="64"/>
+    <use href="#donde-se-tuerce" x="152" y="0" width="64" height="64"/>
+  </g>
+</svg>

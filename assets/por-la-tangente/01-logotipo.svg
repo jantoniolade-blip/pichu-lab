@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="280" viewBox="0 0 1080 280"
+     role="img" aria-labelledby="titulo">
+  <title id="titulo">Por la tangente · logotipo completo</title>
+  <style>
+    @font-face {
+      font-family: "Latin Modern Roman";
+      src: url("fuentes/lmroman10-regular.otf") format("opentype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Latin Modern Roman";
+      src: url("fuentes/lmroman10-bold.otf") format("opentype");
+      font-weight: 700;
+    }
+  </style>
+  <rect width="1080" height="280" fill="#000000"/>
+  <g id="tangencia" transform="translate(72 44) scale(0.3)" stroke-linecap="round">
+    <path d="M205 549 Q219 99 573 273" fill="none" stroke="#5CD0B3" stroke-width="29"/>
+    <path d="M80 423 L552 69" fill="none" stroke="#58C4DD" stroke-width="34"/>
+    <circle cx="304" cy="255" r="39" fill="#FFFF00"/>
+  </g>
+  <text x="284" y="171" font-family="Latin Modern Roman, LM Roman 10, serif" fill="#9CDCEB" font-size="101">Por la tangente</text>
+</svg>

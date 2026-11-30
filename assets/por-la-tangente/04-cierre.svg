@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"
+     role="img" aria-labelledby="titulo">
+  <title id="titulo">Por la tangente · cierre de vídeo</title>
+  <style>
+    @font-face {
+      font-family: "Latin Modern Roman";
+      src: url("fuentes/lmroman10-regular.otf") format("opentype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Latin Modern Roman";
+      src: url("fuentes/lmroman10-bold.otf") format("opentype");
+      font-weight: 700;
+    }
+  </style>
+  <rect width="1080" height="1920" fill="#000000"/>
+  <g id="tangencia" transform="translate(290 445) scale(0.5)" stroke-linecap="round">
+    <path d="M205 549 Q219 99 573 273" fill="none" stroke="#5CD0B3" stroke-width="29"/>
+    <path d="M80 423 L552 69" fill="none" stroke="#58C4DD" stroke-width="34"/>
+    <circle cx="304" cy="255" r="39" fill="#FFFF00"/>
+  </g>
+  <g font-family="Latin Modern Roman, LM Roman 10, serif" fill="#9CDCEB" text-anchor="middle" font-weight="400">
+    <text x="450" y="856" font-size="86">Por la tangente</text>
+    <text x="450" y="933" font-size="42">@salirporlatangente</text>
+  </g>
+</svg>
