@@ -21,6 +21,17 @@
   var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto' };
   var MUS = window.GaloisMusica || { tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
   var DIF = { explorador: 0, aventurero: 1, maestro: 2 };
+  var F = window.GaloisFlujo;
+  // Opciones de flujo: dificultad adaptativa y avance automático tras acertar (activadas por defecto)
+  function opcion(k, def) { try { var v = localStorage.getItem('galoisLegacy.' + k); return v == null ? def : v === '1'; } catch (e) { return def; } }
+  function fijarOpcion(k, v) { try { localStorage.setItem('galoisLegacy.' + k, v ? '1' : '0'); } catch (e) {} }
+  // Genera una pregunta de un mundo y etapa concretos (para adaptar la dificultad, sustituir fallos y repasar)
+  function generar(m, e, dif, fase) {
+    var g = RT.generadores[m + '-' + e]; if (!g) return null;
+    var x = e === 5 ? g(dif, fase || 1) : g(dif, 0);
+    x.origen = { m: m, e: e }; x.dif = dif; if (e === 5) x.fase = fase || 1;
+    return x;
+  }
   var FASES = ['', 'Descubrir la regla', 'Resolver el desafío', 'Explicar y transferir'];
 
   /* ---------- Estado global ---------- */
@@ -133,7 +144,26 @@
     if ((e.code === 'KeyX' || e.code === 'KeyJ') && !e.repeat && G.modo === 'mapa') atacar();
     if ((e.code === 'KeyC' || e.code === 'KeyK') && !e.repeat && G.modo === 'mapa') saltar();
     if (e.code === 'Escape' && G.modo === 'mapa') abrirMenu('misiones');
+    if (G.modo === 'batalla' && G.batalla && !e.repeat) tecladoBatalla(e);
   });
+  // Atajos en combate: 1-4 eligen respuesta, Intro/Espacio continúan; en Maestro se escribe con el teclado
+  var TECLA_NUM = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
+  function tecladoBatalla(e) {
+    var B = G.batalla, enBoton = e.target && e.target.tagName === 'BUTTON';
+    if (!$('rExpl').hidden) { if ((e.code === 'Enter' || e.code === 'Space') && !enBoton && $('rSeguir')) { e.preventDefault(); $('rSeguir').click(); } return; }
+    if (B.respondida || B.terminado) return;
+    if (escribir()) {
+      var out = $('rEntrada'); if (!out) return;
+      if (/^[0-9]$/.test(e.key) && out.textContent.length < 8) out.textContent += e.key;
+      else if (e.key === '-' || e.key === '−') out.textContent += '−';
+      else if ((e.key === ',' || e.key === '.' || e.key === '/') && out.textContent.length < 8) out.textContent += e.key === '/' ? '/' : ',';
+      else if (e.key === 'Backspace') out.textContent = out.textContent.slice(0, -1);
+      else if (e.code === 'Enter' && !enBoton) { e.preventDefault(); responder(out.textContent); }
+      return;
+    }
+    var n = TECLA_NUM[e.code]; if (n == null) return;
+    var ops = $('rOpciones').querySelectorAll('.op'); if (ops[n] && !ops[n].disabled) { e.preventDefault(); ops[n].click(); }
+  }
   addEventListener('keyup', function (e) { if (MAPA_TECLAS[e.code]) G.teclas[MAPA_TECLAS[e.code]] = false; if (/Shift/.test(e.code)) G.correr = false; });
   function tactilVisible() { try { var v = localStorage.getItem('galoisLegacy.tactil'); if (v) return v === '1'; } catch (e) {} return matchMedia('(pointer: coarse)').matches; }
   // cruceta táctil
@@ -294,8 +324,10 @@
   function vidasMax() { return Math.min(6, 3 + Math.floor((estado().nivel - 1) / 3)); }
   function iniciarAventura(etapa, enem, vecino, cofre) {
     var wd = W.datos, dif = DIF[G.dif], qs;
-    if (cofre) qs = RT.preguntas(W.id, 1 + Math.floor(Math.random() * 3), dif).slice(0, 1);
+    var ec = cofre ? 1 + Math.floor(Math.random() * 3) : etapa;
+    if (cofre) qs = RT.preguntas(W.id, ec, dif).slice(0, 1);
     else qs = RT.preguntas(W.id, etapa, dif);
+    qs.forEach(function (x) { x.origen = { m: W.id, e: ec }; x.dif = dif; });
     var tipo = cofre ? 'cofre' : etapa === 1 ? 'exploracion' : etapa === 3 ? 'construccion' : 'combate';
     var enemigoId = etapa === 2 ? wd.enemigos[0] : etapa === 4 ? wd.enemigos[1] : etapa === 5 ? wd.jefe : null;
     var B = G.batalla = {
@@ -304,7 +336,8 @@
       hojaE: enemigoId ? S.hojaEnemigo(enemigoId, etapa === 5 ? { jefe: true, fase: 1 } : null) : null,
       hojaV: vecino ? vecino.hoja : (tipo === 'construccion' || tipo === 'cofre') ? null : null,
       hA: 'idle', hT: 0, eA: 'idle', eT: 0, proy: [], textos: [], sacudir: 0,
-      escudo: false, doble: false, habUsada: false, pistasUsadas: 0, ent: enem, terminado: false
+      escudo: false, doble: false, habUsada: false, pistasUsadas: 0, ent: enem, terminado: false,
+      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, flash: 0
     };
     if (enem && enem.sorpresa && !enem.jefe) { B.escudo = true; B.textos.push({ txt: '¡SORPRESA! 🛡', t: G.t, lado: 'c' }); enem.sorpresa = false; }
     G.modo = 'batalla'; G.teclas = {}; MUS.tocar(etapa === 5 ? 'jefe' : tipo === 'combate' ? 'combate' : 'reto', { mundo: W.id }); G.tactil.dx = G.tactil.dy = 0;
@@ -315,9 +348,33 @@
     siguientePregunta();
   }
 
+  /* Reto diario y repaso del cuaderno: preguntas de varios mundos en un combate contra la Sombra del Olvido. */
+  function iniciarPractica(plan, modo) {
+    if (!plan || !plan.length) return mostrarAviso('No hay nada que repasar', 'Tu cuaderno de errores está vacío. ¡Buen trabajo!');
+    if (!W) cargarMundo(G.mundo && desbloqueado(G.mundo) ? G.mundo : 1);
+    $('menu').hidden = true; $('campina').hidden = true;
+    var dif = DIF[G.dif], qs = plan.map(function (p) { var x = generar(p.m, p.e, dif, p.fase); if (x) x.cuaderno = p.cuaderno; return x; }).filter(Boolean);
+    var B = G.batalla = {
+      etapa: 0, tipo: 'practica', modo: modo, plan: plan, preguntas: qs, i: 0, errores: 0, aciertos: 0, necesarios: qs.length,
+      vidas: vidasMax(), vidasMax: vidasMax(), fase: 0, enemigoId: 'despejador_oscuro', jefe: false,
+      hojaE: S.hojaEnemigo('despejador_oscuro', null), hA: 'idle', hT: 0, eA: 'idle', eT: 0, proy: [], textos: [], sacudir: 0,
+      escudo: false, doble: false, habUsada: false, pistasUsadas: 0, terminado: false,
+      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, corregidos: 0, flash: 0
+    };
+    G.modo = 'batalla'; G.teclas = {}; G.tactil.dx = G.tactil.dy = 0; MUS.tocar('combate', { mundo: W.id });
+    $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('reto').hidden = false;
+    $('rTitulo').textContent = modo === 'diario' ? '🔥 Reto diario' : '📓 Repaso del cuaderno';
+    $('rTipo').textContent = modo === 'diario' ? 'Preguntas mezcladas de tus mundos contra la Sombra del Olvido' : 'Vuelve a los retos que fallaste: tres aciertos y salen del cuaderno';
+    siguientePregunta();
+  }
   function siguientePregunta() {
     var B = G.batalla, q = B.preguntas[B.i];
     if (!q) return victoria();
+    clearTimeout(B.autoT);
+    // Equilibrio reto-habilidad: si el nivel de la batalla ha cambiado, la pregunta se genera de nuevo a ese nivel
+    if (opcion('adaptativa', true) && B.tipo !== 'cofre' && q.origen && q.dif !== B.nivel) {
+      var nq = generar(q.origen.m, q.origen.e, B.nivel, q.fase); if (nq) { nq.cuaderno = q.cuaderno; B.preguntas[B.i] = q = nq; }
+    }
     if (B.jefe && q.fase !== B.fase) cambiarFase(q.fase);
     B.q = q; B.opciones = construirOpciones(q); B.respondida = false;
     pintarPregunta();
@@ -333,16 +390,18 @@
   function pintarPregunta() {
     var B = G.batalla, q = B.q;
     $('rFase').textContent = B.jefe ? 'Fase ' + B.fase + ' de 3 · ' + FASES[B.fase] : '';
-    $('rProgreso').textContent = (B.tipo === 'combate' ? 'Vida del enemigo: ' : 'Progreso: ') + (B.necesarios - B.aciertos) + ' / ' + B.necesarios;
+    $('rProgreso').textContent = (B.tipo === 'combate' || B.tipo === 'practica' ? 'Vida del enemigo: ' : 'Progreso: ') + (B.necesarios - B.aciertos) + ' / ' + B.necesarios;
+    pintarRitmo();
     $('rTexto').textContent = q.texto;
     $('rVisual').innerHTML = q.visual ? visual(q.visual) : '';
     $('rExpl').hidden = true; $('rPista').hidden = true;
+    if (B.pistaAuto && q.pista) { $('rPista').hidden = false; $('rPista').textContent = '💡 Pista de apoyo: ' + q.pista; B.pistaAuto = false; }
     var o = $('rOpciones'); o.innerHTML = '';
     if (escribir()) {
       o.innerHTML = '<div class="teclado"><output id="rEntrada" aria-live="polite"></output><div class="teclas">' + ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', /,/.test(q.respuesta) ? ',' : '/'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '<button type="button" data-k="⌫" aria-label="Borrar">⌫</button><button type="button" class="ok" data-k="ok">Comprobar ✔</button></div></div>';
       o.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, out = $('rEntrada'); if (k === 'ok') return responder(out.textContent); if (k === '⌫') out.textContent = out.textContent.slice(0, -1); else if (out.textContent.length < 8) out.textContent += k; }; });
     } else {
-      B.opciones.forEach(function (op, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.textContent = op; b.dataset.op = op; b.onclick = function () { responder(op, b); }; o.appendChild(b); });
+      B.opciones.forEach(function (op, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.textContent = op; b.dataset.op = op; b.dataset.n = i + 1; b.onclick = function () { responder(op, b); }; o.appendChild(b); });
     }
     var h = heroe(), hab = HABILIDAD[h.id] || 'pista';
     $('rHab').hidden = B.tipo === 'cofre'; $('rHab').disabled = B.habUsada; $('rHab').textContent = '✦ ' + h.habilidad + ' (' + DESC_HAB[hab] + ')';
@@ -364,25 +423,54 @@
     if (v.tipo === 'plano') { var cx = 50 + v.x * 7, cy = 50 - v.y * 7; return '<svg class="vis-plano" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50H100M50 0V100" stroke="#fbf0d6" stroke-width="1.5"/><path d="' + [10, 20, 30, 40, 60, 70, 80, 90].map(function (k) { return 'M' + k + ' 0V100M0 ' + k + 'H100'; }).join('') + '" stroke="#fff3" stroke-width=".5"/><text x="74" y="22" fill="#f2c14e" font-size="10">I</text><text x="20" y="22" fill="#f2c14e" font-size="10">II</text><text x="18" y="86" fill="#f2c14e" font-size="10">III</text><text x="72" y="86" fill="#f2c14e" font-size="10">IV</text><rect x="' + (cx - 3) + '" y="' + (cy - 3) + '" width="6" height="6" fill="#ff6a6a"/></svg>'; }
     return '';
   }
+  function pintarRitmo() {
+    var B = G.batalla, el = $('rRitmo'); if (!el) return;
+    var nombres = ['suave', 'medio', 'intenso'], puntos = [0, 1, 2].map(function (k) { return '<i class="' + (k <= B.nivel ? 'on' : '') + '"></i>'; }).join('');
+    el.innerHTML = (opcion('adaptativa', true) && B.tipo !== 'cofre' ? '<span class="ritmo" title="Nivel de reto: se adapta a cómo respondes">Reto ' + nombres[B.nivel] + ' ' + puntos + '</span>' : '') +
+      (B.racha >= 2 ? ' <span class="combo' + (B.racha >= 5 ? ' fuego' : '') + '">🔥×' + B.racha + '</span>' : '');
+  }
   function pintarVidas() {
-    var B = G.batalla, s = ''; for (var i = 0; i < B.vidasMax; i++) s += '<i class="' + (B.vidas >= i + 1 ? 'on' : B.vidas > i ? 'medio' : '') + '"></i>';
+    var B = G.batalla, s = ''; if (!B) return; for (var i = 0; i < B.vidasMax; i++) s += '<i class="' + (B.vidas >= i + 1 ? 'on' : B.vidas > i ? 'medio' : '') + '"></i>';
     $('rVidas').innerHTML = s; $('rVidas').setAttribute('aria-label', 'Vida: ' + B.vidas + ' de ' + B.vidasMax);
   }
-  function animH(a) { var B = G.batalla; B.hA = a; B.hT = G.t; }
-  function animE(a) { var B = G.batalla; B.eA = a; B.eT = G.t; }
+  function animH(a) { var B = G.batalla; if (!B) return; B.hA = a; B.hT = G.t; }
+  function animE(a) { var B = G.batalla; if (!B) return; B.eA = a; B.eT = G.t; }
 
   function responder(valor, boton) {
     var B = G.batalla; if (B.respondida || B.terminado) return;
     if (escribir() && !String(valor).trim()) return;
     B.respondida = true;
-    var ok = RT.igual(valor, B.q.respuesta);
+    var ok = RT.igual(valor, B.q.respuesta), subeNivel = false, bajaNivel = false;
+    if (!PRUEBA) F.registrar(B.q, ok, valor);
+    if (B.q.cuaderno && !PRUEBA) { if (F.repasado(B.q.cuaderno, ok)) B.corregidos++; }
+    if (ok) {
+      B.buenas++; B.racha++; B.seguidos = 0; B.mejorRacha = Math.max(B.mejorRacha, B.racha);
+      if (B.racha % 3 === 0 && B.nivel < Math.min(2, B.base + 1)) { B.nivel++; subeNivel = true; }
+    } else {
+      B.racha = 0; B.seguidos++;
+      if (B.seguidos >= 2) { B.pistaAuto = true; if (B.nivel > Math.max(0, B.base - 1)) { B.nivel--; bajaNivel = true; } B.seguidos = 0; }
+    }
     $('rOpciones').querySelectorAll('button').forEach(function (b) { b.disabled = true; if (b.dataset.op != null && RT.igual(b.dataset.op, B.q.respuesta)) b.classList.add('bien'); });
     if (ok) {
       SFX.ok(); var dmg = B.doble ? 2 : 1; B.doble = false; B.aciertos = Math.min(B.necesarios, B.aciertos + dmg);
       animH(B.tipo === 'combate' ? 'attack' : 'cast');
       setTimeout(function () { B.proy.push({ de: 'h', t: G.t, txt: '✦' }); }, 250);
-      setTimeout(function () { if (B.enemigoId) animE('hurt'); SFX.golpe(); B.sacudir = .25; B.textos.push({ txt: dmg > 1 ? '¡DOBLE!' : '¡BIEN!', t: G.t, lado: 'e' }); }, 520);
-      $('rExpl').hidden = false; $('rExpl').className = 'expl ok'; $('rExpl').innerHTML = '<b>✔ ¡Correcto!</b> ' + esc(B.q.explicacion) + '<button type="button" id="rSeguir">Continuar ▶</button>';
+      var rc = B.racha;
+      setTimeout(function () {
+        if (B.enemigoId) animE('hurt'); SFX.golpe(); B.sacudir = .25;
+        B.textos.push({ txt: dmg > 1 ? '¡DOBLE!' : rc >= 3 ? 'COMBO ×' + rc + '!' : '¡BIEN!', t: G.t, lado: 'e' });
+        if (rc >= 3) { B.flash = G.t; tono(990 + rc * 40, .12, 'square', .05, .05); }
+        if (subeNivel) B.textos.push({ txt: '▲ ¡SUBE EL RETO!', t: G.t + .2, lado: 'c' });
+      }, 520);
+      var auto = opcion('autoavance', true);
+      $('rExpl').hidden = false; $('rExpl').className = 'expl ok';
+      $('rExpl').innerHTML = '<b>✔ ¡Correcto!' + (rc >= 3 ? ' 🔥 Racha de ' + rc : '') + '</b> ' + esc(B.q.explicacion) + '<button type="button" id="rSeguir">Continuar ▶</button>' + (auto ? '<span class="auto" title="Pulsa el recuadro para detener el avance automático"><i></i></span>' : '');
+      if (auto) {
+        var ms = Math.min(5200, 1700 + 22 * String(B.q.explicacion || '').length), barra = $('rExpl').querySelector('.auto i');
+        if (barra) barra.style.animationDuration = ms + 'ms';
+        B.autoT = setTimeout(function () { var s = $('rSeguir'); if (s && G.batalla === B && !$('rExpl').hidden) s.click(); }, ms);
+        $('rExpl').onclick = function (ev) { if (ev.target.id === 'rSeguir') return; clearTimeout(B.autoT); var a = $('rExpl').querySelector('.auto'); if (a) a.remove(); };
+      }
       if (boton) boton.classList.add('bien');
       B.i++;
       // si el «doble» completa antes la fase del jefe, se salta a la siguiente fase
@@ -393,15 +481,19 @@
       if (boton) boton.classList.add('mal');
       var dano = B.escudo ? 0 : G.dif === 'explorador' ? .5 : 1; B.escudo = false;
       if (B.tipo === 'cofre') dano = 0;
+      if (bajaNivel) B.textos.push({ txt: 'Reto más suave + pista', t: G.t + .3, lado: 'c' });
       if (B.enemigoId) { animE('attack'); setTimeout(function () { var tok = (S.enemigos[B.enemigoId].ataque || ['?'])[Math.floor(Math.random() * 3) % (S.enemigos[B.enemigoId].ataque || ['?']).length]; B.proy.push({ de: 'e', t: G.t, txt: tok.replace('^', '²').replace('v', '√') }); }, 250); }
       setTimeout(function () { if (dano) { animH('hurt'); B.sacudir = .3; } B.textos.push({ txt: dano ? '−' + (dano === .5 ? '½' : '1') + ' ♥' : '¡Protegido!', t: G.t, lado: 'h' }); B.vidas = Math.max(0, B.vidas - dano); pintarVidas(); }, 560);
       $('rExpl').hidden = false; $('rExpl').className = 'expl mal';
-      $('rExpl').innerHTML = '<b>✘ No es correcto.</b> Respuesta correcta: <strong>' + esc(B.q.respuesta) + '</strong>. ' + esc(B.q.explicacion) + '<button type="button" id="rSeguir">Entendido: otro reto ▶</button>';
-      // la pregunta fallada se sustituye por otra parecida (no se puede ganar memorizando)
-      var nueva = RT.preguntas(W.id, B.etapa || 1, DIF[G.dif]).filter(function (x) { return !B.jefe || x.fase === B.q.fase; })[0];
-      if (nueva) { if (B.jefe) nueva.fase = B.q.fase; B.preguntas[B.i] = nueva; }
+      $('rExpl').onclick = null;
+      $('rExpl').innerHTML = '<b>✘ No es correcto.</b> ' + (String(valor).trim() ? 'Tu respuesta: <s>' + esc(valor) + '</s> · ' : '') + 'Correcta: <strong>' + esc(B.q.respuesta) + '</strong>. ' + esc(B.q.explicacion) + '<small class="anotado">📓 Anotado en tu cuaderno de errores para repasarlo más adelante.</small><button type="button" id="rSeguir">Entendido: otro reto ▶</button>';
+      if (PRUEBA || B.tipo === 'practica' && B.q.cuaderno) { var an = $('rExpl').querySelector('.anotado'); if (an) an.remove(); }
+      // la pregunta fallada se sustituye por otra parecida del mismo tipo (no se puede ganar memorizando)
+      var o = B.q.origen || { m: W.id, e: B.etapa || 1 }, nueva = generar(o.m, o.e, B.nivel, B.q.fase);
+      if (nueva) B.preguntas[B.i] = nueva;
     }
-    $('rSeguir').onclick = function () { if (B.vidas <= 0) return derrota(); siguientePregunta(); };
+    $('rSeguir').onclick = function () { clearTimeout(B.autoT); if (B.vidas <= 0) return derrota(); siguientePregunta(); };
+    pintarRitmo();
     $('rSeguir').focus({ preventScroll: true });
     PRUEBA && (window.__GL.ultima = ok);
   }
@@ -425,23 +517,37 @@
     var B = G.batalla; B.terminado = true; MUS.tocar('derrota'); animH('defeat');
     $('rOpciones').innerHTML = ''; $('rExpl').hidden = false; $('rExpl').className = 'expl mal';
     $('rExpl').innerHTML = '<b>¡Ánimo, ' + esc(heroe().corto) + '!</b> Te has quedado sin vida, pero no pierdes nada: ni monedas ni cartas. Repasa las explicaciones y vuelve a intentarlo.' + '<button type="button" id="rSeguir">Reintentar ▶</button> <button type="button" id="rSalir" class="sec">Volver al mapa</button>';
-    $('rSeguir').onclick = function () { var e = B.etapa, en = B.ent, cf = B.cofre; cerrarReto(); if (cf) iniciarAventura(0, null, null, cf); else iniciarAventura(e, en, B.tipo === 'exploracion' ? vecinoMision() : null); };
+    $('rSeguir').onclick = function () { var e = B.etapa, en = B.ent, cf = B.cofre; cerrarReto(); if (B.tipo === 'practica') return iniciarPractica(B.modo === 'repaso' ? F.planRepaso() : B.plan, B.modo); if (cf) iniciarAventura(0, null, null, cf); else iniciarAventura(e, en, B.tipo === 'exploracion' ? vecinoMision() : null); };
     $('rSalir').onclick = cerrarReto;
   }
-  function cerrarReto() { $('reto').hidden = true; $('hud').hidden = false; MUS.tocar('mundo', { mundo: W.id }); G.batalla = null; G.modo = 'mapa'; $('controles').hidden = !tactilVisible(); prepararEnemigos(); empujarJugador(); actualizarHUD(); }
+  function cerrarReto() { if (G.batalla) clearTimeout(G.batalla.autoT); $('reto').hidden = true; $('hud').hidden = false; MUS.tocar('mundo', { mundo: W.id }); G.batalla = null; G.modo = 'mapa'; $('controles').hidden = !tactilVisible(); prepararEnemigos(); empujarJugador(); actualizarHUD(); }
   function empujarJugador() { var J = G.jug; for (var r = 0; r < 60; r += 4) { var ok = enemigos.every(function (e) { return Math.hypot(e.x - J.x, e.y - J.y) > 26; }); if (ok) return; J.y += 4; if (!libre(J.x, J.y)) J.y -= 8; } }
 
   function victoria() {
     var B = G.batalla; B.terminado = true; MUS.tocar('victoria'); animH('victory'); if (B.enemigoId) animE('defeat');
-    $('rOpciones').innerHTML = ''; $('rFase').textContent = '';
-    var res = null;
+    $('rOpciones').innerHTML = ''; $('rFase').textContent = ''; clearTimeout(B.autoT);
+    var res = null, bonus = Math.floor(B.mejorRacha / 3) * 2;
+    if (!PRUEBA && B.mejorRacha >= 3) F.combo(B.mejorRacha);
+    if (B.tipo === 'practica') {
+      var r2 = { practica: B.modo, buenas: B.buenas, corregidos: B.corregidos, mejorRacha: B.mejorRacha, monedas: 0, xp: 0, logros: [] };
+      if (!PRUEBA) {
+        var mon = B.modo === 'diario' ? 10 + 2 * B.buenas : 3 * B.buenas + 4 * B.corregidos, xp = B.modo === 'diario' ? 30 : 10 + 5 * B.corregidos;
+        if (B.modo === 'diario') { var d = F.completarDiario(); r2.racha = d.racha; r2.diarioNuevo = d.nuevo; if (d.nuevo) mon += Math.min(20, 2 * d.racha); else { mon = Math.round(mon / 3); xp = 5; } }
+        var pr = C.rpg.premioPractica(mon + bonus, xp); Object.assign(r2, pr);
+      }
+      setTimeout(function () { mostrarPremio(r2, B); }, 1200);
+      return;
+    }
     if (B.cofre) {
       res = PRUEBA ? { monedas: 0, logros: [] } : C.rpg.abrirCofre(B.cofre.id, B.cofre.monedas);
       B.cofre.abierto = true; B.cofre.anim = G.t;
       setTimeout(function () { mostrarPremio({ cofre: true, monedas: res ? res.monedas : 0, logros: res ? res.logros : [] }); }, 900);
       return;
     }
-    if (!PRUEBA) res = C.rpg.completarAventura({ mundo: W.id, etapa: B.etapa, errores: B.errores, dificultad: G.dif });
+    if (!PRUEBA) {
+      res = C.rpg.completarAventura({ mundo: W.id, etapa: B.etapa, errores: B.errores, dificultad: G.dif });
+      if (res && bonus) { var pb = C.rpg.premioPractica(bonus, 0); res.monedas += bonus; res.combo = bonus; res.logros = res.logros.concat(pb.logros); }
+    }
     else pruebaHechas[W.id + '-' + B.etapa] = true;
     setTimeout(function () { mostrarPremio(res || { xp: 0, monedas: 0, cartas: [], logros: [], prueba: true }, B); }, 1400);
   }
@@ -451,13 +557,18 @@
     $('reto').hidden = true;
     var p = $('premio'), leg = r.cartas && r.cartas.some(function (c) { return c.rareza === 'legendaria'; });
     var cartas = (r.cartas || []).map(function (c) { return '<div class="pc"><div class="pc-i"><img src="' + GaloisArte.carta(c) + '" alt="' + esc(c.nombre) + '"><img src="' + GaloisArte.reverso(c.mundo) + '" alt=""></div><b>' + esc(c.nombre) + '</b><small>' + esc(D.rarezas[c.rareza]) + ' · ' + esc(D.categorias[c.categoria]) + '</small></div>'; }).join('');
-    var titulo = r.cofre ? '¡Cofre abierto!' : B && B.etapa === 5 ? '¡Jefe derrotado! Pieza del Compás recuperada' : '¡Aventura superada!';
+    var titulo = r.cofre ? '¡Cofre abierto!' : r.practica === 'diario' ? '¡Reto diario superado!' : r.practica === 'repaso' ? '¡Repaso completado!' : B && B.etapa === 5 ? '¡Jefe derrotado! Pieza del Compás recuperada' : '¡Aventura superada!';
+    var est = B && B.etapa ? F.estrellas({ hecha: true, mejor: B.errores }) : 0, mejorEst = B && B.etapa && W ? F.estrellas(estado().aventuras[W.id + '-' + B.etapa]) : 0;
+    var extra = (est ? '<p class="estrellas" aria-label="' + est + ' de 3 estrellas">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= est ? 'on' : '') + '">★</span>'; }).join('') + '</p><p class="nota">' + (est === 3 ? '¡Perfecto, sin errores!' : 'Repite esta aventura sin fallos para conseguir ★★★' + (mejorEst > est ? ' (tu mejor marca: ' + '★'.repeat(mejorEst) + ')' : '') + '.') + '</p>' : '') +
+      (r.practica === 'diario' && r.racha ? '<p class="racha-dia">🔥 ' + r.racha + (r.racha === 1 ? ' día' : ' días') + ' seguidos' + (r.diarioNuevo === false ? ' · ya habías hecho el reto de hoy' : '') + '</p><p class="nota">Vuelve mañana para mantener la racha: repasar en días distintos fija lo aprendido.</p>' : '') +
+      (r.practica === 'repaso' ? '<p class="nota">' + (r.corregidos ? '📓 ' + r.corregidos + (r.corregidos === 1 ? ' error ha salido' : ' errores han salido') + ' del cuaderno para siempre.' : 'Cada error necesita tres repasos acertados, en días distintos, para salir del cuaderno.') + '</p>' : '') +
+      (B && B.mejorRacha >= 3 ? '<p class="nota">🔥 Mejor racha del combate: <b>' + B.mejorRacha + '</b>' + (r.combo ? ' · +' + r.combo + ' monedas de combo' : '') + '</p>' : '');
     $('pTitulo').textContent = titulo;
     $('pCofre').className = 'cofre-anim' + (leg ? ' legendario' : '');
     $('pCuerpo').innerHTML =
-      (r.prueba ? '<p class="nota">Modo de prueba: no se guardan recompensas.</p>' : '') +
+      (r.prueba ? '<p class="nota">Modo de prueba: no se guardan recompensas.</p>' : '') + extra +
       '<ul class="botin">' + (r.xp ? '<li>⭐ +' + r.xp + ' XP</li>' : '') + (r.monedas ? '<li><span class="moneda"></span> +' + r.monedas + ' monedas</li>' : '') + (r.subeNivel ? '<li class="sube">⬆ ¡Nivel ' + r.nivel + '!</li>' : '') + (r.insignia ? '<li>🏅 Insignia del mundo ' + r.insignia + '</li>' : '') + '</ul>' +
-      (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : (r.cofre || r.prueba ? '' : '<p class="nota">' + (r.primera === false ? 'Ya habías superado esta aventura: repetirla da un poco de experiencia, pero no más cartas.' : 'Ya tienes todas las cartas normales de este mundo.') + '</p>')) +
+      (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : (r.cofre || r.prueba || r.practica ? '' : '<p class="nota">' + (r.primera === false ? 'Ya habías superado esta aventura: repetirla da un poco de experiencia, pero no más cartas.' : 'Ya tienes todas las cartas normales de este mundo.') + '</p>')) +
       (r.logros && r.logros.length ? '<h3>Logros</h3><ul class="botin">' + r.logros.map(function (l) { return '<li>' + l.icono + ' ' + esc(l.nombre) + '</li>'; }).join('') + '</ul>' : '') +
       (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">Caminos abiertos desde ' + esc(W.datos.lugar) + ': ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)) + ' (' + v.km + ' km)'; }).join(', ') + '.</p>' : '') +
       (B && B.etapa === 5 && todosHechos() ? '<p class="nota">¡Has reunido las ' + D.mundos.length + ' piezas! El Compás de los Alarifes vuelve a brillar sobre la Campiña.</p>' : '');
@@ -555,7 +666,10 @@
     // proyectiles
     B.proy = B.proy.filter(function (p) { var u = (G.t - p.t) / .45; if (u > 1) return false; var x0 = p.de === 'h' ? hx + 14 : VW * .74 - 14, x1 = p.de === 'h' ? VW * .74 : hx, xx = x0 + (x1 - x0) * u, yy = suelo - 20 * hk - Math.sin(u * Math.PI) * 14; ctx.font = 'bold ' + (8 * hk) + 'px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#1a1124'; ctx.fillText(p.txt, xx + 1, yy + 1); ctx.fillStyle = p.de === 'h' ? S.heroes[G.heroeId] ? S.heroes[G.heroeId].magia : '#7fd8ff' : '#ff8a6a'; ctx.fillText(p.txt, xx, yy); return true; });
     // textos flotantes
-    B.textos = B.textos.filter(function (t) { var u = G.t - t.t; if (u > 1.4) return false; var x = t.lado === 'h' ? hx : t.lado === 'e' ? VW * .74 : VW / 2; ctx.font = 'bold ' + (t.lado === 'c' ? 9 : 8) * hk / 1.2 + 'px monospace'; ctx.textAlign = 'center'; var y = (t.lado === 'c' ? altoEsc * .35 : suelo - 44 * hk) - u * 10; ctx.fillStyle = '#1a1124'; ctx.fillText(t.txt, x + 1, y + 1); ctx.fillStyle = '#ffe28a'; ctx.fillText(t.txt, x, y); return true; });
+    var pila = {};
+    B.textos = B.textos.filter(function (t) { var u = G.t - t.t; if (u > 1.4) return false; if (u < 0) return true; var x = t.lado === 'h' ? hx : t.lado === 'e' ? VW * .74 : VW / 2; ctx.font = 'bold ' + (t.lado === 'c' ? 9 : 8) * hk / 1.2 + 'px monospace'; ctx.textAlign = 'center'; var nPila = pila[t.lado] = (pila[t.lado] || 0) + 1; var y = (t.lado === 'c' ? altoEsc * .35 : suelo - 44 * hk) - u * 10 + (nPila - 1) * 11 * hk / 1.2; ctx.fillStyle = '#1a1124'; ctx.fillText(t.txt, x + 1, y + 1); ctx.fillStyle = '#ffe28a'; ctx.fillText(t.txt, x, y); return true; });
+    if (B.flash && G.t - B.flash < .18 && !REDUCIDO) { ctx.fillStyle = 'rgba(255,226,138,' + (.35 * (1 - (G.t - B.flash) / .18)) + ')'; ctx.fillRect(0, 0, VW, VH); }
+    if (B.racha >= 3 && !REDUCIDO) { for (var fl = 0; fl < Math.min(10, B.racha * 2); fl++) { var fa = G.t * 3 + fl * 1.7; ctx.fillStyle = fl % 2 ? '#ffb347' : '#ffe28a'; ctx.fillRect(Math.round(hx + Math.cos(fa) * 14), Math.round(suelo - 10 - ((G.t * 30 + fl * 9) % 36)), 2, 2); } }
     B.sacudir = Math.max(0, B.sacudir - 1 / 60);
   }
   function actualizarBatalla() {}
@@ -588,13 +702,26 @@
       cont.appendChild(b);
     });
     fichaMundo(D.mundos[(G.mundo || 1) - 1]);
+    pintarDiario();
     actualizarHUD();
+  }
+  function pintarDiario() {
+    var b = $('cDiario'); if (!b) return; var d = F.diario(), n = F.pendientes().length;
+    b.innerHTML = (d.hecho ? '✔' : '🔥') + ' Reto diario' + (d.racha ? ' · ' + d.racha + 'd' : '') + (n ? ' <span class="burbuja" title="Errores para repasar">' + n + '</span>' : '');
+    b.classList.toggle('pendiente', !d.hecho);
+    b.title = d.hecho ? 'Ya has hecho el reto de hoy (puedes repetirlo para practicar)' : '5 preguntas mezcladas: tus errores pendientes y temas que ya has superado';
+  }
+  function estrellasMundo(id) { var t = 0; for (var e = 1; e <= 5; e++) t += F.estrellas(estado().aventuras[id + '-' + e]); return t; }
+  function barraDominio(m) {
+    var dm = F.dominio(m); if (!dm) return '<p class="dominio vacio">Dominio del tema: aún sin datos</p>';
+    return '<p class="dominio"><span>Dominio del tema: <b>' + dm.rango + '</b> · ' + dm.pct + '%</span><span class="db"><i style="width:' + dm.pct + '%"></i></span></p>';
   }
   function fichaMundo(w) {
     var ok = desbloqueado(w.id), hechas = [1, 2, 3, 4, 5].filter(function (e) { return hecha(w.id, e); }).length;
     $('cFicha').innerHTML = '<h2>' + w.id + ' · ' + esc(w.nombre) + '</h2><p class="lugar">' + esc(w.lugar) + ' · <b>' + esc(w.tema) + '</b></p><p>' + esc(w.sinopsis) + '</p>' +
       '<div class="enem">' + w.enemigos.map(function (e) { return '<img src="../assets/pichu-royale/enemigos/' + e + '.png" alt="" width="48" height="48"><span>' + NOMBRE_ENEMIGO[e] + '</span>'; }).join('') + '</div>' +
-      '<ol class="avs">' + w.aventuras.map(function (a, i) { return '<li class="' + (hecha(w.id, i + 1) ? 'ok' : '') + '">' + esc(a.nombre) + ' <small>' + esc(a.tipo) + '</small></li>'; }).join('') + '</ol>' +
+      '<p class="est-mundo">⭐ ' + estrellasMundo(w.id) + ' / 15 estrellas</p>' + (ok ? barraDominio(w.id) : '') +
+      '<ol class="avs">' + w.aventuras.map(function (a, i) { var st = F.estrellas(estado().aventuras[w.id + '-' + (i + 1)]); return '<li class="' + (hecha(w.id, i + 1) ? 'ok' : '') + '">' + esc(a.nombre) + ' <small>' + esc(a.tipo) + '</small>' + (st ? ' <span class="mini-est">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</span>' : '') + '</li>'; }).join('') + '</ol>' +
       '<p class="caminos">🛤 Caminos: ' + CAM.vecinos(w.id).map(function (v) { return (hecha(v.id, 5) ? '✔ ' : '') + esc(lugar(v.id)) + ' · ' + v.km + ' km'; }).join(' — ') + '</p>' +
       (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver a ' : 'Entrar en ') + esc(w.lugar) + '</button>' : '<p class="bloqueo">🔒 Derrota al jefe de un pueblo vecino (' + CAM.vecinos(w.id).map(function (v) { return esc(lugar(v.id)); }).join(', ') + ') para abrir este camino.</p>');
     var b = $('cEntrar'); if (b) b.onclick = function () { cargarMundo(w.id); };
@@ -619,19 +746,34 @@
     } else if (cual === 'ajustes') {
       cuerpo.innerHTML = '<h2>Ajustes</h2><h3>Matemático</h3><div class="heroes" id="aHeroes"></div>' +
         '<h3>Dificultad</h3><div class="difs">' + [['explorador', 'Explorador', '3 opciones, pistas ilimitadas, los fallos quitan medio corazón'], ['aventurero', 'Aventurero', '4 opciones, 2 pistas por reto'], ['maestro', 'Maestro', 'escribes las respuestas numéricas, sin pistas']].map(function (d) { return '<label><input type="radio" name="dif" value="' + d[0] + '"' + (G.dif === d[0] ? ' checked' : '') + '> <b>' + d[1] + '</b> <small>' + d[2] + '</small></label>'; }).join('') + '</div>' +
+        '<h3>Ritmo de juego</h3><label><input type="checkbox" id="aAdap"' + (opcion('adaptativa', true) ? ' checked' : '') + '> Reto adaptativo <small>(cada 3 aciertos seguidos sube un nivel; tras 2 fallos seguidos baja y aparece una pista)</small></label><br><label><input type="checkbox" id="aAuto"' + (opcion('autoavance', true) ? ' checked' : '') + '> Avanzar solo tras acertar <small>(pulsa la explicación para pararlo)</small></label>' +
         '<h3>Opciones</h3><label><input type="checkbox" id="aMus"' + (MUS.activa() ? ' checked' : '') + '> Música</label> <label>Volumen <input type="range" id="aVol" min="0" max="1" step="0.05" value="' + MUS.volumen() + '"></label><br><label><input type="checkbox" id="aSon"' + (G.sonido ? ' checked' : '') + '> Efectos de sonido</label> <label><input type="checkbox" id="aTac"' + (tactilVisible() ? ' checked' : '') + '> Controles táctiles en pantalla</label>' +
         '<h3>Perfil</h3><p>Alias: <b>' + esc(C.activo()) + '</b>. Cambia de alias o exporta tu progreso desde el <a href="../coleccion/index.html">álbum</a>.</p>' +
         '<details><summary>Modo docente</summary><p>Permite abrir todos los mundos para revisarlos en clase. No concede cartas ni recompensas: hay que superar las aventuras igualmente.</p><input id="aCod" placeholder="Código docente" autocomplete="off"> <button type="button" id="aDoc">' + (docente() ? 'Desactivar' : 'Activar') + '</button> <span id="aDocMsg"></span></details>';
       var hs = heroesTodos(); $('aHeroes').innerHTML = hs.map(function (x) { return '<button type="button" data-h="' + x.id + '" aria-pressed="' + (x.id === G.heroeId) + '"><canvas width="32" height="44"></canvas><b>' + esc(x.corto) + '</b></button>'; }).join('');
       $('aHeroes').querySelectorAll('button').forEach(function (b) { var c2 = b.querySelector('canvas').getContext('2d'); S.pintar(c2, S.hojaHeroe(b.dataset.h), 'idle', 'down', 0, 16, 42, 1); b.onclick = function () { G.heroeId = b.dataset.h; try { localStorage.setItem('galoisLegacy.heroe', G.heroeId); } catch (e2) {} C.rpg.preferencias({ heroe: G.heroeId }); abrirMenu('ajustes'); actualizarHUD(); }; });
       cuerpo.querySelectorAll('[name=dif]').forEach(function (r) { r.onchange = function () { G.dif = r.value; C.rpg.preferencias({ dificultad: G.dif }); }; });
+      $('aAdap').onchange = function () { fijarOpcion('adaptativa', this.checked); };
+      $('aAuto').onchange = function () { fijarOpcion('autoavance', this.checked); };
       $('aMus').onchange = function () { MUS.activar(this.checked); pintarBotonMusica(); };
       $('aVol').oninput = function () { MUS.volumen(this.value); };
       $('aSon').onchange = function () { G.sonido = this.checked; try { localStorage.setItem('galoisLegacy.sonido', G.sonido ? '1' : '0'); } catch (e2) {} };
       $('aTac').onchange = function () { try { localStorage.setItem('galoisLegacy.tactil', this.checked ? '1' : '0'); } catch (e2) {} };
       $('aDoc').onclick = function () { try { if (docente()) { localStorage.removeItem('galoisLegacy.docente'); $('aDocMsg').textContent = 'Desactivado.'; } else if ($('aCod').value.trim().toUpperCase() === 'ALARIFES') { localStorage.setItem('galoisLegacy.docente', '1'); $('aDocMsg').textContent = 'Todos los mundos abiertos.'; } else $('aDocMsg').textContent = 'Código incorrecto.'; } catch (e2) {} };
+    } else if (cual === 'cuaderno') {
+      var cu = F.cuaderno(), pend = F.pendientes();
+      cuerpo.innerHTML = '<h2>📓 Cuaderno de errores</h2><p>Cada fallo se anota aquí. Vuelve a él en días distintos: un error sale del cuaderno cuando lo aciertas <b>tres veces</b> en repasos separados (1, 3 y 7 días).</p>' +
+        (cu.length ? '<p><button type="button" class="gl-btn" id="mRepasar">▶ Repasar ahora' + (pend.length ? ' (' + pend.length + ' para hoy)' : '') + '</button></p>' : '<p class="nota">Tu cuaderno está vacío. ¡Sigue así!</p>') +
+        '<ul class="cuaderno">' + cu.map(function (c) { var w = D.mundos[c.m - 1]; var dias = Math.max(0, Math.ceil((c.prox - Date.now()) / 864e5)); return '<li><small>' + esc(w ? w.lugar + ' · ' + w.tema : '') + ' · <span class="cajas" title="Repasos acertados">' + [0, 1, 2].map(function (k) { return k < c.caja ? '●' : '○'; }).join('') + '</span> · ' + (dias ? 'repasar en ' + dias + (dias === 1 ? ' día' : ' días') : '<b>¡toca repasar!</b>') + '</small><p>' + esc(c.texto) + '</p><p>' + (c.tuya ? 'Dijiste <s>' + esc(c.tuya) + '</s> · ' : '') + 'Correcta: <strong>' + esc(c.respuesta) + '</strong></p><details><summary>Por qué</summary><p>' + esc(c.explicacion) + '</p></details></li>'; }).join('') + '</ul>';
+      var br = $('mRepasar'); if (br) br.onclick = function () { $('menu').hidden = true; G.modo = G.modoPrevio || 'mapa'; iniciarPractica(F.planRepaso(), 'repaso'); };
+    } else if (cual === 'progreso') {
+      var di = F.diario(), fl = C.rpg.flujo(), tot = 0;
+      D.mundos.forEach(function (w) { tot += estrellasMundo(w.id); });
+      cuerpo.innerHTML = '<h2>📈 Mi progreso</h2><div class="inv"><div>🔥 Racha diaria: <b>' + di.racha + '</b> (mejor: ' + di.mejor + ')</div><div>⚡ Mejor combo: <b>' + (fl.mejorCombo || 0) + '</b></div><div>⭐ Estrellas: <b>' + tot + '</b> / ' + D.mundos.length * 15 + '</div><div>📓 Errores corregidos: <b>' + (fl.corregidos || 0) + '</b></div></div>' +
+        '<h3>Dominio de cada tema</h3><p class="nota">Se calcula con tus últimas 20 respuestas de cada mundo: refleja lo que sabes hoy, no lo que fallaste al principio.</p><ul class="temas">' +
+        D.mundos.map(function (w) { var dm = F.dominio(w.id), ok = desbloqueado(w.id); return '<li class="' + (ok ? '' : 'bloq') + '"><span><b>' + w.id + ' · ' + esc(w.tema) + '</b><small>' + esc(w.lugar) + ' · ⭐ ' + estrellasMundo(w.id) + '/15</small></span>' + (dm ? '<span class="db"><i style="width:' + dm.pct + '%"></i></span><em>' + dm.rango + ' · ' + dm.pct + '%</em>' : '<em>' + (ok ? 'sin datos' : '🔒') + '</em>') + '</li>'; }).join('') + '</ul>';
     } else if (cual === 'ayuda') {
-      cuerpo.innerHTML = '<h2>Cómo se juega</h2><ul class="ayuda"><li><b>Moverse:</b> flechas o WASD (Mayúsculas para correr). En tableta y móvil, la cruceta: si la empujas hasta el borde, corres.</li><li><b>Hablar, abrir, examinar:</b> Espacio, Intro o E; en pantalla táctil, el botón A.</li><li><b>Misión:</b> sigue la marca amarilla <span style="color:#ffe28a">▮</span>. Cada mundo tiene cinco aventuras en orden: exploración, combate, construcción, minijefe y jefe.</li><li><b>Combates:</b> cada acierto daña al enemigo. Si fallas, verás por qué y recibirás otro reto parecido. Nunca pierdes monedas ni cartas.</li><li><b>Habilidad:</b> cada matemático tiene una habilidad que puedes usar una vez por combate.</li><li><b>Cofres del saber:</b> resuélvelos para ganar monedas; con ellas compras pociones.</li><li><b>Recompensas:</b> XP, niveles, monedas, insignias y cartas son del juego y <b>no cambian tus notas</b>.</li></ul>';
+      cuerpo.innerHTML = '<h2>Cómo se juega</h2><ul class="ayuda"><li><b>Moverse:</b> flechas o WASD (Mayúsculas para correr). En tableta y móvil, la cruceta: si la empujas hasta el borde, corres.</li><li><b>Hablar, abrir, examinar:</b> Espacio, Intro o E; en pantalla táctil, el botón A.</li><li><b>Misión:</b> sigue la marca amarilla <span style="color:#ffe28a">▮</span>. Cada mundo tiene cinco aventuras en orden: exploración, combate, construcción, minijefe y jefe.</li><li><b>Combates:</b> cada acierto daña al enemigo. Si fallas, verás por qué y recibirás otro reto parecido. Nunca pierdes monedas ni cartas. Con teclado: <b>1-4</b> eligen respuesta e <b>Intro</b> continúa.</li><li><b>Reto adaptativo:</b> tres aciertos seguidos suben el nivel del reto; dos fallos seguidos lo bajan y te dan una pista. Así siempre juegas en tu punto justo.</li><li><b>Rachas y estrellas:</b> encadena aciertos para hacer combos (monedas extra). Supera una aventura sin fallos para conseguir ★★★.</li><li><b>Reto diario y cuaderno:</b> cada fallo se anota en tu 📓 cuaderno. El reto diario mezcla esos errores con temas que ya superaste: repasar en días distintos es la mejor forma de no olvidar.</li><li><b>Habilidad:</b> cada matemático tiene una habilidad que puedes usar una vez por combate.</li><li><b>Cofres del saber:</b> resuélvelos para ganar monedas; con ellas compras pociones.</li><li><b>Recompensas:</b> XP, niveles, monedas, insignias y cartas son del juego y <b>no cambian tus notas</b>.</li></ul>';
     }
     m.hidden = false;
   }
@@ -646,6 +788,7 @@
   pintarBotonMusica();
   $('cAjustes').onclick = function () { abrirMenu('ajustes'); };
   $('cAyuda').onclick = function () { abrirMenu('ayuda'); };
+  $('cDiario').onclick = function () { iniciarPractica(F.planDiario(hecha), 'diario'); };
 
   /* ---------- Arranque ---------- */
   function iniciar() {
@@ -658,7 +801,7 @@
     if (m >= 1 && m <= D.mundos.length && desbloqueado(m)) cargarMundo(m); else abrirCampina();
     if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe de un pueblo vecino.');
     requestAnimationFrame(bucle);
-    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina };
+    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, F: F };
   }
   iniciar();
 })();

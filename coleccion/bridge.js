@@ -59,7 +59,13 @@
     'nivel-5': { nombre: 'Aventurero curtido', desc: 'Alcanza el nivel 5.', icono: '⭐' },
     'nivel-10': { nombre: 'Leyenda de la Campiña', desc: 'Alcanza el nivel 10.', icono: '🌟' },
     'cofres-5': { nombre: 'Buscatesoros', desc: 'Abre 5 cofres del saber.', icono: '🗝️' },
-    'compas': { nombre: 'El Compás restaurado', desc: 'Completa todos los mundos de la Campiña.', icono: '🧭' }
+    'compas': { nombre: 'El Compás restaurado', desc: 'Completa todos los mundos de la Campiña.', icono: '🧭' },
+    'combo-5': { nombre: 'En racha', desc: 'Encadena 5 aciertos seguidos en un combate.', icono: '🔥' },
+    'combo-10': { nombre: 'Imparable', desc: 'Encadena 10 aciertos seguidos en un combate.', icono: '⚡' },
+    'diario-3': { nombre: 'Constancia', desc: 'Supera el reto diario tres días seguidos.', icono: '📅' },
+    'diario-7': { nombre: 'Semana del Compás', desc: 'Supera el reto diario siete días seguidos.', icono: '🗓️' },
+    'repaso-10': { nombre: 'Memoria de alarife', desc: 'Corrige en el repaso 10 errores de tu cuaderno.', icono: '📓' },
+    'tres-estrellas': { nombre: 'Perfeccionista', desc: 'Consigue ★★★ en todas las aventuras de un mundo.', icono: '🌠' }
   };
   for (var w = 1; w <= NM(); w++) LOGROS['mundo-' + w] = { nombre: 'Mundo ' + w + ' superado', desc: 'Derrota al jefe del mundo ' + w + ' y recupera su pieza del Compás.', icono: '🏅' };
 
@@ -75,6 +81,13 @@
     if (Object.keys(r.cofres).length >= 5) add('cofres-5');
     if (ctx && ctx.jefeSinErrores) add('sin-errores');
     if (ctx && ctx.maestro) add('maestro');
+    var f = p.flujo || {};
+    if ((f.mejorCombo || 0) >= 5) add('combo-5');
+    if ((f.mejorCombo || 0) >= 10) add('combo-10');
+    if (f.diario && f.diario.racha >= 3) add('diario-3');
+    if (f.diario && f.diario.racha >= 7) add('diario-7');
+    if ((f.corregidos || 0) >= 10) add('repaso-10');
+    for (var m3 = 1; m3 <= NM(); m3++) { var tres = true; for (var e3 = 1; e3 <= 5; e3++) { var av = r.aventuras[m3 + '-' + e3]; if (!av || !av.hecha || av.mejor > 0) tres = false; } if (tres) { add('tres-estrellas'); break; } }
     var completos = 0;
     for (var m = 1; m <= NM(); m++) if (r.aventuras[m + '-5'] && r.aventuras[m + '-5'].hecha) { add('mundo-' + m); completos++; if (r.insignias.indexOf(m) < 0) r.insignias.push(m); }
     if (completos === NM()) add('compas');
@@ -149,6 +162,21 @@
     var logros = comprobarLogros(p, r); guardar(db); return { monedas: m, logros: logros };
   }
   function comprarPocion(precio) { var db = leer(), p = perfil(db), r = rpgDe(p); precio = precio || 15; if (r.monedas < precio) return false; r.monedas -= precio; r.inv.pocion++; guardar(db); return true; }
+  /* Datos de aprendizaje (estadísticas por mundo, cuaderno de errores, reto diario).
+     Se guardan en el mismo perfil para que exportar/importar los incluya. */
+  function flujo(mutar) {
+    var db = leer(), p = perfil(db); p.flujo = p.flujo && typeof p.flujo === 'object' ? p.flujo : {};
+    if (typeof mutar === 'function') { mutar(p.flujo); guardar(db); }
+    return JSON.parse(JSON.stringify(p.flujo));
+  }
+  /* Premio de práctica (repaso, reto diario, combos): solo lo llama el motor tras respuestas correctas. */
+  function premioPractica(monedas, xp) {
+    var db = leer(), p = perfil(db), r = rpgDe(p), antes = nivelDe(r.xp);
+    monedas = Math.max(0, Math.min(60, Math.round(+monedas || 0))); xp = Math.max(0, Math.min(150, Math.round(+xp || 0)));
+    r.monedas += monedas; r.xp += xp;
+    var logros = comprobarLogros(p, r); guardar(db);
+    return { monedas: monedas, xp: xp, nivel: nivelDe(r.xp), subeNivel: nivelDe(r.xp) > antes, logros: logros };
+  }
   function usarPocion() { var db = leer(), p = perfil(db), r = rpgDe(p); if (r.inv.pocion < 1) return false; r.inv.pocion--; guardar(db); return true; }
 
   /* ---------- Aviso animado de carta (también desde los minijuegos) ---------- */
@@ -198,6 +226,6 @@
   window.GaloisColeccion = {
     activo: activo, seleccionar: function (s) { try { localStorage.setItem(ACTIVE, normal(s)); } catch (e) {} return activo(); },
     leer: leer, perfil: perfil, registrarResultado: registrarResultado, avisar: avisar, LOGROS: LOGROS,
-    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, nivelDe: nivelDe, xpNivel: xpNivel }
+    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, nivelDe: nivelDe, xpNivel: xpNivel }
   };
 })();

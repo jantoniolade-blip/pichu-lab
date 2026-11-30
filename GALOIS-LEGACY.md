@@ -144,3 +144,44 @@ La aventura ya no es lineal. Los pueblos se unen por caminos con distancias apro
 ### Ilustraciones opcionales para cartas y combates
 
 `assets/galois/imagenes.js` lista las ilustraciones externas (por ejemplo, creadas con ChatGPT). Si una carta está en la lista, el juego compone su marco pixel art con la ilustración en alta resolución; si un mundo tiene fondo, se usa en los combates. Lo que no está en la lista se sigue dibujando por código. Prompts y nombres de archivo: `assets/galois/PROMPTS-IMAGENES.md` (se regenera con `node herramientas/prompts-imagenes.js`).
+
+
+## Noviembre de 2026 · Aprendizaje en flujo: más adictivo, más jugable, más educativo
+
+Rediseño guiado por la teoría del flujo de Csikszentmihalyi (equilibrio reto-habilidad, metas claras,
+retroalimentación inmediata, concentración y control) y por el repaso espaciado.
+
+### Diagnóstico de partida
+
+| Condición de flujo | Antes | Qué faltaba |
+|---|---|---|
+| Metas claras | Parcial | Marca de misión, pero ninguna meta de maestría: repetir no tenía objetivo |
+| Retroalimentación inmediata | Cumplida | No se veía la respuesta propia frente a la correcta |
+| Equilibrio reto-habilidad | No cumplida | Dificultad fija elegida a mano: aburrimiento o angustia |
+| Concentración | Parcial | Había que pulsar «Continuar» tras cada acierto; sin atajos de teclado |
+| Control y vuelta al juego | Parcial | Sin práctica libre, sin repaso de lo fallado, nada que invitara a volver |
+
+### Qué se ha añadido
+
+| Mejora | Condición | Cómo funciona |
+|---|---|---|
+| **Reto adaptativo** | Equilibrio reto-habilidad | Cada 3 aciertos seguidos el combate sube un nivel (hasta uno por encima de la dificultad elegida); tras 2 fallos seguidos baja uno y aparece una **pista de apoyo**. Las preguntas se regeneran al nuevo nivel. Indicador «Reto suave/medio/intenso». Se puede desactivar en Ajustes. |
+| **Rachas y combos** | Retroalimentación, autotélico | 🔥×n en el panel, «COMBO ×n» en la escena, destello y chispas; +2 monedas por cada 3 de la mejor racha. Logros *En racha* (5) e *Imparable* (10). |
+| **Estrellas ★★★** | Metas claras | 3 estrellas sin fallos, 2 con uno o dos, 1 al superarla. Se ven en el premio, en la ficha del mundo (x/15) y en Progreso. Logro *Perfeccionista*. |
+| **«Tu respuesta» frente a la correcta** | Retroalimentación | Tras un fallo se muestra lo que respondiste tachado junto a la correcta y la explicación. |
+| **Avance automático** | Concentración | Tras acertar, la explicación se queda unos segundos (más si es larga) con una barra y el juego continúa solo. Pulsar el recuadro lo detiene. |
+| **Atajos de teclado** | Control, concentración | 1-4 eligen respuesta e Intro continúa; en Maestro se escriben las respuestas con el teclado. |
+| **📓 Cuaderno de errores** | Repaso espaciado | Cada fallo se anota (enunciado, tu respuesta, correcta, explicación). Sale del cuaderno al acertarlo en 3 repasos separados (cajas de Leitner: 1, 3, 7 días). El repaso genera preguntas nuevas del mismo tipo, no las mismas. |
+| **🔥 Reto diario** | Vuelta al juego, práctica intercalada | 5 preguntas: hasta 3 errores pendientes y el resto mezcladas de aventuras ya superadas de mundos distintos. Racha de días; monedas extra por racha (una vez al día). Logros *Constancia* (3 días) y *Semana del Compás* (7). |
+| **📈 Progreso** | Metacognición | Dominio de cada tema con las últimas 20 respuestas (Aprendiz, Competente, Experto, Maestría), estrellas, racha y errores corregidos. También en la ficha de cada mundo. |
+
+Archivos: `aventura/flujo.js` (nuevo), `aventura/motor.js`, `aventura/index.html`, `aventura/aventura.css`,
+`coleccion/bridge.js` (`rpg.flujo`, `rpg.premioPractica`, seis logros nuevos). Los datos se guardan en el
+perfil del alias, así que exportar e importar desde el álbum los incluye.
+
+**Reglas que se mantienen:** las recompensas solo llegan tras respuestas correctas; fallar nunca quita monedas
+ni cartas; con `?prueba=1` no se guarda nada; nada de esto cambia notas; no hay clasificaciones públicas
+(la motivación es la mejora propia, no la comparación).
+
+**Pruebas:** `node pruebas/flujo.js` (17 comprobaciones), además de `pruebas/retos.test.js` y `pruebas/e2e.js`,
+que siguen pasando.

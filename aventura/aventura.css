@@ -90,3 +90,24 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){.botonB,.botonS{width:56px;height:56px}.botonB{right:104px}.botonS{right:52px;bottom:108px}}
 .c-ficha .caminos{font-size:17px;color:#e8dcc0;line-height:1.3}
 img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}
+/* ---- Flujo: ritmo, combos, estrellas, cuaderno y progreso ---- */
+.r-ritmo{display:block;font-size:16px;line-height:1.2;min-height:18px}
+.ritmo{color:var(--gl-texto-suave)}.ritmo i{display:inline-block;width:9px;height:9px;margin-left:2px;background:#3a3050;border:2px solid #000;vertical-align:0}.ritmo i.on{background:#c59bff}
+.combo{color:#ffb347;font-size:19px;text-shadow:2px 2px 0 #000;display:inline-block;animation:combo .5s steps(3)}.combo.fuego{color:#ffe28a;animation:combo .5s steps(3),late .6s steps(2) infinite}
+@keyframes combo{from{transform:scale(1.6)}}
+.expl{position:relative}.expl .auto{display:block;height:5px;margin-top:8px;background:#0a0814;border:1px solid #000;cursor:pointer}.expl .auto i{display:block;height:100%;width:100%;background:#7fe07a;transform-origin:left;animation:autoavance linear forwards}
+@keyframes autoavance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.expl s{color:#f08a8a}.expl .anotado{display:block;margin-top:6px;color:#e8c890;font-size:16px}
+@media (hover:hover) and (pointer:fine){.op[data-n]::before{content:attr(data-n);display:inline-block;min-width:22px;margin-right:6px;padding:0 4px;background:#1a1124;color:#ffe28a;font-size:15px;font-family:var(--gl-font);vertical-align:2px}}
+.estrellas{font-size:44px;margin:4px 0;letter-spacing:6px}.estrellas span{color:#3a3050;text-shadow:3px 3px 0 #000}.estrellas span.on{color:#ffe28a;display:inline-block;animation:estrella .5s steps(4) both}.estrellas span.on:nth-child(2){animation-delay:.25s}.estrellas span.on:nth-child(3){animation-delay:.5s}
+@keyframes estrella{from{transform:scale(0) rotate(-90deg)}}
+.racha-dia{font-size:28px;color:#ffb347;margin:6px 0}
+.gl-btn.diario{background:#e0703a;color:#fff;font-size:20px;padding:6px 12px 8px;position:relative}.gl-btn.diario.pendiente{animation:late 1s steps(2) infinite}
+.burbuja{display:inline-block;min-width:22px;padding:0 5px;margin-left:4px;background:#e0565b;border:2px solid #000;border-radius:11px;font-size:16px;line-height:18px}
+.est-mundo{color:#ffe28a;margin:4px 0}.mini-est{color:#ffe28a;font-size:15px;letter-spacing:1px}
+.dominio{display:flex;flex-direction:column;gap:3px;margin:4px 0;font-size:18px}.dominio.vacio{color:var(--gl-texto-suave);font-size:16px}
+.db{display:block;height:10px;background:#1a1124;border:2px solid #000;min-width:80px}.db i{display:block;height:100%;background:linear-gradient(90deg,#e0565b,#f2c14e 55%,#7fe07a)}
+.cuaderno{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}.cuaderno li{background:#142037;border:2px solid #000;padding:8px 10px;font-family:"Trebuchet MS",sans-serif;font-size:17px}.cuaderno li p{margin:4px 0}.cuaderno small{color:var(--gl-texto-suave)}.cuaderno s{color:#f08a8a}.cuaderno strong{color:#7fe07a}.cajas{color:#c59bff;letter-spacing:2px}
+.temas{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}.temas li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(80px,1fr) auto;gap:10px;align-items:center;background:#142037;border:2px solid #000;padding:6px 10px}.temas li.bloq{opacity:.5}.temas small{display:block;color:var(--gl-texto-suave);font-size:15px}.temas b{font-weight:400}.temas em{font-style:normal;color:#ffe28a;font-size:17px;white-space:nowrap}
+@media (max-width:760px){.temas li{grid-template-columns:1fr auto}.temas .db{grid-column:1/-1;order:3}}
+.ritmo,.combo{white-space:nowrap}
