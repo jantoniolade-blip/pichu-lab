@@ -77,6 +77,28 @@ Segunda pasada (comparando los dibujos por código con las fotos, en el mapa, el
 - **Combates**: el fondo muestra el monumento marcado con `fondo: true` en `aventura/mundos.js`, que es la Monclova en Fuentes y Santa María en La Campana. En Carmona es la Puerta de Sevilla, que es la obra del mundo. La obra ficticia del reto, como la espadaña de La Campana, sigue apareciendo en los combates de construcción.
 - **Alcázar de Arriba**: no se ha podido descargar la foto (Wikimedia limitó las peticiones), así que el dibujo queda sin comparar en esta pasada.
 
+### Estado de la revisión (mundos 3, 4 y 5)
+
+Fotos usadas: [Torre de San Juan](https://commons.wikimedia.org/wiki/File:Torre_de_San_Juan_de_%C3%89cija.JPG) · [Santa Cruz](https://commons.wikimedia.org/wiki/File:Ecija_-_Iglesia_de_Santa_Cruz_04.JPG) · [Santa María de Écija](https://commons.wikimedia.org/wiki/File:%C3%89cija9.jpg) · [Arco de la Rosa](https://commons.wikimedia.org/wiki/File:Puerta_Sevilla_Marchena.jpg) · [Castillo de Estepa](https://commons.wikimedia.org/wiki/File:Castillo_de_Estepa.jpg) · [Santa María la Mayor de Estepa](https://commons.wikimedia.org/wiki/File:Santa_Maria_(Estepa).JPG), la foto de su ficha en Wikipedia.
+
+| Archivo | Estado | Motivo |
+| --- | --- | --- |
+| `campina-3-1` | Necesita nueva ilustración | Torre crema con azulejos azules que no corresponde a San Juan. La de San Juan tiene la caña de ladrillo rosado y tres cuerpos de cerámica blanca y azul. |
+| `campina-3-2` | Necesita nueva ilustración | La caña aparece decorada. La de Santa Cruz es alta y lisa, con la parte alta de ladrillo rojizo. |
+| `campina-3-3` | Pendiente de referencia | No se ha podido consultar una foto actual del Salón. |
+| `campina-3-4`, `campina-3-5` | Registradas | Escenas temáticas: un mosaico y un futbolista anónimo de espaldas. |
+| `campina-3-6` | Necesita nueva ilustración | Repite una torre inventada. El dibujo por código combina las tres torres reales. |
+| `campina-4-1` | Necesita nueva ilustración | Muestra un arco encalado con remate barroco. El Arco de la Rosa es de sillería, con dos torres de merlones en punta. |
+| `campina-4-2` | Necesita nueva ilustración | Murallas genéricas presentadas como de Marchena. Se puede repetir con el lienzo y los cipreses de la foto del Arco de la Rosa. |
+| `campina-4-3` a `campina-4-6` | Registradas | Escenas temáticas o inventadas para el juego (olivar, almazara, azulejo y trigal). |
+| `campina-5-1`, `campina-5-2` | Necesitan nueva ilustración | Torre ocre almenada. La Torre del Homenaje es un prisma liso de caliza clara, sin almenas. En la 5-2 la iglesia tampoco es Santa María la Mayor. |
+| `campina-5-3` a `campina-5-6` | Registradas | Dulces, olivar y un plano inventado para el juego. |
+| `mundo-3.png` | Necesita nueva ilustración | Palacio y torres genéricos. Debe mostrar las torres reales. |
+| `mundo-4.png` | Necesita nueva ilustración | El arco tiene decoración de ladrillo que no tiene el Arco de la Rosa. |
+| `mundo-5.png` | Necesita nueva ilustración | Castillo almenado genérico. |
+
+Dibujos por código que sustituyen a los genéricos: `torre_san_juan`, `torre_santa_cruz`, `torre_santa_maria_ecija`, `arco_rosa`, `torre_homenaje` (redibujada) y `santa_maria_estepa`. En los combates, Écija muestra San Juan, que es su obra. Marchena muestra el Arco de la Rosa y Estepa la Torre del Homenaje, ambos marcados con `fondo: true`.
+
 ## Fondos de combate (13)
 
 Prompt base: *Pixel art de 16 bits muy detallado, escenario panorámico para la pantalla de combate de un RPG clásico de consola: píxeles nítidos, paleta cálida andaluza, cielo amplio, capas de profundidad (fondo, plano medio y suelo). El tercio inferior de la imagen es suelo llano y despejado (tierra, empedrado o hierba) donde se colocarán los personajes: no pongas personajes, animales grandes ni objetos en ese tercio inferior. Sin texto, sin letras, sin marcos, sin interfaz, sin logotipos, sin marcas de agua.*
