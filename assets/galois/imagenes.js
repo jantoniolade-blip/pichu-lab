@@ -25,6 +25,8 @@ window.GALOIS_IMAGENES = {
     'campina-2-2': 'campina-2-2.webp',
     // Mundo 3 · Écija (escenas temáticas; las torres usan el pixel art por código)
     'campina-3-4': 'campina-3-4.webp', 'campina-3-5': 'campina-3-5.webp',
+    // Mundo 4 · Marchena (escenas temáticas e inventadas para el juego)
+    'campina-4-3': 'campina-4-3.webp', 'campina-4-4': 'campina-4-4.webp', 'campina-4-5': 'campina-4-5.webp', 'campina-4-6': 'campina-4-6.webp',
     // Mundo 12 · La Campana
     'campina-12-4': 'campina-12-4.webp', 'campina-12-5': 'campina-12-5.webp', 'campina-12-6': 'campina-12-6.webp'
   },

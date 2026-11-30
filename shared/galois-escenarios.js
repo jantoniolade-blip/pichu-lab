@@ -381,6 +381,28 @@
       b.rect(14, 8, 4, 4, bl); b.rect(15, 9, 2, 2, os); b.ellipse(16, 7, 2, 1, ls);
       b.rect(16, 0, 1, 6, '#4a4048'); b.rect(14, 2, 5, 1, '#4a4048');
     }],
+    arco_rosa: [5, 4, function (b, W, H) {
+      // Arco de la Rosa o Puerta de Sevilla de Marchena (foto de referencia): dos
+      // torres cuadradas con merlones de remate piramidal, el paño central más
+      // bajo y retranqueado con el arco de medio punto y una hornacina encima, y
+      // la muralla que sigue a la derecha con cipreses recortados.
+      var c = '#d2ad6c', cl = light(c, .12), cs = dark(c, .18);
+      function picos(x, y, w, col) { for (var i = 0; i + 3 <= w; i += 6) { b.rect(x + i, y - 4, 4, 4, col); b.rect(x + i + 1, y - 6, 2, 2, col); } }
+      piedra(b, 62, 22, W - 62, H - 22, cs); b.rect(62, 22, W - 62, 1, c);
+      [[66, 34], [74, 30]].forEach(function (q) { b.rect(q[0], q[1], 4, H - q[1], '#2f5a2a'); b.rect(q[0] + 1, q[1] - 1, 2, 1, '#2f5a2a'); b.rect(q[0], q[1] + 3, 1, H - q[1] - 3, '#3f7234'); });
+      piedra(b, 33, 18, 15, H - 18, dark(c, .1)); picos(34, 18, 14, dark(c, .1));
+      [[16, 8, 18], [47, 10, 16]].forEach(function (t, k) {
+        piedra(b, t[0], t[1], t[2], H - t[1], c); picos(t[0], t[1], t[2], c);
+        b.rect(k ? t[0] + t[2] - 3 : t[0], t[1], 3, H - t[1], k ? cl : cs);
+        b.rect(t[0] + (k ? 6 : 9), t[1] + 10, 1, 3, '#3a2a22');
+      });
+      // hornacina con azulejo sobre el arco
+      b.rect(38, 30, 5, 7, cs); b.rect(39, 31, 3, 5, '#e8dcc0'); b.set(40, 33, '#2a5aa8'); b.rect(36, 37, 9, 1, cl);
+      // arco de medio punto con rosca y escalones
+      puertaArco(b, 40.5, H - 4, 11, 22, cl); puertaArco(b, 40.5, H - 4, 8, 20, '#3a2a22');
+      b.rect(37, H - 12, 7, 8, '#d8a050');
+      for (var e = 0; e < 4; e++) b.rect(35 - e, H - 4 + e, 11 + e * 2, 1, e % 2 ? '#b8b0a0' : '#d0c8b8');
+    }],
     palacio: [5, 4, function (b, W, H) {
       b.rect(2, 12, W - 4, H - 12, '#f0e4cc'); tejas(b, 0, 6, W, 7, '#b8503a'); b.rect(2, H - 4, W - 4, 4, '#a85a3a');
       b.rect(W / 2 - 12, 12, 24, H - 12, '#c8783a'); b.rect(W / 2 - 10, 14, 20, 2, '#f2c14e');

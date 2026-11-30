@@ -42,7 +42,7 @@
     'campina-2-4': ['edif', { t: 'necropolis', cielo: 'tarde', esc: 2 }], 'campina-2-5': ['futbol', { kit: 'blanco' }], 'campina-2-6': ['edif', { t: 'alcazar_puerta_sevilla', cielo: 'oro' }],
     'campina-3-1': ['edif', { t: 'torre_san_juan', esc: .85 }], 'campina-3-2': ['edif', { t: 'torre_santa_cruz', cielo: 'tarde', esc: .85 }], 'campina-3-3': ['plaza', {}],
     'campina-3-4': ['mosaico', { c: ['#c85a3a', '#2a4a7a', '#d9a441', '#e8dcc0'] }], 'campina-3-5': ['futbol', { kit: 'blanco' }], 'campina-3-6': ['torres', {}],
-    'campina-4-1': ['edif', { t: 'puerta', cielo: 'tarde' }], 'campina-4-2': ['muralla', { cielo: 'tarde' }], 'campina-4-3': ['olivar', {}],
+    'campina-4-1': ['edif', { t: 'arco_rosa', cielo: 'tarde' }], 'campina-4-2': ['muralla', { cielo: 'tarde' }], 'campina-4-3': ['olivar', {}],
     'campina-4-4': ['edif', { t: 'almazara' }], 'campina-4-5': ['azulejo', {}], 'campina-4-6': ['trigo', { cielo: 'oro', gente: true }],
     'campina-5-1': ['edif', { t: 'torre_homenaje' }], 'campina-5-2': ['cerro', {}], 'campina-5-3': ['dulces', { c: '#e8c890' }],
     'campina-5-4': ['dulces', { c: '#f4ece0', polvo: true }], 'campina-5-5': ['olivar', { cielo: 'tarde', colinas: true }], 'campina-5-6': ['plano', {}],

@@ -130,7 +130,7 @@
     mundo({ id: 4, mapa: m, inicio: [15, 21],
       edificios: [
         { t: 'almazara', x: 2, y: 10, nombre: 'Almazara tradicional', obra: true, texto: 'En la almazara se muele la aceituna para obtener el aceite de oliva.' },
-        { t: 'puerta', x: 13, y: 6, paso: [2], nombre: 'Puerta de Sevilla de Marchena', texto: 'Puerta de la antigua muralla, también llamada Arco de la Rosa.' },
+        { t: 'arco_rosa', x: 13, y: 6, paso: [2], fondo: true, nombre: 'Puerta de Sevilla de Marchena', texto: 'Puerta de la antigua muralla, también llamada Arco de la Rosa: dos torres con merlones en punta y el arco entre ellas.' },
         { t: 'iglesia', x: 3, y: 1, nombre: 'Iglesia de San Juan Bautista', texto: 'Simplifract ha robado el libro de las cosechas y se esconde junto a la iglesia.' },
         { t: 'casa', x: 9, y: 2 }, { t: 'palacio', x: 23, y: 10, nombre: 'Casa de labor' }, { t: 'fuente', x: 21, y: 3 }
       ],
