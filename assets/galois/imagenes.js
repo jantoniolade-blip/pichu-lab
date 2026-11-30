@@ -23,6 +23,8 @@ window.GALOIS_IMAGENES = {
     'campina-1-2': 'campina-1-2.webp', 'campina-1-3': 'campina-1-3.webp', 'campina-1-4': 'campina-1-4.webp',
     // Mundo 2 · Carmona
     'campina-2-2': 'campina-2-2.webp',
+    // Mundo 3 · Écija (escenas temáticas; las torres usan el pixel art por código)
+    'campina-3-4': 'campina-3-4.webp', 'campina-3-5': 'campina-3-5.webp',
     // Mundo 12 · La Campana
     'campina-12-4': 'campina-12-4.webp', 'campina-12-5': 'campina-12-5.webp', 'campina-12-6': 'campina-12-6.webp'
   },

@@ -104,9 +104,9 @@
     m.rect(22, 9, 3, 1, 'f');                                              // valla: hay que saltarla
     mundo({ id: 3, mapa: m, inicio: [15, 21],
       edificios: [
-        { t: 'torre_barroca', x: 3, y: 1, nombre: 'Torre de San Juan', obra: true, texto: 'Écija es «la ciudad de las torres»: sus campanarios barrocos lucen azulejos de colores.' },
-        { t: 'torre_barroca', x: 8, y: 1, nombre: 'Torre de Santa Cruz', texto: 'Otra de las once torres de la ruta ecijana.' },
-        { t: 'torre_barroca', x: 23, y: 1, nombre: 'Torre de Santa María' },
+        { t: 'torre_san_juan', x: 3, y: 1, nombre: 'Torre de San Juan', obra: true, texto: 'Écija es «la ciudad de las torres»: sus campanarios barrocos lucen azulejos de colores.' },
+        { t: 'torre_santa_cruz', x: 8, y: 1, nombre: 'Torre de Santa Cruz', texto: 'Otra de las once torres de la ruta ecijana.' },
+        { t: 'torre_santa_maria_ecija', x: 23, y: 1, nombre: 'Torre de Santa María', texto: 'Su cuerpo de campanas luce fajas de azulejo azul y blanco.' },
         { t: 'iglesia', x: 16, y: 1, nombre: 'Templo del reloj', o: { ocre: '#e8a060' }, texto: 'Paréntesis Maldito ha convertido el reloj de la torre en una trampa.' },
         { t: 'palacio', x: 2, y: 14, nombre: 'Palacio ecijano', texto: 'Écija conserva muchos palacios barrocos.' },
         { t: 'casa', x: 22, y: 14 }, { t: 'casa', x: 11, y: 4 }, { t: 'fuente', x: 14, y: 15, nombre: 'Fuente del Salón', texto: 'La Plaza de España de Écija, conocida como «el Salón».' }

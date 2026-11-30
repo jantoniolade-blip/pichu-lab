@@ -40,7 +40,7 @@
     'campina-1-3': ['alarifes', {}], 'campina-1-4': ['trigo', {}], 'campina-1-5': ['edif', { t: 'iglesia' }], 'campina-1-6': ['edif', { t: 'palacio', cielo: 'oro' }],
     'campina-2-1': ['edif', { t: 'puerta_sevilla' }], 'campina-2-2': ['muralla', {}], 'campina-2-3': ['edif', { t: 'puerta_cordoba', cielo: 'noche' }],
     'campina-2-4': ['edif', { t: 'necropolis', cielo: 'tarde', esc: 2 }], 'campina-2-5': ['futbol', { kit: 'blanco' }], 'campina-2-6': ['edif', { t: 'alcazar_puerta_sevilla', cielo: 'oro' }],
-    'campina-3-1': ['edif', { t: 'torre_barroca', esc: .85 }], 'campina-3-2': ['edif', { t: 'torre_barroca', cielo: 'tarde', esc: .85 }], 'campina-3-3': ['plaza', {}],
+    'campina-3-1': ['edif', { t: 'torre_san_juan', esc: .85 }], 'campina-3-2': ['edif', { t: 'torre_santa_cruz', cielo: 'tarde', esc: .85 }], 'campina-3-3': ['plaza', {}],
     'campina-3-4': ['mosaico', { c: ['#c85a3a', '#2a4a7a', '#d9a441', '#e8dcc0'] }], 'campina-3-5': ['futbol', { kit: 'blanco' }], 'campina-3-6': ['torres', {}],
     'campina-4-1': ['edif', { t: 'puerta', cielo: 'tarde' }], 'campina-4-2': ['muralla', { cielo: 'tarde' }], 'campina-4-3': ['olivar', {}],
     'campina-4-4': ['edif', { t: 'almazara' }], 'campina-4-5': ['azulejo', {}], 'campina-4-6': ['trigo', { cielo: 'oro', gente: true }],
@@ -156,8 +156,9 @@
     },
     torres: function (b) {
       cieloDe(b, 'oro', 9); suelo(b, 104, '#e8d29a');
-      var t = edBuf('torre_barroca');
-      [[2, 40, .55], [24, 30, .7], [46, 16, .9], [72, 34, .6], [90, 44, .5]].forEach(function (q) { b.paste(escalar(t, q[2]), q[0], q[1]); });
+      // la ruta mezcla las torres reales dibujadas: Santa María, San Juan y Santa Cruz
+      var t = ['torre_santa_maria_ecija', 'torre_santa_cruz', 'torre_san_juan', 'torre_santa_maria_ecija', 'torre_santa_cruz'].map(function (n) { return edBuf(n); });
+      [[2, 40, .55], [24, 30, .7], [46, 16, .9], [72, 34, .6], [90, 44, .5]].forEach(function (q, i) { b.paste(escalar(t[i], q[2]), q[0], q[1]); });
     },
     mosaico: function (b, o) {
       var c = o.c; b.rect(0, 0, AW, AH, c[3]);

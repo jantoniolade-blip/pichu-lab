@@ -305,6 +305,82 @@
       b.rect(10, 6, W - 20, 10, '#2a7ab8'); b.rect(11, 7, 2, 8, '#4a9ad8'); b.rect(14, 0, 4, 7, '#d9a441'); b.rect(15, -1, 2, 2, '#f2c14e');
       b.rect(10, 60, W - 20, 12, '#3a2618');
     }],
+    // Tres campanarios de Écija, cada uno según su foto de referencia
+    torre_san_juan: [2, 7, function (b, W, H) {
+      // San Juan: caña de ladrillo rosado con una ventana de marco labrado y tres
+      // cuerpos que se estrechan, cubiertos de cerámica blanca y azul, con
+      // pináculos en las esquinas y veleta.
+      var lad = '#e4b494', ll = light(lad, .12), ls = dark(lad, .16), bl = '#f6f0e4', az = '#2f5fae', os = '#2e2622';
+      b.rect(7, 58, 18, H - 58, lad); b.rect(7, 58, 3, H - 58, ls);
+      for (var j = 61; j < H; j += 3) for (var i = 9 + (j % 6 ? 2 : 0); i < 25; i += 4) b.set(i, j, ls);
+      // ventana con marco blanco labrado a media caña
+      b.rect(12, 76, 8, 13, bl); b.rect(13, 74, 6, 2, bl); b.set(16, 72, bl); b.set(15, 73, bl); b.set(16, 73, bl);
+      b.rect(14, 79, 4, 7, os); b.rect(13, 88, 6, 2, bl); b.set(12, 90, az); b.set(19, 90, az); b.rect(15, 90, 2, 3, bl);
+      // primer cuerpo de campanas, con dos arcos por cara
+      b.rect(5, 55, 22, 3, bl); b.rect(5, 57, 22, 1, az);
+      b.rect(6, 35, 20, 20, lad);
+      [10, 18].forEach(function (x) { b.rect(x - 3, 37, 7, 16, bl); puertaArco(b, x + .5, 52, 4, 12, os); b.set(x, 47, '#c9902a'); b.set(x + 1, 47, '#c9902a'); });
+      for (var y = 37; y < 54; y += 2) { b.set(6, y, az); b.set(25, y, az); b.set(15, y + 1, az); b.set(16, y, az); }
+      b.rect(5, 33, 22, 2, bl); for (var k = 6; k < 26; k += 2) b.rect(k, 30, 1, 3, bl); b.rect(5, 29, 22, 1, bl);
+      [5, 25].forEach(function (x) { b.rect(x, 25, 2, 4, bl); b.set(x, 24, az); });
+      // segundo cuerpo
+      b.rect(9, 18, 14, 11, lad); b.rect(12, 19, 8, 9, bl); puertaArco(b, 16, 28, 4, 8, os);
+      for (var y2 = 19; y2 < 29; y2 += 2) { b.set(9, y2, az); b.set(22, y2, az); }
+      b.rect(8, 17, 16, 1, bl); b.set(8, 15, bl); b.set(23, 15, bl); b.set(8, 16, az); b.set(23, 16, az);
+      // linterna, cupulín y veleta
+      b.rect(12, 9, 8, 8, bl); b.rect(14, 11, 4, 5, os); b.rect(12, 9, 8, 1, az);
+      b.ellipse(16, 8, 4, 2, lad); b.ellipse(16, 6, 2, 2, ll); b.rect(16, 0, 1, 5, '#4a4048'); b.rect(14, 2, 4, 1, '#4a4048');
+    }],
+    torre_santa_cruz: [2, 7, function (b, W, H) {
+      // Santa Cruz: caña alta y lisa de ladrillo claro con huecos pequeños,
+      // cinturón de balaustres blancos, cuerpo de campanas con arcos, jarrones en
+      // las esquinas y un segundo cuerpo pequeño con cupulín.
+      var lad = '#d8c49c', ll = light(lad, .12), ls = dark(lad, .14), bl = '#f2ece0', os = '#2e2622', br = '#4f7a52', rj = '#b98660', rl = light(rj, .12), rs = dark(rj, .16); // la parte alta es de ladrillo más rojizo
+      b.rect(7, 50, 18, H - 50, lad); b.rect(7, 50, 3, H - 50, ls);
+      for (var j = 54; j < H; j += 6) b.rect(10, j, 15, 1, ll);
+      b.rect(10, 96, 15, 4, light(lad, .2)); b.rect(12, 70, 12, 3, light(lad, .2));
+      b.rect(13, 60, 4, 4, bl); b.rect(14, 61, 2, 2, os); b.ellipse(15, 80, 2, 2, bl); b.set(15, 80, os); b.ellipse(15, 92, 2, 2, ls);
+      // cinturón de balaustres
+      b.rect(5, 46, 22, 4, bl); for (var k = 6; k < 26; k += 2) b.set(k, 48, ls); b.rect(5, 49, 22, 1, ls);
+      // cuerpo de campanas
+      b.rect(7, 30, 18, 16, rj); b.rect(7, 30, 2, 16, rs);
+      [11, 19].forEach(function (x) { puertaArco(b, x + .5, 45, 5, 13, bl); puertaArco(b, x + .5, 45, 3, 12, os); b.rect(x, 39, 2, 3, br); });
+      b.rect(15, 32, 2, 13, rl);
+      b.rect(5, 27, 22, 3, bl); b.rect(5, 29, 22, 1, ls);
+      [5, 25].forEach(function (x) { b.rect(x, 23, 2, 4, rj); b.ellipse(x + 1, 22, 1, 1, rj); b.set(x + 1, 20, rs); });
+      // segundo cuerpo y cupulín
+      b.rect(10, 16, 12, 11, rj); puertaArco(b, 16, 26, 5, 9, bl); puertaArco(b, 16, 26, 3, 8, os); b.rect(15, 21, 2, 2, br);
+      b.rect(9, 14, 14, 2, bl); b.set(9, 12, rj); b.set(22, 12, rj);
+      b.ellipse(16, 12, 5, 3, rs); b.ellipse(16, 11, 3, 2, rl); b.rect(15, 6, 2, 3, rj); b.rect(16, 1, 1, 5, '#4a4048'); b.rect(14, 3, 5, 1, '#4a4048');
+    }],
+    torre_santa_maria_ecija: [2, 7, function (b, W, H) {
+      // Santa María: caña de ladrillo crema con ventanas de marco barroco y
+      // balconcillo, cuerpo de campanas con fajas de azulejo azul y blanco entre
+      // los arcos, balaustrada y cuerpo octogonal con cúpula y cruz.
+      var lad = '#e2cfa8', ll = light(lad, .12), ls = dark(lad, .15), bl = '#f6f0e4', az = '#24489a', os = '#2e2622';
+      b.rect(7, 52, 18, H - 52, lad); b.rect(7, 52, 3, H - 52, ls);
+      for (var j = 55; j < H; j += 3) for (var i = 9 + (j % 6 ? 2 : 0); i < 25; i += 4) b.set(i, j, ls);
+      [62, 88].forEach(function (y) {
+        b.rect(12, y, 8, 11, bl); b.set(16, y - 2, bl); b.rect(14, y - 1, 4, 1, bl);
+        b.rect(14, y + 3, 4, 5, os); b.rect(11, y + 9, 10, 1, '#3a3438'); for (var r = 12; r < 21; r += 2) b.set(r, y + 10, '#3a3438');
+        b.rect(13, y + 11, 6, 2, bl); b.set(16, y + 13, bl);
+      });
+      // cornisa y cuerpo de campanas con fajas de azulejo
+      b.rect(5, 50, 22, 2, bl); b.rect(5, 52, 22, 1, ls);
+      b.rect(6, 32, 20, 18, bl);
+      [9.5, 16, 22.5].forEach(function (x) { puertaArco(b, x, 49, 3, 13, os); });
+      [6, 12, 18, 24].forEach(function (x) { for (var y = 33; y < 50; y++) { b.set(x, y, (y + x) % 2 ? az : bl); b.set(x + 1, y, (y + x) % 2 ? bl : az); } });
+      b.rect(6, 32, 20, 1, az);
+      b.rect(5, 29, 22, 3, bl); for (var k = 6; k < 26; k += 2) b.set(k, 30, ls);
+      [5, 25].forEach(function (x) { b.rect(x, 25, 2, 4, bl); b.set(x, 24, az); b.set(x + 1, 24, az); });
+      // cuerpo octogonal, cúpula, linterna y cruz
+      b.rect(9, 17, 14, 12, lad); b.rect(9, 17, 2, 12, bl); b.rect(21, 17, 2, 12, bl);
+      puertaArco(b, 16, 28, 5, 9, bl); puertaArco(b, 16, 28, 3, 8, os);
+      b.rect(8, 16, 16, 1, bl);
+      b.ellipse(16, 15, 6, 4, ls); for (var t = 0; t < 4; t++) b.rect(12 + t * 2, 12, 1, 4, t % 2 ? az : bl);
+      b.rect(14, 8, 4, 4, bl); b.rect(15, 9, 2, 2, os); b.ellipse(16, 7, 2, 1, ls);
+      b.rect(16, 0, 1, 6, '#4a4048'); b.rect(14, 2, 5, 1, '#4a4048');
+    }],
     palacio: [5, 4, function (b, W, H) {
       b.rect(2, 12, W - 4, H - 12, '#f0e4cc'); tejas(b, 0, 6, W, 7, '#b8503a'); b.rect(2, H - 4, W - 4, 4, '#a85a3a');
       b.rect(W / 2 - 12, 12, 24, H - 12, '#c8783a'); b.rect(W / 2 - 10, 14, 20, 2, '#f2c14e');
