@@ -133,7 +133,8 @@
       // Foto de referencia: dos torreones semioctogonales con merlones en punta y,
       // entre ellos, la portada neoclásica: arco central entre columnas pareadas,
       // hornacinas laterales, balaustrada con jarrones y ático con frontón.
-      var c = '#d8ad6a', luz = light(c, .14), som = dark(c, .2), fr = '#e8c890', fl = light(fr, .18), fs = dark(fr, .2);
+      // torreones de un amarillo más claro; portada de piedra dorada con más contraste
+      var c = '#dcb468', luz = light(c, .14), som = dark(c, .2), fr = '#d9a05a', fl = light(fr, .3), fs = dark(fr, .26);
       function picos(x, y, w, col) { for (var i = 0; i + 2 < w; i += 4) { b.rect(x + i, y - 3, 3, 2, col); b.set(x + i + 1, y - 4, col); } }
       [0, W - 21].forEach(function (x, k) {
         piedra(b, x, 14, 21, H - 14, c);
@@ -155,7 +156,8 @@
       b.rect(29, 11, 22, 1, fl); b.set(40, 4, fs); b.set(40, 5, fs); b.set(29, 9, fs); b.set(50, 9, fs);
       b.ellipse(40, 15, 2, 2, fl); ventana(b, 38, 19, 4, 6);
       // columnas pareadas y pilastras extremas
-      [21, 24, 31, 34, 45, 48, 55, 58].forEach(function (x) { b.rect(x, 32, 2, H - 38, fl); b.rect(x + 1, 32, 1, H - 38, fr); b.rect(x - 1, 32, 4, 1, fs); });
+      b.rect(20, 33, 40, 2, fs); b.rect(20, 32, 40, 1, fl);
+      [21, 24, 31, 34, 45, 48, 55, 58].forEach(function (x) { b.rect(x, 35, 2, H - 41, fl); b.rect(x + 1, 35, 1, H - 41, dark(fr, .28)); b.rect(x - 1, 35, 4, 1, fs); b.rect(x - 1, H - 7, 4, 1, fs); });
       // hornacinas con frontoncillo y medallones
       [27, 51].forEach(function (x) {
         b.ellipse(x, 37, 2, 2, fs); b.set(x, 37, fl);
@@ -163,43 +165,54 @@
         b.rect(x - 3, 45, 7, 1, fl); b.set(x - 2, 44, fl); b.set(x, 43, fl); b.set(x + 2, 44, fl);
       });
       // arco central de medio punto con clave
-      puertaArco(b, W / 2, H, 14, 26, fs); puertaArco(b, W / 2, H, 10, 23, '#3a2a22');
+      puertaArco(b, W / 2, H, 14, 26, fl); puertaArco(b, W / 2, H, 12, 25, fs); puertaArco(b, W / 2, H, 10, 23, '#3a2a22');
       b.rect(39, 38, 3, 3, fl);
       b.rect(19, H - 6, 42, 6, dark(fr, .12)); b.rect(35, H - 6, 10, 6, '#3a2a22');
     }],
     puerta_sevilla: [5, 4, function (b, W, H) {
-      // Puerta de Sevilla de Carmona (foto de referencia): la alta torre del alcázar
-      // a la izquierda, el muro en talud que baja hacia el acceso, el arco de
-      // herradura y la muralla almenada a la derecha. Sillares ocres en hiladas.
-      var c = '#c9a46c', luz = light(c, .12), som = dark(c, .18);
+      // Puerta de Sevilla de Carmona (foto de referencia): torre alta y estrecha a
+      // la izquierda, el muro en talud que baja desde ella, el bloque más alto que
+      // aloja el arco de herradura y la larga muralla almenada a la derecha.
+      // Sillares ocres en hiladas, con manchas claras de las reparaciones.
+      var c = '#c9a46c', luz = light(c, .12), som = dark(c, .2), base = '#b09068';
       function hiladas(x, y, w, h, col) { piedra(b, x, y, w, h, col); for (var j = y + 2; j < y + h; j += 4) b.rect(x, j, w, 1, light(col, .07)); }
-      hiladas(56, 30, W - 56, H - 30, som); almenas(b, 56, 30, W - 56, som);
-      hiladas(26, 24, 31, H - 24, c); almenas(b, 26, 24, 31, c);
-      for (var y = 0; y < 22; y++) b.rect(22, 4 + y, 2 + Math.round(y * .55), 1, luz); // talud
-      hiladas(22, 26, 8, H - 26, luz);
-      hiladas(4, 6, 19, H - 6, luz); almenas(b, 4, 6, 19, luz);
-      b.rect(4, 6, 3, H - 6, c); b.rect(4, 5, 19, 1, light(c, .3));
-      b.rect(8, 22, 8, 3, light(c, .22)); b.rect(10, 38, 9, 2, light(c, .22));
-      [[8, 1, '#3a9a4a'], [13, 0, '#d83a3a'], [18, 1, '#f4f4f4']].forEach(function (f) { b.rect(f[0], f[1], 1, 4, '#6a6a6a'); b.rect(f[0] + 1, f[1], 3, 2, f[2]); });
-      // arco de herradura en su alfiz
-      b.rect(33, 34, 15, H - 34, dark(c, .1));
-      b.ellipse(W / 2, 44, 6, 6, '#2e2219'); b.rect(W / 2 - 5, 44, 11, H - 44, '#2e2219');
-      b.rect(W / 2 - 6, 44, 1, 2, dark(c, .1)); b.rect(W / 2 + 6, 44, 1, 2, dark(c, .1));
+      // muralla de la derecha, en sombra
+      hiladas(56, 34, W - 56, H - 34, som); almenas(b, 56, 34, W - 56, som);
+      // bloque del arco, más alto que el talud
+      hiladas(36, 26, 21, H - 26, c); almenas(b, 37, 26, 20, c); b.rect(36, 26, 2, H - 26, luz);
+      b.rect(41, 38, 12, H - 38, dark(c, .1)); b.rect(41, 38, 12, 1, light(c, .2));
+      b.ellipse(47, 46, 5, 5, '#2e2219'); b.rect(43, 46, 9, H - 46, '#2e2219');
+      b.set(42, 47, dark(c, .1)); b.set(52, 47, dark(c, .1));
+      // talud: muro inclinado que baja de la torre al parapeto almenado
+      for (var y = 0; y < 16; y++) { var x0 = 18 + Math.round(y * .9); b.rect(18, 18 + y, x0 - 18 + 2, 1, luz); }
+      hiladas(18, 34, 18, H - 34, luz); almenas(b, 26, 34, 10, luz);
+      for (var y1 = 0; y1 < 16; y1++) b.set(18 + Math.round(y1 * .9) + 1, 18 + y1, light(c, .3));
+      // torre alta y estrecha, con banderas en lo alto
+      hiladas(6, 6, 13, H - 6, luz); almenas(b, 6, 6, 13, luz);
+      b.rect(6, 6, 3, H - 6, c); b.rect(6, 5, 13, 1, light(c, .3));
+      b.rect(10, 20, 6, 3, light(c, .22)); b.rect(9, 36, 7, 2, light(c, .22)); b.rect(12, 48, 5, 2, light(c, .22));
+      [[8, 0, '#3a9a4a'], [12, 0, '#d83a3a'], [16, 0, '#f4f4f4']].forEach(function (f) { b.rect(f[0], f[1], 1, 4, '#6a6a6a'); b.rect(f[0] + 1, f[1], 2, 2, f[2]); });
+      // zócalo de roca del alcor bajo la torre
+      for (var x2 = 2; x2 < 34; x2++) { var hb = 3 + Math.round(hash(x2, 5, 2) * 3); b.rect(x2, H - hb, 1, hb, base); }
+      // ciprés junto al arco
+      for (var k = 0; k < 26; k++) { var cw = k < 3 ? 1 : k < 8 ? 2 : 3; b.rect(59 - (cw >> 1), H - 28 + k, cw, 1, k % 3 ? '#2f5a2a' : '#3f7234'); }
     }],
     alcazar_puerta_sevilla: [4, 6, function (b, W, H) {
-      // Encuadre cercano del mismo conjunto: la torre más alta del alcázar de la
-      // Puerta de Sevilla como protagonista, con el talud y el arco a su derecha.
-      var c = '#c9a46c', luz = light(c, .12), som = dark(c, .18);
+      // Encuadre cercano del mismo conjunto: la torre alta y estrecha del alcázar
+      // de la Puerta de Sevilla como protagonista, con el talud y el bloque del arco.
+      var c = '#c9a46c', luz = light(c, .12), som = dark(c, .2), base = '#b09068';
       function hiladas(x, y, w, h, col) { piedra(b, x, y, w, h, col); for (var j = y + 2; j < y + h; j += 4) b.rect(x, j, w, 1, light(col, .07)); }
-      hiladas(36, 46, W - 36, H - 46, c); almenas(b, 36, 46, W - 36, c);
-      for (var y = 0; y < 30; y++) b.rect(32, 12 + y, 3 + Math.round(y * .45), 1, luz);
-      hiladas(32, 42, 8, H - 42, luz);
-      hiladas(6, 12, 28, H - 12, luz); almenas(b, 6, 12, 28, luz);
-      b.rect(6, 12, 4, H - 12, c); b.rect(6, 11, 28, 1, light(c, .3));
-      b.rect(12, 34, 12, 4, light(c, .22)); b.rect(14, 58, 14, 3, light(c, .22)); b.rect(11, 80, 10, 3, light(c, .22));
-      [[11, 2, '#3a9a4a'], [18, 0, '#d83a3a'], [25, 2, '#f4f4f4']].forEach(function (f) { b.rect(f[0], f[1], 1, 9, '#6a6a6a'); b.rect(f[0] + 1, f[1], 5, 3, f[2]); });
-      b.rect(43, 64, 16, H - 64, dark(c, .1));
-      b.ellipse(51, 74, 6, 6, '#2e2219'); b.rect(46, 74, 11, H - 74, '#2e2219');
+      hiladas(40, 52, W - 40, H - 52, c); almenas(b, 41, 52, W - 41, c); b.rect(40, 52, 2, H - 52, luz);
+      b.rect(45, 66, 14, H - 66, dark(c, .1)); b.rect(45, 66, 14, 1, light(c, .2));
+      b.ellipse(52, 75, 5, 5, '#2e2219'); b.rect(48, 75, 9, H - 75, '#2e2219');
+      for (var y = 0; y < 30; y++) b.rect(26, 26 + y, 2 + Math.round(y * .5), 1, luz);
+      for (var y1 = 0; y1 < 30; y1++) b.set(27 + Math.round(y1 * .5), 26 + y1, light(c, .3));
+      hiladas(26, 56, 14, H - 56, luz); almenas(b, 30, 56, 10, luz);
+      hiladas(8, 12, 19, H - 12, luz); almenas(b, 8, 12, 19, luz);
+      b.rect(8, 12, 4, H - 12, c); b.rect(8, 11, 19, 1, light(c, .3));
+      b.rect(13, 32, 9, 4, light(c, .22)); b.rect(14, 56, 10, 3, light(c, .22)); b.rect(12, 78, 8, 3, light(c, .22));
+      [[11, 2, '#3a9a4a'], [17, 1, '#d83a3a'], [23, 2, '#f4f4f4']].forEach(function (f) { b.rect(f[0], f[1], 1, 9, '#6a6a6a'); b.rect(f[0] + 1, f[1], 4, 3, f[2]); });
+      for (var x2 = 2; x2 < 40; x2++) { var hb = 4 + Math.round(hash(x2, 7, 2) * 4); b.rect(x2, H - hb, 1, hb, base); }
     }],
     alcazar_arriba: [6, 5, function (b, W, H) {
       // Alcázar de Arriba o del Rey Don Pedro: torre arruinada y lienzos rotos a la
@@ -240,7 +253,7 @@
       [[19, 50], [59, 50]].forEach(function (p) { b.rect(p[0], p[1], 2, 4, '#3a2e2a'); b.rect(p[0] - 1, p[1] - 1, 4, 1, cal); });
       // frontón triangular
       for (var y = 0; y < 13; y++) { var pw = 2 + y * 4; b.rect(40 - pw / 2, 25 + y, pw, 1, lad); b.set(40 - pw / 2, 25 + y, ll); b.set(40 + pw / 2 - 1, 25 + y, ll); }
-      b.ellipse(40, 32, 2, 2, ll); b.rect(39, 22, 2, 3, ll);
+      b.ellipse(40, 32, 2, 2, ll); b.rect(39, 22, 2, 3, ll);;
       b.rect(26, 33, 2, 2, cal); b.rect(52, 33, 2, 2, cal);
       // torre izquierda (más baja y estrecha) con cupulín
       piedra(b, 16, 22, 10, 16, lad); b.rect(15, 22, 12, 2, ll); b.rect(15, 30, 12, 1, ll);
