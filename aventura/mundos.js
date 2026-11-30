@@ -333,7 +333,7 @@
     mundo({ id: 12, mapa: m, inicio: [15, 21],
       edificios: [
         { t: 'campana', x: 12, y: 1, nombre: 'Espadaña del reto', obra: true, texto: 'En el juego, Unidad Perdida ha desafinado esta gran campana. Reconstruye la espadaña convirtiendo bien las medidas.' },
-        { t: 'santa_maria_campana', x: 17, y: 0, nombre: 'Santa María la Blanca', texto: 'La iglesia de la plaza de Andalucía se reconoce por sus dos torres desiguales.' },
+        { t: 'santa_maria_campana', x: 17, y: 0, fondo: true, nombre: 'Santa María la Blanca', texto: 'La iglesia de la plaza de Andalucía se reconoce por sus dos torres desiguales.' },
         { t: 'casa', x: 2, y: 2 }, { t: 'casa', x: 6, y: 2 }, { t: 'casa', x: 23, y: 2 }, { t: 'casa', x: 26, y: 2 },
         { t: 'casa', x: 2, y: 7 }, { t: 'casa', x: 22, y: 7 }, { t: 'casa', x: 26, y: 7 },
         { t: 'puesto', x: 6, y: 8, nombre: 'Puesto de pesos y medidas', o: { toldo: '#3a7fd0', genero: '#c8b080' }, texto: 'Antes del sistema métrico se pesaba en arrobas y se medía en varas. En España el sistema métrico decimal es oficial desde 1849.' },
