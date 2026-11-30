@@ -68,6 +68,15 @@ Revisión hecha con las fotos enlazadas arriba. Las cartas **registradas** está
 
 Mientras no haya ilustración aprobada, el juego dibuja por código los monumentos de estas fotos. Esos dibujos se comparten entre el mapa, la carta de respaldo y la silueta del combate: `monclova`, `puerta_sevilla`, `alcazar_puerta_sevilla`, `puerta_cordoba`, `alcazar_arriba` y `santa_maria_campana`, en `shared/galois-escenarios.js`.
 
+Segunda pasada (comparando los dibujos por código con las fotos, en el mapa, el álbum y el combate):
+
+- **Monclova**: la capilla y la galería bajan para que la torre del homenaje domine, como en la foto. La espadaña llega a tres cuartos de la torre.
+- **Puerta de Sevilla** y **alcázar de la Puerta de Sevilla**: torre más estrecha, talud, bloque del arco más alto que el talud y ciprés junto al acceso.
+- **Puerta de Córdoba**: la portada dorada se distingue de los torreones, más claros, y se leen las columnas pareadas y la rosca del arco.
+- **Santa María la Blanca**: se reconoce sin cambios por las dos torres desiguales, el frontón y el reloj.
+- **Combates**: el fondo muestra el monumento marcado con `fondo: true` en `aventura/mundos.js`, que es la Monclova en Fuentes y Santa María en La Campana. En Carmona es la Puerta de Sevilla, que es la obra del mundo. La obra ficticia del reto, como la espadaña de La Campana, sigue apareciendo en los combates de construcción.
+- **Alcázar de Arriba**: no se ha podido descargar la foto (Wikimedia limitó las peticiones), así que el dibujo queda sin comparar en esta pasada.
+
 ## Fondos de combate (13)
 
 Prompt base: *Pixel art de 16 bits muy detallado, escenario panorámico para la pantalla de combate de un RPG clásico de consola: píxeles nítidos, paleta cálida andaluza, cielo amplio, capas de profundidad (fondo, plano medio y suelo). El tercio inferior de la imagen es suelo llano y despejado (tierra, empedrado o hierba) donde se colocarán los personajes: no pongas personajes, animales grandes ni objetos en ese tercio inferior. Sin texto, sin letras, sin marcos, sin interfaz, sin logotipos, sin marcas de agua.*
