@@ -284,8 +284,19 @@
       b.rect(21, 92, 38, 4, '#ddd2bf'); b.rect(21, 92, 38, 1, '#ffffff');
     }],
     torre_homenaje: [3, 5, function (b, W, H) {
-      var c = '#d0aa72'; piedra(b, 4, 8, W - 8, H - 8, c); almenas(b, 4, 8, W - 8, c); b.rect(4, 8, 3, H - 8, dark(c, .12));
-      ventana(b, W / 2 - 2, 20, 4, 8); ventana(b, W / 2 - 2, 40, 4, 8); puertaArco(b, W / 2, H, 10, 16, '#3a2618');
+      // Torre del Homenaje de Estepa (foto del alcázar): prisma alto y liso de
+      // sillería caliza clara, con una moldura bajo el remate, sin almenas, y una
+      // ventanita alta; a sus pies, lienzos arruinados y peñascos del cerro.
+      var c = '#d9d0bc', cl = light(c, .1), cs = dark(c, .16), roca = '#bdb39c';
+      piedra(b, 9, 6, 28, 62, c); b.rect(9, 6, 5, 62, cs); b.rect(33, 6, 4, 62, cl);
+      for (var j = 9; j < 68; j += 4) b.rect(14, j, 19, 1, light(c, .05));
+      b.rect(8, 4, 30, 2, cl); b.rect(8, 10, 30, 1, cs); b.rect(9, 6, 28, 1, cl);
+      b.rect(21, 18, 3, 5, '#3a3430'); b.rect(26, 18, 3, 5, '#3a3430'); b.rect(20, 23, 10, 1, cl);
+      b.rect(23, 44, 2, 4, '#3a3430');
+      // muro arruinado a la derecha y peñascos al pie
+      piedra(b, 36, 40, 12, 28, dark(c, .06)); [[36, 38], [39, 36], [43, 39], [46, 41]].forEach(function (q) { b.rect(q[0], q[1], 2, 40 - q[1] + 1, dark(c, .06)); });
+      for (var x = 0; x < W; x++) { var y = 64 + Math.round(Math.sin(x / 4) * 2 + hash(x, 9, 2) * 3); b.rect(x, y, 1, H - y, roca); }
+      [[6, 70, 6], [24, 73, 8], [42, 70, 6]].forEach(function (m) { b.ellipse(m[0], m[1], m[2], m[2] - 2, light(roca, .1)); b.ellipse(m[0] + 1, m[1] + 2, m[2] - 2, m[2] - 4, dark(roca, .12)); });
     }],
     iglesia: [5, 6, function (b, W, H, o) {
       var cal = o.cal || '#f6f1e6', oc = o.ocre || '#d9a441';
@@ -380,6 +391,41 @@
       b.ellipse(16, 15, 6, 4, ls); for (var t = 0; t < 4; t++) b.rect(12 + t * 2, 12, 1, 4, t % 2 ? az : bl);
       b.rect(14, 8, 4, 4, bl); b.rect(15, 9, 2, 2, os); b.ellipse(16, 7, 2, 1, ls);
       b.rect(16, 0, 1, 6, '#4a4048'); b.rect(14, 2, 5, 1, '#4a4048');
+    }],
+    santa_maria_estepa: [5, 6, function (b, W, H) {
+      // Santa María la Mayor, en lo alto del cerro de San Cristóbal (foto de su
+      // ficha): torre de ladrillo con fajas de piedra, cuerpo de campanas,
+      // balaustrada y cuerpo octogonal con chapitel, junto a la nave de
+      // sillarejo con hastial y el cuerpo alto de ladrillo del crucero.
+      var lad = '#b98a5e', ll = light(lad, .12), ls = dark(lad, .18), pi = '#cbbfa6', pl = light(pi, .14), ps = dark(pi, .16), teja = '#9a5a40', os = '#2e2622';
+      // cuerpo alto del crucero, de ladrillo
+      b.rect(34, 46, 32, 20, lad); for (var y = 0; y < 12; y++) b.rect(50 - 2 - y * 1.4, 34 + y, 4 + y * 2.8, 1, y ? lad : ll);
+      b.rect(32, 45, 36, 2, ls); b.rect(34, 46, 3, 20, pi); b.rect(63, 46, 3, 20, pi);
+      // tejados de la nave
+      b.rect(20, 60, 18, 5, teja); for (var k = 21; k < 38; k += 3) b.set(k, 62, dark(teja, .25));
+      // hastial de sillarejo
+      for (var y2 = 0; y2 < 16; y2++) b.rect(58 - 2 - y2 * 1.25, 50 + y2, 4 + y2 * 2.5, 1, pi);
+      b.rect(38, 66, 40, H - 66, pi); b.rect(20, 65, 18, H - 65, pi);
+      for (var j = 52; j < H; j += 3) for (var i = 21 + (j % 6 ? 3 : 0); i < 78; i += 6) if (j >= 65 || Math.abs(i - 58) < (j - 50) * 1.25) b.rect(i, j, 4, 1, (i + j) % 4 ? pl : ps);
+      b.line(38, 66, 58, 50, light(pi, .25)); b.line(58, 50, 78, 66, ps);
+      ventana(b, 44, 80, 3, 4); ventana(b, 30, 78, 3, 4); b.rect(57, 58, 2, 2, os);
+      puertaArco(b, 66, H, 7, 13, ps); puertaArco(b, 66, H, 5, 12, '#7a3a2a');
+      // torre: caña de ladrillo con fajas de piedra
+      b.rect(4, 40, 17, H - 40, lad); b.rect(4, 40, 3, H - 40, ls);
+      for (var j2 = 43; j2 < H; j2 += 3) for (var i2 = 7 + (j2 % 6 ? 2 : 0); i2 < 21; i2 += 4) b.set(i2, j2, ls);
+      [50, 64, 78, 92].forEach(function (y) { b.rect(3, y, 19, 2, pl); });
+      b.rect(2, 37, 21, 3, pl); b.rect(2, 39, 21, 1, ps);
+      // cuerpo de campanas
+      b.rect(5, 22, 15, 15, lad); b.rect(5, 22, 2, 15, ls); b.rect(18, 22, 2, 15, ll);
+      puertaArco(b, 12.5, 35, 6, 11, pl); puertaArco(b, 12.5, 35, 4, 10, os); b.rect(11, 29, 3, 3, '#c9902a');
+      // balaustrada y pináculos
+      b.rect(3, 19, 19, 3, pl); for (var k2 = 4; k2 < 22; k2 += 2) b.set(k2, 20, ps);
+      [3, 20].forEach(function (x) { b.rect(x, 15, 2, 4, pl); b.set(x, 14, ps); });
+      // cuerpo octogonal y chapitel
+      b.rect(7, 9, 11, 10, lad); b.rect(7, 9, 2, 10, ls); puertaArco(b, 12.5, 18, 3, 7, os);
+      b.rect(6, 8, 13, 1, pl);
+      for (var t = 0; t < 7; t++) b.rect(12.5 - (5 - t * .7), 7 - t, 2 * (5 - t * .7), 1, t % 2 ? ls : lad);
+      b.rect(12, 0, 1, 2, '#4a4048');
     }],
     arco_rosa: [5, 4, function (b, W, H) {
       // Arco de la Rosa o Puerta de Sevilla de Marchena (foto de referencia): dos

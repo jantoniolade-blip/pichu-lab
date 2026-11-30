@@ -228,7 +228,8 @@
     cerro: function (b) {
       cieloDe(b, 'dia', 13); b.ellipse(56, 124, 70, 60, '#8aa45a'); b.ellipse(56, 124, 64, 52, '#9ab46a');
       for (var i = 0; i < 9; i++) { var x = 12 + i * 11, y = 96 + (i % 3) * 6; b.rect(x, y, 2, 4, '#7a5a3a'); b.ellipse(x, y - 2, 4, 3, '#6f8a52'); }
-      b.paste(edBuf('torre_homenaje'), 34, 4);
+      // en la meseta del cerro: Santa María la Mayor y la Torre del Homenaje
+      b.paste(escalar(edBuf('santa_maria_estepa'), .62), 6, 30); b.paste(edBuf('torre_homenaje'), 56, 4);
     },
     cantera: function (b) {
       cieloDe(b, 'tarde', 14); b.rect(0, 30, AW, 94, '#d8c49a');

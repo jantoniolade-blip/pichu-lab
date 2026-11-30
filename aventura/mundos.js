@@ -153,8 +153,8 @@
     m.rect(28, 1, 1, 2, 'f');
     mundo({ id: 5, mapa: m, inicio: [15, 21],
       edificios: [
-        { t: 'torre_homenaje', x: 24, y: 1, nombre: 'Torre del Homenaje', texto: 'Desde el cerro, la torre domina la campiña: a Estepa la llaman «el Balcón de Andalucía».' },
-        { t: 'iglesia', x: 18, y: 1, nombre: 'Iglesia de Santa María la Mayor', texto: 'Iglesia junto al castillo, en lo alto del Cerro de San Cristóbal.' },
+        { t: 'torre_homenaje', x: 24, y: 1, fondo: true, nombre: 'Torre del Homenaje', texto: 'Desde el cerro, la torre domina la campiña: a Estepa la llaman «el Balcón de Andalucía».' },
+        { t: 'santa_maria_estepa', x: 18, y: 1, nombre: 'Iglesia de Santa María la Mayor', texto: 'Iglesia junto al castillo, en lo alto del Cerro de San Cristóbal: nave de piedra y torre de ladrillo con chapitel.' },
         { t: 'ermita', x: 3, y: 2, nombre: 'Ermita del camino', obra: true, texto: 'Hay que reconstruir su plano a escala.' },
         { t: 'puesto', x: 4, y: 9, nombre: 'Obrador de mantecados', o: { toldo: '#d9a441', genero: '#e8c890' }, texto: 'Estepa es famosa por sus mantecados y polvorones.' },
         { t: 'casa', x: 9, y: 2 }, { t: 'casa', x: 9, y: 7 }, { t: 'fuente', x: 8, y: 15 }
