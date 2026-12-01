@@ -151,6 +151,14 @@ img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}
 /* Voz de la Sombra */
 .voz{position:fixed;inset:0;z-index:13;display:grid;place-items:end center;padding:16px;background:linear-gradient(transparent 30%,rgba(10,6,20,.85));animation:aparece .6s ease-out}
 @keyframes aparece{from{opacity:0}}
+/* Prólogo: la Sombra se presenta; la Campiña se oscurece casi por completo */
+.voz.prologo{place-items:center;background:radial-gradient(ellipse at 50% 55%,rgba(60,20,90,.55),rgba(6,3,12,.96) 70%);animation:aparece 1.4s ease-in}
+.voz.prologo .v-caja{box-shadow:inset 0 0 0 2px #8a5ad0,0 0 60px rgba(120,50,190,.8),5px 5px 0 #000}
+.voz.prologo .v-caja canvas{width:128px;height:128px}
+.voz.tiembla .v-caja{animation:tiembla .45s steps(6)}
+@keyframes tiembla{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(3px,1px)}}
+@media (max-width:600px){.voz.prologo .v-caja canvas{width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){.voz.prologo{animation:none}}
 .v-caja{width:min(760px,100%);display:flex;gap:14px;align-items:flex-start;background:#140a24;border:3px solid #000;box-shadow:inset 0 0 0 2px #6a4aa0,0 0 30px rgba(90,40,140,.6),5px 5px 0 #000;padding:14px 18px;margin-bottom:max(10px,env(safe-area-inset-bottom))}
 .v-caja canvas{width:96px;height:96px;image-rendering:pixelated;flex:none}
 .v-texto{flex:1;min-width:0}.v-texto small{display:block;color:#9a8ab8;font-size:16px}.v-texto b{font-weight:400;color:#c59bff;font-size:26px}

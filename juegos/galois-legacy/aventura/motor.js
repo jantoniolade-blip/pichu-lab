@@ -864,6 +864,15 @@
     10: 'Trae las trece piezas. Te espero donde termina lo olvidado.',
     13: 'El Archivo se abre. Ven a por mí.'
   };
+  /* Prólogo: la primera vez que se abre la Campiña, la Sombra se presenta antes de empezar. */
+  var PROLOGO = [
+    '…Así que el Compás ha despertado a otro alarife. Qué poca cosa.',
+    'Soy la Sombra del Olvido. Rompí el Compás de Galois en trece piezas y las escondí en los trece pueblos de la Campiña.',
+    'Cada número que alguien olvida me hace más grande. Las raíces, las fracciones, los signos… ya casi nadie los recuerda.',
+    'Me comí los planos de los alarifes, número a número. Mira la niebla: pronto la Campiña entera será mía.',
+    'Búscalas, si te atreves. Te espero en el Archivo. Y cada error que cometas por el camino… me alimentará.'
+  ];
+  VOCES[0] = PROLOGO.join(' ');
   function vocesVistas() { return ((C.rpg.flujo().voces) || []).slice().sort(function (a, b) { return a - b; }); }
   function vozSombra() {
     if (G.modo !== 'campina' || !$('voz').hidden) return;
@@ -871,14 +880,27 @@
     if (!toca.length || (estado().final || {}).hecho) return;
     var k = Math.max.apply(null, toca);
     C.rpg.flujo(function (f) { f.voces = (f.voces || []).concat(toca); });
-    var caja = $('voz'), txt = VOCES[k], i = 0; caja.hidden = false; $('vTexto').textContent = ''; $('vPiezas').textContent = k ? '✦ ' + k + ' / 13' : '…';
+    var lineas = k === 0 ? PROLOGO : [VOCES[k]], li = 0;
+    var caja = $('voz'), txt = lineas[0], i = 0; caja.hidden = false; $('vTexto').textContent = '';
+    caja.classList.toggle('prologo', k === 0);
+    $('vPiezas').textContent = k ? '✦ ' + k + ' / 13' : 'Prólogo · 1 / ' + lineas.length;
+    if (k === 0) { tono(55, .9, 'sawtooth', .05); tono(41, 1.2, 'triangle', .06); }
     var cv2 = $('vSombra'), x2 = cv2.getContext('2d'), hoja = S.hojaEnemigo('despejador_oscuro', { jefe: true, fase: k >= 10 ? 3 : k >= 4 ? 2 : 1 }), t0 = performance.now();
     clearInterval(G.vozInt); G.vozInt = setInterval(function () {
       x2.clearRect(0, 0, 64, 64); x2.imageSmoothingEnabled = false; S.pintar(x2, hoja, 'idle', 'left', S.indice(hoja, 'idle', (performance.now() - t0) / 1000), 32, 60, 1);
       if (i < txt.length) { i = REDUCIDO ? txt.length : i + 2; $('vTexto').textContent = txt.slice(0, i); if (i % 8 === 0) tono(110 + Math.random() * 30, .05, 'triangle', .03); }
       if (caja.hidden) clearInterval(G.vozInt);
     }, 45);
-    $('vSeguir').onclick = function () { if (i < txt.length) { i = txt.length; $('vTexto').textContent = txt; return; } caja.hidden = true; clearInterval(G.vozInt); if (k === 13) fichaFinal(); };
+    $('vSeguir').onclick = function () {
+      if (i < txt.length) { i = txt.length; $('vTexto').textContent = txt; return; }
+      if (li < lineas.length - 1) {
+        li++; txt = lineas[li]; i = 0; $('vTexto').textContent = '';
+        $('vPiezas').textContent = 'Prólogo · ' + (li + 1) + ' / ' + lineas.length;
+        if (li === lineas.length - 1) { tono(49, .8, 'sawtooth', .05); if (!REDUCIDO) { caja.classList.remove('tiembla'); void caja.offsetWidth; caja.classList.add('tiembla'); } }
+        return;
+      }
+      caja.hidden = true; caja.classList.remove('prologo', 'tiembla'); clearInterval(G.vozInt); if (k === 13) fichaFinal();
+    };
     $('vSeguir').focus({ preventScroll: true });
   }
   function pintarDiario() {
