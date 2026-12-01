@@ -14,6 +14,8 @@ juegos/<juego>/            Cada juego es un módulo independiente
   integer-ninja/            Números enteros (cortar frutas)
   divisibilidad/            Duelo de cartas + modo fácil sin cartas (facil.html)
   fracciones/               Laboratorio πCHU (fracciones con Biología y Geología)
+  trampa-cero/              Acertijos de números enteros
+  galois-legacy/            Aventura RPG por la Campiña sevillana (enemigos dibujados por código en shared/galois-sprites.js)
 shared/pixel-sprites.js     Sprites pixelados reutilizables
 
 Cada juego tiene su README con lo que se ha cambiado respecto al original.

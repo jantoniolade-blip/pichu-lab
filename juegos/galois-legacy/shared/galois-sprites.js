@@ -379,12 +379,12 @@
     grafico_tramposo:  { forma: 'grafica', c: '#c43a6a', g: '?', ataque: ['?', '95', '%'] },
     dado_caotico:      { forma: 'dado', c: '#f4efe6', g: '', ataque: ['1', '6', '?'] },
     ruleta_imposible:  { forma: 'ruleta', c: '#c8323a', c2: '#202030', g: '', ataque: ['0', '1/2', 'p'] },
-    cuadradon:         { forma: 'bloque', c: '#5a9ad8', g: 'A', ataque: ['A', '4x3', '12'], brazos: true },
-    perimetrax:        { forma: 'espina', c: '#2f8a5a', g: 'P', ataque: ['P', '2+2', '+'] },
-    centimetrin:       { forma: 'bola', c: '#e07a3a', g: 'CM', ataque: ['CM', 'x10', 'M'] },
-    unidad_perdida:    { forma: 'espectro', c: '#8a6a3a', g: 'KG', ataque: ['KG', 'L', 'M'] },
-    decimalin:         { forma: 'gota', c: '#3ab8c8', g: ',', ataque: ['0,5', '2,3', ','] },
-    coma_flotante:     { forma: 'espina', c: '#2a4aa8', g: ',', ataque: [',', 'x10', '0,1'] }
+    cuadradon:         { forma: 'rejilla', c: '#5a9ad8', g: 'A', ataque: ['A', '4x3', '12'], brazos: true },
+    perimetrax:        { forma: 'marco', c: '#2f9a5a', g: 'P', ataque: ['P', '2+2', '+'] },
+    centimetrin:       { forma: 'regla', c: '#f0b84a', g: '', ataque: ['CM', 'x10', 'M'] },
+    unidad_perdida:    { forma: 'pesa', c: '#7a8096', g: 'KG', ataque: ['KG', 'L', 'M'] },
+    decimalin:         { forma: 'gota', c: '#3ab8c8', g: '0,5', ataque: ['0,5', '2,3', ','] },
+    coma_flotante:     { forma: 'coma', c: '#3a5ac8', g: '', ataque: [',', 'x10', '0,1'] }
   };
   var ANIM_ENEMIGO = { idle: { n: 4, fps: 5, loop: true }, move: { n: 4, fps: 8, loop: true }, attack: { n: 6, fps: 10, loop: false }, hurt: { n: 3, fps: 9, loop: false }, defeat: { n: 6, fps: 8, loop: false } };
 
@@ -411,7 +411,7 @@
     var ecx = x0 + w / 2, ecy = y0 + h / 2;
     // pies
     var fcol = dark(c, .55);
-    if (E.forma !== 'espectro' && E.forma !== 'ruleta') { b.rect(Math.round(ecx - w / 4 - 2 + q.pies[0]), base - 2 + q.oy, 4, 3, fcol); b.rect(Math.round(ecx + w / 4 - 2 + q.pies[1]), base - 2 + q.oy, 4, 3, fcol); }
+    if (E.forma !== 'espectro' && E.forma !== 'ruleta' && E.forma !== 'pesa' && E.forma !== 'coma') { b.rect(Math.round(ecx - w / 4 - 2 + q.pies[0]), base - 2 + q.oy, 4, 3, fcol); b.rect(Math.round(ecx + w / 4 - 2 + q.pies[1]), base - 2 + q.oy, 4, 3, fcol); }
     switch (E.forma) {
       case 'bloque':
         b.rect(x0, y0, w, h - 2, c); b.rect(x0, y0 + h - 4, w, 2, cs); b.rect(x0 + 1, y0 + 1, w - 2, 1, cl); b.clear(x0, y0); b.clear(x0 + w - 1, y0);
@@ -475,60 +475,134 @@
         b.ellipse(Math.round(ecx), Math.round(ecy), 3, 3, '#d9a441');
         b.rect(Math.round(ecx) - 3, base - 3 + q.oy, 7, 3, '#5a3a24');
         break;
+      case 'rejilla': // Cuadradón: una baldosa de área 4 × 3
+        b.rect(x0, y0, w, h - 2, c);
+        var cw = w / 4, ch = (h - 4) / 3;
+        for (var ci = 0; ci < 4; ci++) for (var cj = 0; cj < 3; cj++) if ((ci + cj) % 2) b.rect(Math.round(x0 + ci * cw), Math.round(y0 + cj * ch), Math.round(cw), Math.round(ch), light(c, .14));
+        for (var gi = 1; gi < 4; gi++) b.rect(Math.round(x0 + gi * cw), y0, 1, h - 3, cs);
+        for (var gj = 1; gj < 3; gj++) b.rect(x0, Math.round(y0 + gj * ch), w, 1, cs);
+        b.rect(x0, y0 + h - 4, w, 2, cs); b.rect(x0 + 1, y0 + 1, w - 2, 1, cl); b.clear(x0, y0); b.clear(x0 + w - 1, y0);
+        break;
+      case 'marco': { // Perímetrax: solo el contorno, con marcas de medida
+        var t2 = Math.max(3, Math.round(w / 8)), top = Math.max(12, Math.round(h * (h > 30 ? .6 : .45)));
+        b.rect(x0, y0, w, top, c); b.rect(x0, y0, t2, h - 2, c); b.rect(x0 + w - t2, y0, t2, h - 2, c); b.rect(x0, y0 + h - 2 - t2, w, t2, c);
+        b.rect(x0 + 1, y0 + 1, w - 2, 1, cl);
+        for (var mk = 2; mk < w - 1; mk += 3) b.set(x0 + mk, y0 + h - 3, cl);
+        for (var mk2 = top + 1; mk2 < h - 3; mk2 += 3) { b.set(x0, y0 + mk2, cl); b.set(x0 + w - 1, y0 + mk2, cl); }
+        [[x0, y0 + h - 3], [x0 + w - 2, y0 + h - 3]].forEach(function (p) { b.rect(p[0], p[1], 2, 1, '#fffbe8'); });
+        return { x0: x0, y0: y0, w: w, h: h, cx: ecx, cy: ecy, gy: y0 + top + 1 };
+      }
+      case 'regla': { // Centimetrín: una regla con sus centímetros
+        var rh = Math.round(h * .75), ry = base - rh - 1 + q.oy, rx = x0 - 3, rw = w + 6;
+        b.rect(rx, ry, rw, rh, c); b.rect(rx, ry + rh - 2, rw, 2, cs); b.rect(rx + 1, ry + 1, rw - 2, 1, cl);
+        for (var tk = 1; tk < rw - 1; tk += 2) { var tl = tk % 10 === 1 ? 4 : tk % 5 === 1 ? 3 : 1; b.rect(rx + tk, ry + rh - 2 - tl, 1, tl, dark(c, .5)); }
+        b.clear(rx, ry); b.clear(rx + rw - 1, ry);
+        return { x0: rx, y0: ry, w: rw, h: rh, cx: rx + rw / 2, cy: ry + rh / 2 };
+      }
+      case 'pesa': { // Unidad Perdida: una pesa de kilo que se ha vuelto fantasma
+        var ar = Math.max(3, Math.round(w / 5));
+        b.ellipse(Math.round(ecx), y0 + 4, ar, 4, cs); b.ellipse(Math.round(ecx), y0 + 4, ar - 2, 2, null);
+        var bt = y0 + 7, bh2 = h - 9;
+        for (var pj = 0; pj < bh2; pj++) { var ins = Math.round((1 - pj / bh2) * w * .16); b.rect(x0 + ins, bt + pj, w - 2 * ins, 1, pj < 2 ? cl : c); }
+        b.rect(x0 + Math.round(w * .2), bt + 3, 2, bh2 - 6, cl);
+        for (var pi = 0; pi < w; pi++) if ((pi + (fase || 0) * 2) % 6 < 3) b.clear(x0 + pi, bt + bh2 - 1);
+        return { x0: x0, y0: bt, w: w, h: bh2, cx: ecx, cy: bt + bh2 / 2 };
+      }
+      case 'coma': { // Coma Flotante: una coma gigante que flota
+        var hr = Math.round(w * .4), hcy = y0 + Math.round(h * .36);
+        b.ellipse(Math.round(ecx), hcy, hr, hr, c);
+        b.ellipse(Math.round(ecx) - 1, hcy + 2, hr - 2, hr - 3, c);
+        var n = 8; for (var cm = 0; cm <= n; cm++) { var u = cm / n, tx = ecx + hr * .45 - u * hr * 1.4, ty = hcy + hr * .6 + u * (base - 3 - hcy - hr * .6), tr = Math.max(1, Math.round((1 - u) * hr * .45 + .6)); b.ellipse(Math.round(tx), Math.round(ty), tr, tr, c); }
+        b.rect(Math.round(ecx - hr / 2), hcy - hr + 3, 3, 2, cl);
+        [[-hr, 2], [hr - 2, 0], [-hr + 3, 5]].forEach(function (p, i3) { b.set(Math.round(ecx + p[0]), base - 2 - p[1] - ((fase || 0) + i3) % 3, light(c, .55)); });
+        return { x0: x0, y0: hcy - hr, w: w, h: hr * 2, cx: ecx, cy: hcy };
+      }
     }
     return { x0: x0, y0: y0, w: w, h: h, cx: ecx, cy: ecy };
   }
 
-  function caraEnemigo(b, q, G, E) {
-    var ey = Math.round(G.y0 + Math.max(5, G.h * .22)), ex1 = Math.round(G.cx - 5), ex2 = Math.round(G.cx + 2);
-    if (E.forma === 'grafica') ey = G.y0 + 6;
-    if (E.forma === 'espectro') ey = G.y0 + 6;
+  /* Cara de monstruo: cuencas oscuras con ojos que brillan, cejas en V y boca con colmillos.
+     Se dibuja en «unidades» de cara; en los jefes cada unidad son 2 píxeles. */
+  function caraEnemigo(b, q, G, E, brillo, k) {
+    k = k || 1;
+    var ey = Math.round(G.y0 + Math.max(5, G.h * .24)), cx = Math.round(G.cx);
+    if (E.forma === 'grafica' || E.forma === 'espectro') ey = G.y0 + 6 * k;
+    if (E.forma === 'pesa') ey = G.y0 + 4 * k;
+    if (E.forma === 'coma') ey = Math.round(G.cy - 3 * k);
     if (E.forma === 'ruleta') return;
-    var white = '#fffbe8', pup = '#1a1124';
-    [ex1, ex2].forEach(function (ex, i) {
-      if (q.ojos === 'closed') b.rect(ex, ey + 1, 3, 1, pup);
-      else if (q.ojos === 'x') { b.set(ex, ey, pup); b.set(ex + 2, ey, pup); b.set(ex + 1, ey + 1, pup); b.set(ex, ey + 2, pup); b.set(ex + 2, ey + 2, pup); }
-      else { b.rect(ex, ey, 3, 3, white); b.rect(ex + (i ? 0 : 0), ey + 1, 2, 2, E.forma === 'espectro' ? '#ffe04a' : pup); if (E.forma === 'espectro') b.rect(ex, ey, 3, 3, '#ffe04a'); }
-      // cejas enfadadas
-      if (q.ojos !== 'x') { if (i === 0) b.line(ex - 1, ey - 2, ex + 2, ey - 1, pup); else b.line(ex, ey - 1, ex + 3, ey - 2, pup); }
-      if (q.ojos === 'furia') b.set(ex + 1, ey + 1, '#ff3a3a');
+    var hueso = '#f4ead2', pup = '#12060e', cuenca = dark(E.c, .78), luz = brillo || (E.forma === 'espectro' || E.forma === 'pesa' ? '#ffe04a' : '#ff3a2a');
+    function R(x, y, w, h, c) { b.rect(cx + x * k, ey + y * k, w * k, h * k, c); }
+    [-6, 2].forEach(function (ex, i) {
+      if (q.ojos === 'x') { [[0, 0], [3, 0], [1, 1], [2, 1], [0, 2], [3, 2]].forEach(function (p) { R(ex + p[0], p[1], 1, 1, pup); }); return; }
+      R(ex, 0, 4, 3, cuenca);
+      if (q.ojos === 'closed') R(ex, 1, 4, 1, luz);
+      else { R(ex + (i ? 0 : 1), 1, 3, 1, luz); R(i ? ex + 1 : ex + 2, 2, 1, 1, luz); R(i ? ex : ex + 3, 1, 1, 1, q.ojos === 'furia' ? '#ffffff' : '#ffd8a0'); }
+      // ceja gruesa en V: alta por fuera, baja junto a la nariz
+      for (var t = 0; t < 5; t++) { var x = i ? ex + 4 - t : ex - 1 + t, y = -2 + Math.floor(t / 2); R(x, y, 1, 1, pup); if (t < 4) R(x, y + 1, 1, 1, pup); }
     });
-    var my = ey + 4;
-    if (E.forma === 'dado' || E.forma === 'grafica') my = ey + 4;
-    if (q.boca === 'abierta') { b.rect(Math.round(G.cx - 3), my, 6, 3, '#4a1020'); b.rect(Math.round(G.cx - 2), my, 1, 1, white); b.rect(Math.round(G.cx + 1), my, 1, 1, white); }
-    else { b.rect(Math.round(G.cx - 2), my + 1, 5, 1, pup); b.set(Math.round(G.cx - 3), my, pup); b.set(Math.round(G.cx + 3), my, pup); }
+    var my = 4;
+    if (q.boca === 'abierta') {
+      R(-4, my, 9, 4, '#2a0612'); R(-3, my + 1, 7, 2, '#9a1830');
+      [-4, -1, 2].forEach(function (d) { R(d, my, 2, 1, hueso); R(d, my + 1, 1, 1, hueso); });
+      [-3, 0, 3].forEach(function (d) { R(d, my + 2, 1, 2, hueso); });
+    } else {
+      R(-4, my, 9, 2, '#2a0612'); R(-3, my + 2, 7, 1, '#2a0612');
+      [-3, 0, 3].forEach(function (d) { R(d, my, 1, 2, hueso); });
+      R(-2, my + 2, 1, 1, hueso); R(2, my + 2, 1, 1, hueso);
+    }
+  }
+
+  /* Cuernos de hueso (casi todos los tienen) */
+  var SIN_CUERNOS = { ruleta: 1, balanza: 1, iman: 1, parentesis: 1, espectro: 1, pesa: 1 };
+  function cuernos(b, G, jefe) {
+    var L = jefe ? 7 : 5, hueso = '#e8dcc0', som = '#9a8a6a';
+    [-1, 1].forEach(function (s) {
+      var bx = Math.round(G.cx + s * G.w * .32), by = G.y0 + 1;
+      for (var k = 0; k < L; k++) { var x = bx + s * Math.round(k * .7), y = by - k, gro = k < L / 2 ? 2 : 1; b.rect(s > 0 ? x : x - gro + 1, y, gro, 1, k < 2 ? som : hueso); }
+    });
   }
 
   function dibujarEnemigo(id, anim, f, opt) {
     opt = opt || {};
     var E0 = enemigos[id] || enemigos.primox, E = Object.assign({}, E0);
     var fase = opt.fase || 1, jefe = !!opt.jefe;
+    E.c = mix(E.c, '#1c1030', .3); if (E.c2) E.c2 = mix(E.c2, '#1c1030', .3);
     if (jefe && fase === 2) E.c = mix(E.c, '#ff3a2a', .35);
     if (jefe && fase === 3) E.c = mix(E.c, '#2a0a3a', .45);
     var S = jefe ? 64 : 40, base = S - 3;
     var b = new Buf(S, S), q = poseEnemigo(anim, f);
     var W = jefe ? 38 : 24, H = jefe ? 38 : 24;
-    if (E.forma === 'espectro' || E.forma === 'balanza') H += jefe ? 6 : 4;
+    if (E.forma === 'espectro' || E.forma === 'balanza' || E.forma === 'pesa') H += jefe ? 6 : 4;
+    // sombra en el suelo: le da peso
+    if (E.forma !== 'espectro' && E.forma !== 'pesa' && E.forma !== 'coma') b.ellipse(S / 2 + q.ox, base, Math.round(W * .45), 1, '#0a0614');
     var G = cuerpoEnemigo(b, E, q, W, H, S / 2, base, f);
+    // sombreado tramado en la parte baja del cuerpo
+    for (var yy = Math.round(G.y0 + G.h * .62); yy < G.y0 + G.h + 2; yy++) for (var xx = G.x0 - 2; xx < G.x0 + G.w + 2; xx++) if ((xx + yy) % 2 === 0 && b.get(xx, yy) === E.c) b.set(xx, yy, dark(E.c, .3));
+    if (!SIN_CUERNOS[E.forma]) cuernos(b, G, jefe);
     // brazos (los que los tienen)
     if (E.brazos) {
       var ay = Math.round(G.y0 + G.h / 2), sw = q.brazo;
-      b.line(G.x0 - 1, ay, G.x0 - 5, ay - 2 - sw, dark(E.c, .45), 2); b.rect(G.x0 - 7, ay - 4 - sw, 3, 3, light(E.c, .2));
-      b.line(G.x0 + G.w, ay, G.x0 + G.w + 4, ay - 2 + sw, dark(E.c, .45), 2); b.rect(G.x0 + G.w + 4, ay - 4 + sw, 3, 3, light(E.c, .2));
+      var una = '#f4ead2';
+      b.line(G.x0 - 1, ay, G.x0 - 5, ay - 2 - sw, dark(E.c, .45), 2); b.set(G.x0 - 7, ay - 5 - sw, una); b.set(G.x0 - 8, ay - 3 - sw, una); b.set(G.x0 - 6, ay - 6 - sw, una);
+      b.line(G.x0 + G.w, ay, G.x0 + G.w + 4, ay - 2 + sw, dark(E.c, .45), 2); b.set(G.x0 + G.w + 6, ay - 5 + sw, una); b.set(G.x0 + G.w + 7, ay - 3 + sw, una); b.set(G.x0 + G.w + 5, ay - 6 + sw, una);
     }
     // símbolo matemático en el cuerpo
-    if (E.g) {
+    if (E.g && opt.glifo) {   // el símbolo ya no se pinta en el cuerpo: sale en los ataques
       var k = jefe ? 2 : 1, gw = anchoTexto(E.g, k), gy = Math.round(G.y0 + G.h - 5 * k - (E.forma === 'bloque' ? 5 : E.forma === 'bola' || E.forma === 'gota' ? 4 : 3) * k);
       if (E.forma === 'espectro') gy = G.y0 + G.h - 9 * k;
       if (E.forma === 'grafica') gy = G.y0 + 15 * k;
       if (E.forma === 'iman' || E.forma === 'balanza') gy = G.y0 - 1;
+      if (E.forma === 'pesa') gy = G.y0 + G.h - 6 * k;
+      if (G.gy != null) gy = G.gy;
       texto(b, E.g, Math.round(G.cx - gw / 2), Math.round(gy), E.forma === 'bloque' || E.forma === 'bola' ? '#2a1a20' : '#fffbe8', k);
     }
-    caraEnemigo(b, q, G, E);
+    caraEnemigo(b, q, G, E, jefe && fase === 3 ? '#d07aff' : null, jefe ? 2 : 1);
     if (jefe) { // corona del jefe
       var cx = Math.round(G.cx), cy = G.y0 - 5;
-      b.rect(cx - 7, cy + 2, 15, 3, '#f2c14e'); [-7, -3, 1, 5].forEach(function (d, i) { b.rect(cx + d, cy - (i % 2 ? 2 : 0), 3, 3, '#f2c14e'); });
-      b.set(cx - 2, cy + 3, '#d83a3a'); b.set(cx + 2, cy + 3, '#3a8ad8');
+      // corona de pinchos, de oro viejo
+      b.rect(cx - 7, cy + 2, 15, 3, '#a8822a'); b.rect(cx - 7, cy + 2, 15, 1, '#d8b04a');
+      [-7, -4, -1, 2, 5].forEach(function (d, i) { var hh = i === 2 ? 5 : i % 2 ? 3 : 4; for (var r = 0; r < hh; r++) b.rect(cx + d + (r > hh - 2 ? 1 : 0), cy + 2 - r, r > hh - 2 ? 1 : 3, 1, '#a8822a'); });
+      b.set(cx, cy + 3, '#e02a3a'); b.set(cx - 4, cy + 3, '#5a1020'); b.set(cx + 4, cy + 3, '#5a1020');
       if (fase >= 2) { b.line(G.x0 - 2, G.y0 + 4, G.x0 - 6, G.y0 - 4, '#ffefe0', 2); b.line(G.x0 + G.w + 1, G.y0 + 4, G.x0 + G.w + 5, G.y0 - 4, '#ffefe0', 2); }
     }
     b.outline();

@@ -810,6 +810,14 @@
     actualizarHUD();
     if (!PRUEBA) setTimeout(vozSombra, 400);
   }
+  // Retrato de un enemigo con el mismo sprite que se ve al jugar (el segundo de cada mundo es el jefe)
+  var cacheRetrato = {};
+  function retrato(id, jefe) {
+    var key = id + (jefe ? ':j' : ''); if (cacheRetrato[key]) return cacheRetrato[key];
+    var h = S.hojaEnemigo(id, jefe ? { jefe: true, fase: 1 } : {}), cv = document.createElement('canvas'); cv.width = h.fw; cv.height = h.fh;
+    cv.getContext('2d').drawImage(h.canvas, 0, 0, h.fw, h.fh, 0, 0, h.fw, h.fh);
+    return (cacheRetrato[key] = cv.toDataURL());
+  }
   // Glifo matemático de cada pueblo: dice de un vistazo qué se aprende allí
   var GLIFO = { 1: '√', 2: '÷', 3: '±', 4: '½', 5: '%', 6: 'x', 7: '=', 8: 'ƒ', 9: 'x̄', 10: 'P', 11: '▭', 12: 'm', 13: ',' };
   function estadoPueblo(id) {
@@ -920,7 +928,7 @@
     var ICONO = ['✦', '⚔', '⌂', '⚔', '♛'];
     $('cFicha').innerHTML = '<div class="f-cab"><span class="f-glifo ' + estadoPueblo(w.id) + '">' + esc(GLIFO[w.id]) + '</span><div><h2>' + esc(w.lugar) + '</h2><p class="lugar">' + esc(w.tema) + '</p></div></div>' +
       '<div class="f-avs">' + w.aventuras.map(function (a, i) { var st = F.estrellas(estado().aventuras[w.id + '-' + (i + 1)]), sig = ok && pendiente(w.id) === i + 1; return '<span class="av' + (st ? ' ok' : '') + (sig ? ' sig' : '') + (i === 4 ? ' jefe' : '') + '" title="' + esc(a.nombre + ' · ' + a.tipo) + '" aria-label="' + esc(a.nombre) + (st ? ', ' + st + ' estrellas' : '') + '"><i>' + ICONO[i] + '</i><b>' + (st ? '★'.repeat(st) : '') + '</b></span>'; }).join('') + '</div>' +
-      '<div class="enem">' + w.enemigos.map(function (e, k) { return '<img src="../assets/pichu-royale/enemigos/' + e + '.png" alt="' + esc(NOMBRE_ENEMIGO[e]) + '" title="' + esc(NOMBRE_ENEMIGO[e]) + '" width="' + (k ? 64 : 48) + '" height="' + (k ? 64 : 48) + '">'; }).join('') + '</div>' +
+      '<div class="enem">' + w.enemigos.map(function (e, k) { return '<img src="' + retrato(e, k > 0) + '" alt="' + esc(NOMBRE_ENEMIGO[e]) + '" title="' + esc(NOMBRE_ENEMIGO[e]) + '" width="' + (k ? 64 : 48) + '" height="' + (k ? 64 : 48) + '">'; }).join('') + '</div>' +
       (ok ? '<button type="button" class="gl-btn" id="cEntrar">▶ ' + (hechas ? 'Volver' : 'Entrar') + '</button>' : '<p class="bloqueo">🔒 ' + CAM.vecinos(w.id).map(function (v) { return esc(lugar(v.id)); }).join(' · ') + '</p>');
     var b = $('cEntrar'); if (b) b.onclick = function () { cargarMundo(w.id); };
     document.querySelectorAll('.cm').forEach(function (m) { m.setAttribute('aria-current', String(+m.dataset.m === w.id)); });
