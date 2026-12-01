@@ -626,7 +626,7 @@
   function mostrarPremio(r, B) {
     $('reto').hidden = true;
     var p = $('premio'), leg = r.cartas && r.cartas.some(function (c) { return c.rareza === 'legendaria'; });
-    var cartas = (r.cartas || []).map(function (c) { return '<div class="pc"><div class="pc-i"><img src="' + GaloisArte.carta(c) + '" alt="' + esc(c.nombre) + '"><img src="' + GaloisArte.reverso(c.mundo) + '" alt=""></div><b>' + esc(c.nombre) + '</b><small>' + esc(D.rarezas[c.rareza]) + ' · ' + esc(D.categorias[c.categoria]) + '</small></div>'; }).join('');
+    var cartas = (r.cartas || []).map(function (c) { return '<div class="pc"><div class="pc-i"><img src="' + GaloisArte.carta(c) + '" alt="' + esc(c.nombre) + '"><img src="' + GaloisArte.reverso(c.mundo) + '" alt=""></div><b>' + esc(c.nombre) + '</b>' + (!r.prueba && window.GaloisSaber ? '<button type="button" class="pc-saber" data-saber="' + esc(c.id) + '" title="¿Sabías que…?">✦ ¿Sabías que…?</button>' : '') + '</div>'; }).join('');
     var titulo = r.cofre ? '¡Cofre abierto!' : r.practica === 'diario' ? '¡Reto diario superado!' : r.practica === 'repaso' ? '¡Repaso completado!' : B && B.etapa === 5 ? '¡Jefe derrotado! Pieza del Compás recuperada' : '¡Aventura superada!';
     var est = B && B.etapa ? F.estrellas({ hecha: true, mejor: B.errores }) : 0, mejorEst = B && B.etapa && W ? F.estrellas(estado().aventuras[W.id + '-' + B.etapa]) : 0;
     var extra = (est ? '<p class="estrellas" aria-label="' + est + ' de 3 estrellas">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= est ? 'on' : '') + '">★</span>'; }).join('') + '</p>' : '') +
@@ -643,6 +643,12 @@
       (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">🛤 ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)); }).join(' · ') + '</p>' : '') +
       (B && B.etapa === 5 && todosHechos() ? '<p class="nota">✦ 13 / 13 · El Archivo de Galois se ha abierto</p>' : '');
     p.hidden = false; SFX.cofre();
+    p.querySelectorAll('[data-saber]').forEach(function (b) {
+      b.onclick = function () {
+        var c = D.cartas.find(function (x) { return x.id === b.dataset.saber; }); if (!c) return;
+        GaloisSaber.abrir(c, function (res) { if (res) { b.outerHTML = '<span class="pc-oro">★ Dorada</span>'; SFX.victoria(); } else { b.disabled = true; b.textContent = '↻ mañana'; } $('pSeguir').focus({ preventScroll: true }); });
+      };
+    });
     var cc = $('pCofre'), x2 = cc.getContext('2d'), fr = 0; x2.imageSmoothingEnabled = false; clearInterval(G.cofreInt);
     G.cofreInt = setInterval(function () { x2.clearRect(0, 0, 64, 64); x2.drawImage(E.objeto('cofre', Math.min(3, fr), leg ? 'legendaria' : (r.cartas && r.cartas.some(function (c) { return c.rareza === 'epica'; }) ? 'epica' : '')), 0, 0, 64, 64); if (++fr > 3) clearInterval(G.cofreInt); }, REDUCIDO ? 0 : 180);
     $('pSeguir').focus({ preventScroll: true });

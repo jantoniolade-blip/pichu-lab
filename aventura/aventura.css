@@ -199,3 +199,5 @@ img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}
 .metas{display:flex;gap:8px;flex-wrap:wrap}.metas span{padding:4px 10px;background:#142037;border:2px solid #000;font-size:20px}.metas span.ok{background:#2a3a1a;color:#9df07a}.metas .m-fin{margin-left:auto;color:#ffd8a8}
 .c-ficha .gl-btn{margin-top:auto}
 @media (max-width:760px){.c-cab h1{font-size:22px}.c-cab .gl-btn.ico{min-width:44px;min-height:44px;font-size:21px}.c-iconos{gap:6px}.f-cab h2{font-size:26px}.f-glifo{width:48px;height:48px;font-size:22px}}
+.pc-saber{margin-top:6px;min-height:40px;padding:4px 10px;background:#c59bff;color:#1a1124;border:3px solid #000;box-shadow:3px 3px 0 #000;font-size:18px}.pc-saber:disabled{opacity:.6}
+.pc-oro{display:block;margin-top:6px;color:#ffd76a;font-size:22px}

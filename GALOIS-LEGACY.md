@@ -225,3 +225,23 @@ Pruebas: `node pruebas/flujo.js` (28 comprobaciones).
 **Música:** la música del pueblo no se corta cuando aparece un enemigo. Se le añaden capas de tensión según la distancia: latido, bajo inquieto con semitono, pinchazo agudo disonante y charles. Cuando un enemigo entra en pantalla suena un acorde corto; con el jefe, un zumbido grave. Si el jefe todavía no se puede desafiar, solo inquieta. Cada pueblo tiene ahora su propia música de combate (su escala y su tónica, con palmas en los de modo andaluz). API nueva: `GaloisMusica.peligro(n, jefe)` y `GaloisMusica.aviso(jefe)`.
 
 **Menos texto:** cabecera del mapa solo con iconos; la ficha de cada pueblo es glifo, nombre, tema, cinco casillas de aventura con sus estrellas, los enemigos y un botón. La ficha del Archivo muestra las piezas y tres contadores (★ / 130, 📓 / 3, finales / 2). Mensajes de la Sombra, voces del jefe final, epílogos, premios y avisos reducidos a una línea. Portada más corta.
+
+
+## Diciembre de 2026 · Álbum nuevo y cartas que enseñan
+
+**Álbum como libro** (`coleccion/index.html`, `album.js`, `estilo.css`): una página por pueblo con las 6 cartas, casi sin texto.
+Arriba, una fila de medallones con el glifo de cada tema (un punto rojo avisa de cartas nuevas) y el contador 🃏 /78 y ★ doradas.
+Las cartas que faltan se ven como siluetas numeradas. Se pasa de página con ‹ ›, flechas del teclado o deslizando en el móvil.
+Logros (🏆) y perfil con exportar/importar (⚙) quedan en diálogos aparte. Exportar ahora incluye los datos de aprendizaje
+(cuaderno de errores, reto diario, dominio por tema), las cartas doradas y el jefe final; importar admite los mundos 11-13.
+
+**Cartas que enseñan** (`coleccion/saber.js`): cada carta conseguida tiene un botón ✦ «¿Sabías que…?» en el álbum y en la
+pantalla de premio. Sale una pregunta rápida de tres opciones:
+- *¿Qué carta es?*: se lee su descripción con las palabras del nombre tapadas (▢▢▢).
+- *¿Dónde está?*: se elige el pueblo (solo monumentos, campiña, tradiciones y devociones; Triana, Itálica y Sevilla no se usan como distractores entre sí).
+
+Acertar vuelve la carta **dorada** (+5 monedas, +10 XP). Fallar enseña la respuesta y se puede reintentar al día siguiente,
+para que no se gane probando al azar. Logros *Ojo de alarife* (1 dorada), *Guía de la Campiña* (13) y *Sabio de la Campiña* (todas).
+Guardado: `rpg.doradas` y `rpg.saberFallos` en el perfil del alias. Con `?prueba=1` no aparece el botón.
+
+Pruebas: `node pruebas/saber.js` (todas las cartas: tres opciones distintas, la correcta una sola vez y el nombre nunca a la vista).

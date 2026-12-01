@@ -39,6 +39,7 @@
     r.aventuras = r.aventuras && typeof r.aventuras === 'object' ? r.aventuras : {};
     r.cofres = r.cofres && typeof r.cofres === 'object' ? r.cofres : {};
     r.inv = r.inv && typeof r.inv === 'object' ? r.inv : {}; r.inv.pocion = Math.max(0, +r.inv.pocion || 0);
+    r.doradas = Array.isArray(r.doradas) ? r.doradas : []; r.saberFallos = r.saberFallos && typeof r.saberFallos === 'object' ? r.saberFallos : {};
     p.rpg = r; return r;
   }
   function azar(n) { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
@@ -66,6 +67,9 @@
     'diario-7': { nombre: 'Semana del Compás', desc: 'Supera el reto diario siete días seguidos.', icono: '🗓️' },
     'repaso-10': { nombre: 'Memoria de alarife', desc: 'Corrige en el repaso 10 errores de tu cuaderno.', icono: '📓' },
     'tres-estrellas': { nombre: 'Perfeccionista', desc: 'Consigue ★★★ en todas las aventuras de un mundo.', icono: '🌠' },
+    'dorada-1': { nombre: 'Ojo de alarife', desc: 'Consigue tu primera carta dorada respondiendo su pregunta.', icono: '✨' },
+    'dorada-13': { nombre: 'Guía de la Campiña', desc: 'Consigue 13 cartas doradas.', icono: '🧭' },
+    'dorada-todas': { nombre: 'Sabio de la Campiña', desc: 'Consigue todas las cartas doradas.', icono: '📜' },
     'jefe-final': { nombre: 'Alarife Mayor', desc: 'Derrota a la Sombra del Olvido en el Archivo de Galois.', icono: '🏛️' },
     'final-verdadero': { nombre: 'Memoria de la Campiña', desc: 'Descubre el final verdadero: la Sombra recuerda quién fue.', icono: '🌅' }
   };
@@ -90,6 +94,7 @@
     if (f.diario && f.diario.racha >= 7) add('diario-7');
     if ((f.corregidos || 0) >= 10) add('repaso-10');
     if (r.final && r.final.hecho) add('jefe-final');
+    var nd = (r.doradas || []).length; if (nd >= 1) add('dorada-1'); if (nd >= 13) add('dorada-13'); if (nd >= NC()) add('dorada-todas');
     if (r.final && r.final.verdadero) add('final-verdadero');
     for (var m3 = 1; m3 <= NM(); m3++) { var tres = true; for (var e3 = 1; e3 <= 5; e3++) { var av = r.aventuras[m3 + '-' + e3]; if (!av || !av.hecha || av.mejor > 0) tres = false; } if (tres) { add('tres-estrellas'); break; } }
     var completos = 0;
@@ -135,7 +140,7 @@
   /* ---------- RPG ---------- */
   function estado() {
     var db = leer(), p = perfil(db), r = rpgDe(p), n = nivelDe(r.xp);
-    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), final: r.final ? JSON.parse(JSON.stringify(r.final)) : null, heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
+    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), final: r.final ? JSON.parse(JSON.stringify(r.final)) : null, doradas: r.doradas.slice(), heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
   }
   function preferencias(o) { var db = leer(), p = perfil(db), r = rpgDe(p); if (o.heroe) r.heroe = String(o.heroe).slice(0, 30); if (/^(explorador|aventurero|maestro)$/.test(o.dificultad || '')) r.dificultad = o.dificultad; guardar(db); }
 
@@ -191,6 +196,17 @@
     var logros = comprobarLogros(p, r); guardar(db);
     return { xp: xp, monedas: monedas, logros: logros, primera: primera, nivel: nivelDe(r.xp), subeNivel: nivelDe(r.xp) > antes, final: JSON.parse(JSON.stringify(r.final)) };
   }
+  /* Cartas que enseñan: una carta conseguida se vuelve dorada al acertar su pregunta.
+     Si se falla, se puede volver a intentar al día siguiente. */
+  function hoyTxt() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function puedeSaber(id) { var db = leer(), p = perfil(db), r = rpgDe(p); return p.cartas.indexOf(id) >= 0 && r.doradas.indexOf(id) < 0 && r.saberFallos[id] !== hoyTxt(); }
+  function dorar(id) {
+    var db = leer(), p = perfil(db), r = rpgDe(p);
+    if (p.cartas.indexOf(id) < 0 || r.doradas.indexOf(id) >= 0) return null;
+    r.doradas.push(id); delete r.saberFallos[id]; r.monedas += 5; r.xp += 10;
+    var logros = comprobarLogros(p, r); guardar(db); return { monedas: 5, xp: 10, logros: logros };
+  }
+  function saberFallo(id) { var db = leer(), p = perfil(db), r = rpgDe(p); if (p.cartas.indexOf(id) < 0) return; r.saberFallos[id] = hoyTxt(); guardar(db); }
   function usarPocion() { var db = leer(), p = perfil(db), r = rpgDe(p); if (r.inv.pocion < 1) return false; r.inv.pocion--; guardar(db); return true; }
 
   /* ---------- Aviso animado de carta (también desde los minijuegos) ---------- */
@@ -240,6 +256,6 @@
   window.GaloisColeccion = {
     activo: activo, seleccionar: function (s) { try { localStorage.setItem(ACTIVE, normal(s)); } catch (e) {} return activo(); },
     leer: leer, perfil: perfil, registrarResultado: registrarResultado, avisar: avisar, LOGROS: LOGROS,
-    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, finalCompletado: finalCompletado, nivelDe: nivelDe, xpNivel: xpNivel }
+    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, finalCompletado: finalCompletado, dorar: dorar, saberFallo: saberFallo, puedeSaber: puedeSaber, nivelDe: nivelDe, xpNivel: xpNivel }
   };
 })();
