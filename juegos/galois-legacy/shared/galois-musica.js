@@ -1,10 +1,12 @@
 /* =====================================================================
    GALOIS LEGACY · música chiptune original (Web Audio, sin archivos)
    ---------------------------------------------------------------------
-   Todas las melodías se componen aquí por reglas (motivos que se repiten
-   y varían sobre progresiones de acordes), con sabor andaluz en varios
-   mundos (modo frigio con tercera mayor y cadencia andaluza). No se usa
-   ninguna melodía existente.
+   La música de exploración se compone aquí por reglas (motivos que se
+   repiten y varían sobre progresiones de acordes), con sabor andaluz en
+   varios mundos (modo frigio con tercera mayor y cadencia andaluza).
+   Los combates y el jefe tienen temas escritos nota a nota (TEMAS), al
+   estilo de las batallas de las RPG de consola portátil. Todas las
+   melodías son originales: no se usa ninguna existente.
 
    API (window.GaloisMusica):
      tocar(pista, {mundo, fase})   pistas: campina, mundo, reto, combate,
@@ -93,6 +95,81 @@
     return { esc: esc, raiz: raiz, prog: prog, mel: mel, bpm: cfg.bpm, compases: compases };
   }
 
+  /* ---------- Temas de combate escritos nota a nota ----------
+     Melodías originales con el carácter de las batallas de las RPG de consola
+     portátil: entrada de encuentro, tempo alto, bajo galopante en octavas,
+     arpegios rápidos y un estribillo heroico que se queda en la cabeza.
+     Cada compás tiene 16 semicorcheas; [nota MIDI o null, duración]. */
+  var ACORDES = { Am: [57, 60, 64], F: [53, 57, 60], G: [55, 59, 62], E: [52, 56, 59], Dm: [50, 53, 57], C: [48, 52, 55] };
+  var TEMAS = {
+    combate: {
+      bpm: 168,
+      intro: [
+        { a: 'Am', bajo: 'trem', m: [81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66].map(function (n) { return [n, 1]; }) },
+        { a: 'E', bajo: 'golpes', golpes: [0, 2, 4, 8, 10], m: [[64, 1], [null, 1], [64, 1], [null, 1], [64, 1], [null, 3], [76, 1], [null, 1], [76, 1], [null, 1], [71, 2], [68, 2]] },
+        { a: 'E', bajo: 'trem', redoble: true, m: [[69, 1], [71, 1], [72, 1], [74, 1], [76, 1], [77, 1], [79, 1], [80, 1], [81, 8]] }
+      ],
+      bucle: [
+        { a: 'Am', m: [[76, 3], [81, 3], [79, 2], [81, 4], [76, 2], [72, 2]] },
+        { a: 'Am', m: [[74, 3], [76, 3], [72, 2], [69, 6], [null, 2]] },
+        { a: 'F', m: [[72, 3], [77, 3], [76, 2], [77, 2], [79, 2], [81, 4]] },
+        { a: 'G', m: [[79, 3], [74, 3], [71, 2], [74, 4], [79, 2], [77, 2]] },
+        { a: 'Am', m: [[76, 3], [81, 3], [79, 2], [81, 4], [83, 2], [84, 2]] },
+        { a: 'Am', m: [[83, 3], [81, 3], [79, 2], [76, 6], [null, 2]] },
+        { a: 'F', m: [[77, 2], [76, 2], [77, 2], [81, 2], [79, 2], [77, 2], [76, 2], [74, 2]] },
+        { a: 'E', redoble: true, m: [[76, 6], [71, 2], [68, 4], [71, 2], [74, 2]] },
+        { a: 'Dm', m: [[74, 6], [77, 2], [81, 6], [79, 2]] },
+        { a: 'Dm', m: [[77, 4], [76, 2], [74, 2], [77, 8]] },
+        { a: 'Am', m: [[76, 6], [72, 2], [76, 6], [81, 2]] },
+        { a: 'Am', m: [[79, 4], [77, 2], [76, 2], [72, 8]] },
+        { a: 'F', m: [[72, 2], [77, 2], [81, 2], [84, 2], [83, 2], [81, 2], [79, 2], [77, 2]] },
+        { a: 'G', m: [[79, 2], [83, 2], [86, 2], [83, 2], [79, 2], [74, 2], [71, 2], [74, 2]] },
+        { a: 'E', m: [[80, 8], [76, 4], [80, 4]] },
+        { a: 'E', redoble: true, m: [[83, 4], [80, 2], [76, 2], [71, 2], [74, 2], [76, 2], [80, 2]] }
+      ]
+    },
+    jefe: {
+      bpm: 176,
+      intro: [
+        { a: 'E', bajo: 'trem', m: [[null, 8], [76, 1], [77, 1], [76, 1], [77, 1], [76, 1], [77, 1], [76, 1], [77, 1]] },
+        { a: 'F', bajo: 'trem', m: [88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73].map(function (n) { return [n, 1]; }) },
+        { a: 'E', bajo: 'golpes', golpes: [0, 3, 6, 10, 12, 14], redoble: true, m: [[64, 2], [null, 1], [64, 2], [null, 1], [64, 2], [null, 2], [76, 2], [77, 2], [80, 2]] }
+      ],
+      bucle: [
+        { a: 'E', m: [[76, 2], [76, 1], [77, 1], [76, 2], [71, 2], [72, 2], [71, 2], [68, 2], [71, 2]] },
+        { a: 'F', m: [[77, 2], [77, 1], [80, 1], [77, 2], [72, 2], [69, 4], [null, 2], [72, 2]] },
+        { a: 'E', m: [[76, 2], [80, 2], [83, 2], [84, 2], [83, 2], [80, 2], [76, 2], [77, 2]] },
+        { a: 'F', m: [[76, 6], [74, 2], [72, 4], [71, 4]] },
+        { a: 'Dm', m: [[74, 2], [77, 2], [81, 2], [77, 2], [74, 2], [72, 2], [74, 4]] },
+        { a: 'E', m: [[76, 2], [80, 2], [83, 4], [84, 2], [83, 2], [80, 4]] },
+        { a: 'F', m: [[84, 3], [83, 3], [81, 2], [80, 3], [77, 3], [76, 2]] },
+        { a: 'E', redoble: true, m: [[76, 8], [null, 4], [71, 1], [72, 1], [74, 1], [75, 1]] },
+        { a: 'Am', m: [[81, 4], [80, 2], [81, 2], [84, 4], [83, 4]] },
+        { a: 'E', m: [[80, 4], [77, 2], [76, 2], [74, 8]] },
+        { a: 'F', m: [[77, 4], [76, 2], [77, 2], [81, 4], [80, 4]] },
+        { a: 'E', m: [[76, 12], [null, 4]] },
+        { a: 'Dm', m: [[74, 2], [74, 2], [77, 2], [74, 2], [81, 2], [74, 2], [80, 2], [74, 2]] },
+        { a: 'E', m: [[76, 2], [76, 2], [80, 2], [76, 2], [83, 2], [76, 2], [84, 2], [83, 2]] },
+        { a: 'F', m: [[81, 2], [84, 2], [89, 4], [88, 2], [84, 2], [81, 4]] },
+        { a: 'E', redoble: true, m: [[80, 2], [83, 2], [88, 6], [87, 1], [86, 1], [85, 1], [84, 1], [83, 1], [82, 1]] }
+      ]
+    }
+  };
+  // Despliega compases en pasos de semicorchea: nota que empieza, su duración y el acorde del compás
+  function desplegar(compases, tr) {
+    var pasos = [];
+    compases.forEach(function (c) {
+      var tot = 0; c.m.forEach(function (n) { tot += n[1]; }); if (tot !== 16) throw Error('Compás de ' + tot + ' semicorcheas');
+      var b = 0;
+      c.m.forEach(function (n) { for (var i = 0; i < n[1]; i++) pasos.push({ n: i === 0 && n[0] != null ? n[0] + tr : null, d: n[1], b: b + i, c: c }); b += n[1]; });
+    });
+    return pasos;
+  }
+  function partitura(nombre, tr) {
+    var T = TEMAS[nombre];
+    return { partitura: true, bpm: T.bpm, intro: desplegar(T.intro, tr), bucle: desplegar(T.bucle, tr), tr: tr, raiz: 57 + tr, jefe: nombre === 'jefe' };
+  }
+
   /* ---------- Pistas ---------- */
   var cache = {};
   function pista(nombre, op) {
@@ -106,12 +183,8 @@
       t.bateria = m[0] === 'andaluz' ? 'palmas' : 'paseo'; t.bajo = 'paseo'; t.arpegio = nombre === 'reto';
       if (nombre === 'reto') { t.bpm = Math.round(t.bpm * .9); t.soloEco = true; }
     }
-    else if (nombre === 'combate') {
-      // cada pueblo combate con su propio carácter: su escala y su tónica, a ritmo de batalla
-      var mc = op && op.mundo ? MUNDOS[op.mundo] : null;
-      t = Object.assign(componer({ seed: 1777 + (op && op.mundo || 0) * 11, escala: mc ? (mc[0] === 'mayor' || mc[0] === 'lidio' || mc[0] === 'mixolidio' ? 'dorico' : mc[0]) : 'menor', raiz: mc ? mc[1] - 5 : 57, bpm: 138, prog: 'epica' }), { arpegio: true, bateria: mc && mc[0] === 'andaluz' ? 'combatePalmas' : 'combate', bajo: 'galope' });
-    }
-    else if (nombre === 'jefe') t = Object.assign(componer({ seed: 1832, escala: 'andaluz', raiz: 52, bpm: 146, prog: 'tension' }), { arpegio: true, bateria: 'combate', bajo: 'galope', jefe: true });
+    else if (nombre === 'combate') t = partitura('combate', [0, -2, 2, -3, 1][((op && op.mundo) || 0) % 5]);   // cada pueblo, en otra tonalidad
+    else if (nombre === 'jefe') t = partitura('jefe', 0);
     else if (nombre === 'victoria') t = { jingle: [[72, 1], [76, 1], [79, 1], [84, 3], [null, 1], [79, 1], [84, 4]], bpm: 150 };
     else if (nombre === 'derrota') t = { jingle: [[67, 2], [66, 2], [65, 2], [64, 6]], bpm: 110 };
     return (cache[k] = t);
@@ -129,9 +202,19 @@
     for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     ruido = buf; return true;
   }
-  function osc(tipo, m, t, dur, v, desliz) {
+  // Ondas de pulso estrechas (12,5 % y 25 %): el timbre de las consolas portátiles de 8 bits
+  var PULSOS = {};
+  function pulso(d) {
+    if (PULSOS[d] && PULSOS[d].ac === AC) return PULSOS[d].w;
+    var N = 32, re = new Float32Array(N), im = new Float32Array(N);
+    for (var n = 1; n < N; n++) re[n] = 2 / (n * Math.PI) * Math.sin(n * Math.PI * d);
+    var w = AC.createPeriodicWave(re, im); PULSOS[d] = { ac: AC, w: w }; return w;
+  }
+  function osc(tipo, m, t, dur, v, desliz, vibrato) {
     var o = AC.createOscillator(), g = AC.createGain();
-    o.type = tipo; o.frequency.setValueAtTime(hz(m), t); if (desliz) o.frequency.exponentialRampToValueAtTime(hz(m + desliz), t + dur);
+    if (tipo === 'p12' || tipo === 'p25') o.setPeriodicWave(pulso(tipo === 'p12' ? .125 : .25)); else o.type = tipo;
+    o.frequency.setValueAtTime(hz(m), t); if (desliz) o.frequency.exponentialRampToValueAtTime(hz(m + desliz), t + dur);
+    if (vibrato && dur > .28) { var l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(18, t + Math.min(.35, dur * .6)); l.connect(lg); lg.connect(o.detune); l.start(t); l.stop(t + dur + .02); }
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.setValueAtTime(v, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .02);
   }
@@ -151,9 +234,35 @@
     combatePalmas: { bombo: [0, 3, 6, 8, 11, 14], caja: [12], charles: [0, 2, 4, 6, 8, 10, 12, 14], palma: [0, 3, 6, 8, 10] }
   };
 
+  function programarPartitura(P, t, s, dur16) {
+    var enIntro = s < P.intro.length, st = enIntro ? s : (s - P.intro.length) % P.bucle.length;
+    var x = enIntro ? P.intro[st] : P.bucle[st], b = x.b, c = x.c, ac = ACORDES[c.a].map(function (n) { return n + P.tr; });
+    var f = P.jefe ? faseJefe : 1, raizB = ac[0] - 12;
+    // melodía (pulso 25 %), con vibrato en las notas largas; en la fase 3 del jefe, doblada a la octava
+    if (x.n != null) {
+      osc('p25', x.n, t, dur16 * x.d * .9, .085, 0, true);
+      if (f >= 3) osc('p12', x.n + 12, t, dur16 * x.d * .6, .028);
+      else if (!enIntro) osc('p12', x.n, t + dur16 * .75, dur16 * x.d * .6, .018);   // eco suave: da cuerpo
+    }
+    // bajo (triangular)
+    if (c.bajo === 'trem') { if (b % 2 === 0) osc('triangle', raizB, t, dur16 * 1.6, .17); }
+    else if (c.bajo === 'golpes') { if (c.golpes.indexOf(b) >= 0) { osc('triangle', raizB, t, dur16 * 1.8, .2); osc('p12', ac[0], t, dur16 * 1.5, .05); osc('p12', ac[2], t, dur16 * 1.5, .04); } }
+    else if (b % 2 === 0) osc('triangle', (b % 4 === 0 ? raizB : raizB + 12) + (b === 14 && !P.jefe ? 7 - 12 : 0), t, dur16 * 1.7, .17);   // galope en octavas
+    if (P.jefe && f >= 2 && b % 4 === 0 && !enIntro) osc('sawtooth', raizB - 12, t, dur16 * 3.5, .035);
+    // arpegio rápido (pulso 12,5 %) sobre el acorde
+    if (!enIntro || c.bajo === 'trem') { var arp = [ac[0], ac[1], ac[2], ac[0] + 12]; osc('p12', arp[b % 4] + 12 + (f >= 2 && b % 8 >= 4 ? 12 : 0), t, dur16 * .7, P.jefe ? .02 + .008 * f : .022); }
+    // batería: bombo, caja, charles y redobles de caja al final de frase
+    if (c.bajo === 'golpes') { if (c.golpes.indexOf(b) >= 0) { golpe('bombo', t, .45); golpe('caja', t, .16); } return; }
+    if (b === 0 || b === 8 || (b === 10 && !enIntro) || (P.jefe && b === 6)) golpe('bombo', t, .38);
+    if (c.redoble && b >= 12) golpe('caja', t, .1 + .025 * (b - 12));
+    else if (b === 4 || b === 12) golpe('caja', t, .16);
+    if (b % 2 === 0 || f >= 3) golpe('charles', t, b % 4 === 2 ? .06 : .035);
+    if (!enIntro && st === 0) golpe('caja', t, .2);   // golpe de platillo al volver al estribillo
+  }
   function programarPaso(t, s) {
     var P = actual; if (!P) return;
     var dur16 = 60 / P.bpm / 4;
+    if (P.partitura) { programarPartitura(P, t, s, dur16); return; }
     if (P.jingle) {
       var acc = 0; for (var i = 0; i < P.jingle.length; i++) { var j = P.jingle[i]; if (j[0] != null) { osc('square', j[0], t + acc * dur16 * 2, j[1] * dur16 * 2 * .95, .11); osc('triangle', j[0] - 12, t + acc * dur16 * 2, j[1] * dur16 * 2, .13); } acc += j[1]; }
       actual = null; if (pedida) pedida.hecha = true; return;
