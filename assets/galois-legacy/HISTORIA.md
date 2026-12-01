@@ -63,4 +63,4 @@ La lista completa está en `OLVIDO`, en `aventura/motor.js` del juego.
 - Misterio suave, nunca miedo: el villano inquieta, pero los alumnos tienen 12 años.
 - Frases cortas: ningún diálogo de más de dos líneas en el móvil.
 - Patrimonio real de la Campiña, contado de forma general (conviene contrastar los datos culturales).
-- El álbum de cartas es una colección aparte: el fútbol y las devociones no forman parte de la historia del Compás.
+- El álbum de cartas recoge patrimonio, historia y tradiciones de cada pueblo. No hay fútbol: sus cinco cartas se sustituyeron por Vía Augusta (Carmona), La ciudad del sol (Écija), Calle Betis y Castillo de San Jorge (Triana) y Torre del Oro (Sevilla). Las devociones se presentan solo como patrimonio artístico.
