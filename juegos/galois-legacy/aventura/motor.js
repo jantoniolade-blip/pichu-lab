@@ -21,7 +21,9 @@
   // Qué saber olvidado es cada criatura de la Sombra (lo dice al aparecer)
   var OLVIDO = {potenciator: 'Soy lo que se olvidó de las potencias: multiplico sin control.', radicosmico: 'Nací de las raíces que nadie volvió a calcular.', multiplax: 'Soy las tablas de multiplicar que se dejaron de repasar.', primox: 'Soy los números primos que todos confunden con los demás.', negatron: 'Soy los signos menos que se escaparon de las cuentas.', parentesis_maldito: 'Soy los paréntesis que alguien se saltó al operar.', denominadoron: 'Soy los denominadores que se sumaron sin pensar.', simplifract: 'Soy las fracciones que nadie quiso simplificar.', senor_escala: 'Soy las escalas de los planos que nadie supo leer.', porcentajin: 'Soy los porcentajes de las rebajas mal calculadas.', incognita_x: 'Soy la x que se quedó sin buscar.', polinomio_mutante: 'Soy los términos que se mezclaron sin orden.', equilibrius: 'Soy la balanza que se desequilibró al despejar.', despejador_oscuro: 'Soy cada ecuación que se dejó a medias.', pendientor: 'Soy las gráficas que se miraron sin entender.', parabola_vortice: 'Soy las funciones que nadie volvió a dibujar.', mediana_traviesa: 'Soy la mediana que siempre confunden con la media.', grafico_tramposo: 'Soy los gráficos engañosos que todos se creyeron.', dado_caotico: 'Soy el azar que nadie se paró a contar.', ruleta_imposible: 'Soy las probabilidades que nunca se calcularon.', cuadradon: 'Soy las áreas que se midieron a ojo.', perimetrax: 'Soy los perímetros que nadie quiso recorrer.', centimetrin: 'Soy las unidades que se pasaron sin convertir.', unidad_perdida: 'Soy las medidas que alguien escribió sin unidad.', decimalin: 'Soy los decimales que se ordenaron mal.', coma_flotante: 'Soy cada coma decimal fuera de su sitio.'};
   var HABILIDAD = { galois: 'eliminar', sophie_germain: 'eliminar', al_juarismi: 'eliminar', gauss: 'doble', fibonacci: 'doble', hipatia: 'escudo', euler: 'pista', emmy_noether: 'pista', ada_lovelace: 'pista', ramanujan: 'pista', fermat: 'pista' };
-  var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto' };
+  var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto', cura: 'recuperas 1 corazón' };
+  // Poder de cada familia de cartas en el mazo (se usa tantas veces por combate como el nivel de la carta)
+  var EFECTO = { patrimonio: { t: 'escudo', ico: '🛡' }, historia: { t: 'pista', ico: '📜' }, tradicion: { t: 'cura', ico: '❤' }, devocion: { t: 'eliminar', ico: '✦' }, campina: { t: 'doble', ico: '🌾' } };
   var MUS = window.GaloisMusica || { peligro: function () {}, aviso: function () {}, tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
   var DIF = { explorador: 0, aventurero: 1, maestro: 2 };
   var F = window.GaloisFlujo;
@@ -479,7 +481,7 @@
     var maxPistas = G.dif === 'explorador' ? 99 : G.dif === 'aventurero' ? 2 : 0;
     $('rPistaBtn').hidden = maxPistas === 0; $('rPistaBtn').disabled = B.pistasUsadas >= maxPistas;
     $('rPocion').textContent = '🧪 Poción (' + estado().inv.pocion + ')'; $('rPocion').disabled = estado().inv.pocion < 1 || B.vidas >= B.vidasMax || B.tipo === 'cofre';
-    pintarVidas();
+    pintarVidas(); pintarMazo();
     var first = o.querySelector('button'); if (first && !('ontouchstart' in window)) first.focus({ preventScroll: true });
   }
   function visual(v) {
@@ -574,12 +576,37 @@
   }
   $('rHab').onclick = function () {
     var B = G.batalla; if (B.habUsada) return; B.habUsada = true; $('rHab').disabled = true;
-    var hab = HABILIDAD[heroe().id] || 'pista'; animH('cast'); SFX.ok();
-    if (hab === 'eliminar' && !escribir()) { var malas = [].slice.call($('rOpciones').querySelectorAll('.op')).filter(function (b) { return !RT.igual(b.dataset.op, B.q.respuesta) && !b.disabled; }); if (malas[0]) { malas[0].disabled = true; malas[0].classList.add('tachada'); } }
+    aplicarEfecto(HABILIDAD[heroe().id] || 'pista');
+  };
+  function aplicarEfecto(hab) {
+    var B = G.batalla; animH('cast'); SFX.ok();
+    if (hab === 'cura') { B.vidas = Math.min(B.vidasMax, B.vidas + 1); pintarVidas(); B.textos.push({ txt: '+1 ♥', t: G.t, lado: 'h' }); }
+    else if (hab === 'eliminar' && !escribir()) { var malas = [].slice.call($('rOpciones').querySelectorAll('.op')).filter(function (b) { return !RT.igual(b.dataset.op, B.q.respuesta) && !b.disabled; }); if (malas[0]) { malas[0].disabled = true; malas[0].classList.add('tachada'); } }
     else if (hab === 'doble') { B.doble = true; B.textos.push({ txt: '×2', t: G.t, lado: 'h' }); }
     else if (hab === 'escudo') { B.escudo = true; B.textos.push({ txt: '🛡', t: G.t, lado: 'h' }); }
     else { $('rPista').hidden = false; $('rPista').textContent = '💡 ' + B.q.pista; }
-  };
+  }
+  /* ---------- Mazo: hasta 3 cartas equipadas con poder en combate ---------- */
+  function pintarMazo() {
+    var B = G.batalla, el = $('rMazo'); if (!el) return;
+    if (!B || B.tipo === 'cofre' || B.terminado) { el.hidden = true; return; }
+    B.usosCarta = B.usosCarta || {};
+    var ids = estado().mazo || [];
+    el.hidden = false;
+    if (!ids.length) { el.innerHTML = '<p class="m-vacio">🃏 Equipa hasta 3 cartas en el menú <b>📜 → 🃏 Mazo</b> para usar sus poderes.</p>'; return; }
+    el.innerHTML = ids.map(function (id) {
+      var c = D.cartas.find(function (x) { return x.id === id; }); if (!c) return '';
+      var ef = EFECTO[c.categoria] || EFECTO.historia, nv = C.rpg.nivelCarta(id), quedan = Math.max(0, nv - (B.usosCarta[id] || 0));
+      return '<button type="button" class="carta-eq r-' + c.rareza + '" data-c="' + id + '"' + (quedan ? '' : ' disabled') + ' title="' + esc(c.nombre + ': ' + DESC_HAB[ef.t]) + '">' +
+        '<img src="' + GaloisArte.carta(c) + '" alt=""><span class="ce-txt"><b>' + ef.ico + ' ' + esc(c.nombre) + '</b><small>' + esc(DESC_HAB[ef.t]) + '</small></span>' +
+        '<span class="ce-usos" aria-label="' + quedan + ' usos">' + '●'.repeat(quedan) + '○'.repeat(nv - quedan) + '</span></button>';
+    }).join('');
+    el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () {
+      var B2 = G.batalla, id = b.dataset.c, c = D.cartas.find(function (x) { return x.id === id; }); if (!B2 || B2.terminado || !c) return;
+      if ((B2.usosCarta[id] || 0) >= C.rpg.nivelCarta(id)) return;
+      B2.usosCarta[id] = (B2.usosCarta[id] || 0) + 1; aplicarEfecto((EFECTO[c.categoria] || EFECTO.historia).t); pintarMazo();
+    }; });
+  }
   $('rPistaBtn').onclick = function () { var B = G.batalla; B.pistasUsadas++; $('rPista').hidden = false; $('rPista').textContent = '💡 ' + B.q.pista; var max = G.dif === 'explorador' ? 99 : 2; $('rPistaBtn').disabled = B.pistasUsadas >= max; };
   $('rPocion').onclick = function () { var B = G.batalla; if (B.vidas >= B.vidasMax) return; if (C.rpg.usarPocion()) { B.vidas = Math.min(B.vidasMax, B.vidas + 2); pintarVidas(); B.textos.push({ txt: '+2 ♥', t: G.t, lado: 'h' }); SFX.cofre(); $('rPocion').textContent = '🧪 Poción (' + estado().inv.pocion + ')'; $('rPocion').disabled = estado().inv.pocion < 1 || B.vidas >= B.vidasMax; actualizarHUD(); } };
   $('rHuir').onclick = function () { cerrarReto(); mostrarAviso('Has salido del reto', 'Puedes volver a intentarlo cuando quieras.'); };
@@ -628,7 +655,11 @@
       if (res && bonus) { var pb = C.rpg.premioPractica(bonus, 0); res.monedas += bonus; res.combo = bonus; res.logros = res.logros.concat(pb.logros); }
     }
     else pruebaHechas[W.id + '-' + B.etapa] = true;
-    setTimeout(function () { mostrarPremio(res || { xp: 0, monedas: 0, cartas: [], logros: [], prueba: true }, B); }, 1400);
+    res = res || { xp: 0, monedas: 0, cartas: [], logros: [], prueba: true };
+    var sob = C.rpg.abrirSobre ? C.rpg.abrirSobre({ mundo: W.id, estrellas: F.estrellas({ hecha: true, mejor: B.errores }), simular: PRUEBA }) : null;
+    if (sob) { res.sobre = sob.cartas; res.logros = (res.logros || []).concat(sob.logros || []); }
+    $('rMazo').hidden = true;
+    setTimeout(function () { mostrarPremio(res, B); }, 1400);
   }
 
   /* ---------- Pantalla de recompensa (cofre animado + cartas) ---------- */
@@ -648,15 +679,26 @@
       (r.prueba ? '<p class="nota">Modo de prueba: no se guardan recompensas.</p>' : '') + extra +
       '<ul class="botin">' + (r.xp ? '<li>⭐ +' + r.xp + ' XP</li>' : '') + (r.monedas ? '<li><span class="moneda"></span> +' + r.monedas + ' monedas</li>' : '') + (r.subeNivel ? '<li class="sube">⬆ ¡Nivel ' + r.nivel + '!</li>' : '') + (r.insignia ? '<li>🏅 Insignia del mundo ' + r.insignia + '</li>' : '') + '</ul>' +
       (cartas ? '<h3>' + ((r.cartas.length > 1) ? 'Cartas nuevas' : 'Carta nueva') + '</h3><div class="pcartas">' + cartas + '</div>' : '') +
+      (r.sobre && r.sobre.length ? htmlSobre(r.sobre) : '') +
       (r.logros && r.logros.length ? '<h3>Logros</h3><ul class="botin">' + r.logros.map(function (l) { return '<li>' + l.icono + ' ' + esc(l.nombre) + '</li>'; }).join('') + '</ul>' : '') +
       (B && B.etapa === 5 && !todosHechos() ? '<p class="nota">🛤 ' + CAM.vecinos(W.id).map(function (v) { return esc(lugar(v.id)); }).join(' · ') + '</p>' : '') +
       (B && B.etapa === 5 && todosHechos() ? '<p class="nota">✦ 13 / 13 · El Archivo de Galois se ha abierto</p>' : '');
     p.hidden = false; SFX.cofre();
+    var ps = $('pSobre'); if (ps) { var abrir = function () { if (ps.classList.contains('abierto')) return; ps.classList.add('abierto'); SFX.cofre(); if (r.sobre.some(function (x) { return x.carta.rareza === 'legendaria' || x.carta.rareza === 'epica'; })) setTimeout(SFX.ok, 900); }; ps.querySelector('.sobre-pack').onclick = abrir; setTimeout(abrir, REDUCIDO ? 0 : 1600); }
     var cc = $('pCofre'), x2 = cc.getContext('2d'), fr = 0; x2.imageSmoothingEnabled = false; clearInterval(G.cofreInt);
     G.cofreInt = setInterval(function () { x2.clearRect(0, 0, 64, 64); x2.drawImage(E.objeto('cofre', Math.min(3, fr), leg ? 'legendaria' : (r.cartas && r.cartas.some(function (c) { return c.rareza === 'epica'; }) ? 'epica' : '')), 0, 0, 64, 64); if (++fr > 3) clearInterval(G.cofreInt); }, REDUCIDO ? 0 : 180);
     $('pSeguir').focus({ preventScroll: true });
   }
   $('pSeguir').onclick = function () { $('premio').hidden = true; volverAlPueblo(); var e = pendiente(W.id); mostrarAviso(e ? W.datos.aventuras[e - 1].nombre : '¡Mundo completado!', e ? '' : '▼'); };
+
+  var ETIQUETA_SOBRE = { nueva: '¡NUEVA!', sube: '⬆ Nivel ', copia: '+1 copia', monedas: 'Nivel máx.' };
+  function htmlSobre(lista) {
+    return '<h3>Sobre de ' + esc(W.datos.lugar) + '</h3><div class="sobre" id="pSobre"><button type="button" class="sobre-pack" aria-label="Abrir el sobre"><span>✦</span><b>GALOIS</b><small>' + esc(W.datos.lugar) + '</small></button><div class="sobre-cartas">' +
+      lista.map(function (x, i) { var c = x.carta, ef = EFECTO[c.categoria] || EFECTO.historia;
+        var et = x.tipo === 'sube' ? ETIQUETA_SOBRE.sube + x.nivel : x.tipo === 'monedas' ? ETIQUETA_SOBRE.monedas + ' · +' + x.monedas + ' 🪙' : x.tipo === 'copia' ? ETIQUETA_SOBRE.copia + ' (' + x.copias + '/3)' : ETIQUETA_SOBRE.nueva;
+        return '<div class="sc r-' + c.rareza + ' t-' + x.tipo + '" style="--i:' + i + '"><div class="sc-i"><img src="' + GaloisArte.reverso(c.mundo) + '" alt="" class="sc-dorso"><img src="' + GaloisArte.carta(c) + '" alt="' + esc(c.nombre) + '" class="sc-frente"></div>' +
+          '<span class="sc-et">' + et + '</span><b>' + esc(c.nombre) + '</b><small>' + esc(D.rarezas[c.rareza]) + ' · ' + ef.ico + ' ' + esc(DESC_HAB[ef.t]) + '</small></div>'; }).join('') + '</div></div>';
+  }
 
   /* ---------- Epílogo: dos finales ---------- */
   var EPILOGO = {
@@ -958,6 +1000,16 @@
       cuerpo.innerHTML = '<h2>Inventario de ' + esc(h.corto) + '</h2><div class="inv"><div><span class="moneda"></span><b>' + e.monedas + '</b> monedas</div><div>🧪 <b>' + e.inv.pocion + '</b> pociones (+2 ♥ en combate)</div><div>⭐ Nivel <b>' + e.nivel + '</b> · ' + e.xp + ' XP</div><div>♥ Vida máxima: <b>' + vidasMax() + '</b></div><div>🃏 <b>' + e.cartas.length + '</b> / 60 cartas</div><div>🗝️ <b>' + e.cofres.length + '</b> cofres abiertos</div></div>' +
         '<h3>Piezas del Compás e insignias</h3><div class="insignias">' + D.mundos.map(function (w) { var ok = e.insignias.indexOf(w.id) >= 0; return '<span class="ins' + (ok ? ' ok' : '') + '" title="' + esc(w.lugar) + '">' + w.id + '</span>'; }).join('') + '</div>' +
         '<h3>Habilidad</h3><p>✦ <b>' + esc(h.habilidad) + '</b>: ' + DESC_HAB[HABILIDAD[h.id] || 'pista'] + ' (una vez por combate).</p><p><a class="gl-btn azul" href="../coleccion/index.html">🃏 Abrir el álbum</a></p>';
+    } else if (cual === 'mazo') {
+      var mz = e.mazo || [], propias = D.cartas.filter(function (c) { return e.cartas.indexOf(c.id) >= 0; });
+      cuerpo.innerHTML = '<h2>🃏 Mazo de combate <small>' + mz.length + ' / 3</small></h2><p class="nota">Lleva hasta 3 cartas. En cada combate puedes usar su poder tantas veces como su nivel. Las cartas repetidas de los sobres suben de nivel.</p>' +
+        '<ul class="poderes">' + Object.keys(EFECTO).map(function (k) { return '<li>' + EFECTO[k].ico + ' <b>' + esc(D.categorias[k]) + '</b>: ' + DESC_HAB[EFECTO[k].t] + '</li>'; }).join('') + '</ul>' +
+        (propias.length ? '<div class="mazo-lista">' + propias.map(function (c) { var on = mz.indexOf(c.id) >= 0, nv = C.rpg.nivelCarta(c.id), ef = EFECTO[c.categoria] || EFECTO.historia;
+          return '<button type="button" class="mz r-' + c.rareza + '" data-mz="' + c.id + '" aria-pressed="' + on + '"><img src="' + GaloisArte.carta(c) + '" alt=""><b>' + esc(c.nombre) + '</b><small>' + ef.ico + ' Nv ' + nv + ' · ' + '●'.repeat(nv) + '</small></button>'; }).join('') + '</div>'
+          : '<p class="nota">Aún no tienes cartas. Supera aventuras: cada victoria abre un sobre.</p>');
+      cuerpo.querySelectorAll('[data-mz]').forEach(function (b) { b.onclick = function () { var id = b.dataset.mz, act = estado().mazo || [], i = act.indexOf(id);
+        if (i >= 0) act.splice(i, 1); else if (act.length < 3) act.push(id); else { SFX.mal(); mostrarAviso('Mazo completo', 'Quita una carta antes de añadir otra'); return; }
+        C.rpg.mazo(act); SFX.ok(); abrirMenu('mazo'); }; });
     } else if (cual === 'tienda') {
       cuerpo.innerHTML = '<h2>Puesto de la plaza</h2><p>Tienes <span class="moneda"></span><b id="tM">' + e.monedas + '</b> monedas y 🧪 <b id="tP">' + e.inv.pocion + '</b> pociones.</p><button type="button" class="gl-btn" id="comprar">Comprar poción · 15 monedas</button><p class="nota" id="tMsg">Las monedas solo sirven dentro del juego y no cambian ninguna nota.</p>';
       $('comprar').onclick = function () { var ok = C.rpg.comprarPocion(15); $('tMsg').textContent = ok ? '¡Poción comprada!' : 'No tienes monedas suficientes. Abre cofres del saber o supera aventuras.'; if (ok) SFX.cofre(); var e2 = estado(); $('tM').textContent = e2.monedas; $('tP').textContent = e2.inv.pocion; actualizarHUD(); };

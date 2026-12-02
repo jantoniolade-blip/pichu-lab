@@ -295,3 +295,53 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
   .pu-txt{align-items:center}.pu-txt b{white-space:normal;font-size:19px;line-height:1}.pu-txt small{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){.pin .med,.pin .flecha,.pu-camino .sig,.pu-vamos{animation:none!important}}
+
+/* ===== Mazo de combate (cartas equipadas) ===== */
+.r-mazo{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.r-mazo .m-vacio{margin:0;font-size:15px;color:var(--gl-texto-suave)}
+.carta-eq{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-height:52px;padding:4px 8px 4px 4px;background:#1d1636;color:#fff;border:3px solid #000;box-shadow:inset 0 0 0 2px #5b4a8a;text-align:left;cursor:pointer;transition:transform .12s}
+.carta-eq img{width:34px;height:46px;object-fit:cover;image-rendering:pixelated;border:2px solid #000;flex:none}
+.carta-eq .ce-txt{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.carta-eq .ce-txt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carta-eq .ce-txt small{font-size:13px;color:var(--gl-texto-suave)}
+.carta-eq .ce-usos{margin-left:auto;color:var(--gl-oro);letter-spacing:2px;font-size:14px}
+.carta-eq:hover:not(:disabled){transform:translateY(-2px)}
+.carta-eq:disabled{opacity:.4;filter:grayscale(.8);cursor:default}
+.carta-eq.r-rara{box-shadow:inset 0 0 0 2px #4f9ee8}.carta-eq.r-epica{box-shadow:inset 0 0 0 2px #c59bff}.carta-eq.r-legendaria{box-shadow:inset 0 0 0 2px #f2c14e,0 0 10px rgba(242,193,78,.5)}
+
+/* Pestaña Mazo del menú */
+.poderes{list-style:none;padding:0;margin:6px 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;font-size:15px}
+.mazo-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.mz{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;background:#1d1636;color:#fff;border:3px solid #000;cursor:pointer;text-align:center}
+.mz img{width:84px;height:116px;object-fit:cover;image-rendering:pixelated;border:2px solid #000}
+.mz b{font-size:13px;line-height:1.1}.mz small{font-size:12px;color:var(--gl-oro)}
+.mz[aria-pressed="true"]{background:#3a2a10;box-shadow:inset 0 0 0 3px var(--gl-oro),0 0 12px rgba(242,193,78,.45);transform:translateY(-3px)}
+.mz[aria-pressed="true"]::before{content:"✓ EQUIPADA";font-size:11px;color:var(--gl-oro);letter-spacing:.05em}
+
+/* ===== Sobre de cartas tras la victoria ===== */
+.sobre{position:relative;display:flex;justify-content:center;min-height:210px;margin:6px 0}
+.sobre-pack{position:absolute;top:8px;width:120px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#1a1124;border:4px solid #000;
+  background:linear-gradient(135deg,#f2c14e 0 20%,#ffe28a 20% 25%,#f2c14e 25% 60%,#c8902a 60%);box-shadow:5px 5px 0 #000,inset 0 0 0 4px #8a5a10;font-family:"Jersey 10",monospace;z-index:2}
+.sobre-pack span{font-size:38px;line-height:1}.sobre-pack b{font-size:26px;letter-spacing:.08em}.sobre-pack small{font-size:13px}
+.sobre:not(.abierto) .sobre-pack{animation:latido 1s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.05) rotate(-2deg)}}
+.sobre.abierto .sobre-pack{animation:romper .5s ease-in forwards;pointer-events:none}
+@keyframes romper{40%{transform:scale(1.15) rotate(4deg)}100%{transform:translateY(-60px) scale(.6) rotate(-14deg);opacity:0}}
+.sobre-cartas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0}
+.sobre.abierto .sobre-cartas{opacity:1}
+.sc{width:130px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;opacity:0;transform:translateY(30px) scale(.8)}
+.sobre.abierto .sc{animation:aparece .45s ease-out forwards;animation-delay:calc(.35s + var(--i) * .7s)}
+@keyframes aparece{to{opacity:1;transform:none}}
+.sc-i{position:relative;width:110px;height:152px;transform-style:preserve-3d;transform:rotateY(180deg)}
+.sobre.abierto .sc-i{animation:voltear .6s ease-in-out forwards;animation-delay:calc(.75s + var(--i) * .7s)}
+@keyframes voltear{to{transform:rotateY(0)}}
+.sc-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border:3px solid #000;backface-visibility:hidden}
+.sc-i .sc-dorso{transform:rotateY(180deg)}
+.sc b{font-size:15px;line-height:1.1}.sc small{font-size:12px;color:var(--gl-texto-suave);line-height:1.15}
+.sc-et{font-family:"Jersey 10",monospace;font-size:20px;line-height:1;padding:2px 8px;background:#000;color:#fff;border:2px solid #fff}
+.sc.t-nueva .sc-et{background:#7fe07a;color:#0c1a0c;border-color:#000}
+.sc.t-sube .sc-et{background:var(--gl-oro);color:#1a1124;border-color:#000}
+.sc.r-rara .sc-i{filter:drop-shadow(0 0 6px #4f9ee8)}.sc.r-epica .sc-i{filter:drop-shadow(0 0 9px #c59bff)}.sc.r-legendaria .sc-i{filter:drop-shadow(0 0 14px #ffd56a)}
+.sc.r-legendaria .sc-i::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;animation:destello 2s linear infinite;mix-blend-mode:screen;pointer-events:none}
+@keyframes destello{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.sobre .sobre-pack,.sobre .sc,.sobre .sc-i{animation:none!important}.sobre.abierto .sobre-pack{display:none}.sobre.abierto .sc{opacity:1;transform:none}.sobre.abierto .sc-i{transform:none}}

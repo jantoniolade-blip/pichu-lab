@@ -22,6 +22,8 @@ function datosPerfil(){var db=A.leer();return db.perfiles[A.activo()]||{retos:{}
 function guardadas(){var p=datosPerfil();return Array.isArray(p.cartas)?p.cartas:[]}
 // Modo docente (código ALARIFES en los ajustes de la aventura): se ven todas las cartas para revisarlas, sin tocar el progreso guardado
 var DOCENTE=(function(){try{return localStorage.getItem('galoisLegacy.docente')==='1'}catch(e){return false}})();
+var PODER={patrimonio:'🛡 Escudo: el próximo fallo no te quita vida',historia:'📜 Pista del reto',tradicion:'❤ Recuperas 1 corazón',devocion:'✦ Descarta una respuesta incorrecta',campina:'🌾 Tu próximo acierto vale doble'};
+function nivelDe(id){return A.rpg&&A.rpg.nivelCarta?A.rpg.nivelCarta(id):1}
 function vistaCartas(){return DOCENTE?D.cartas.map(function(c){return c.id}):guardadas()}
 
 function pintarRPG(){
@@ -40,7 +42,7 @@ function actualizar(){
  $('album').innerHTML=shown.map(function(c){var own=ids.indexOf(c.id)>=0,wc=D.mundos[c.mundo-1],nueva=nuevas.indexOf(c.id)>=0;
   return '<article class="card '+(own?'owned r-'+c.rareza:'locked')+(nueva&&!REDUCIDO?' nueva':'')+'"><button type="button" data-id="'+c.id+'" aria-label="'+(own?'Ver carta ':'Carta por descubrir: ')+esc(own?c.nombre:'mundo '+c.mundo)+'">'+
   '<div class="flip"><div class="cara frente">'+(own?'<img loading="lazy" src="'+art(c)+'" alt="'+esc('Ilustración pixel art de '+c.nombre)+'">':'<img loading="lazy" src="'+rev(c.mundo)+'" alt=""><span class="lock" aria-hidden="true">?</span>')+(own&&c.rareza==='legendaria'?'<span class="brillo" aria-hidden="true"></span>':'')+'</div><div class="cara dorso"><img src="'+rev(c.mundo)+'" alt=""></div></div>'+
-  '<div class="tag">'+(own?esc(RAR[c.rareza]):'SIN DESCUBRIR')+(nueva?' · ¡NUEVA!':'')+'</div><h3>'+(own?esc(c.nombre):'Carta '+c.etapa+' · ???')+'</h3><span class="world">Mundo '+c.mundo+' · '+esc(wc.lugar)+'</span><p>'+(own?esc(CATS[c.categoria]):'Supera aventuras para encontrarla')+'</p></button></article>'}).join('');
+  '<div class="tag">'+(own?esc(RAR[c.rareza])+(nivelDe(c.id)>1?' · NV '+nivelDe(c.id):''):'SIN DESCUBRIR')+(nueva?' · ¡NUEVA!':'')+'</div><h3>'+(own?esc(c.nombre):'Carta '+c.etapa+' · ???')+'</h3><span class="world">Mundo '+c.mundo+' · '+esc(wc.lugar)+'</span><p>'+(own?esc(CATS[c.categoria]):'Supera aventuras para encontrarla')+'</p></button></article>'}).join('');
  $('feedback').textContent=shown.length+' cartas en esta vista · perfil: '+A.activo()+(DOCENTE?' · MODO DOCENTE: se ven todas las cartas':(nuevas.length?' · '+nuevas.length+' nuevas':''));
  if(!DOCENTE)marcarVistas(ids);pintarRPG();
 }
@@ -49,7 +51,7 @@ function mostrar(id){var c=D.cartas.find(function(x){return x.id===id});if(!c)re
  $('dialogContent').innerHTML='<div class="ficha-carta'+(ok?' r-'+c.rareza:'')+'"><div class="flip grande" id="flipGrande"><div class="cara frente"><img src="'+(ok?art(c):rev(c.mundo))+'" alt="'+esc(ok?'Ilustración pixel art de '+c.nombre:'Reverso de carta')+'">'+(ok&&c.rareza==='legendaria'?'<span class="brillo" aria-hidden="true"></span>':'')+'</div><div class="cara dorso"><img src="'+rev(c.mundo)+'" alt="Reverso de la carta"></div></div>'+
  (ok?'<button type="button" class="girar" id="girar">↻ Ver reverso</button>':'')+'</div><h2>'+(ok?esc(c.nombre):'Carta por descubrir')+'</h2>'+
  '<p class="fact">'+(ok?esc(c.descripcion):'Desbloquéala superando una aventura distinta en '+esc(w.lugar)+'. Las cinco primeras salen al azar; la sexta, legendaria, premia una victoria excelente contra el jefe.')+'</p>'+
- '<dl class="meta"><dt>Mundo</dt><dd>'+w.id+' · '+esc(w.nombre)+' ('+esc(w.lugar)+')</dd>'+(ok?'<dt>Familia</dt><dd>'+esc(CATS[c.categoria])+'</dd><dt>Rareza</dt><dd>'+esc(RAR[c.rareza])+'</dd>':'')+(ok&&av?'<dt>Aventura relacionada</dt><dd>'+esc(av.nombre)+'</dd>':'')+'</dl>'+
+ '<dl class="meta"><dt>Mundo</dt><dd>'+w.id+' · '+esc(w.nombre)+' ('+esc(w.lugar)+')</dd>'+(ok?'<dt>Familia</dt><dd>'+esc(CATS[c.categoria])+'</dd><dt>Rareza</dt><dd>'+esc(RAR[c.rareza])+'</dd>':'')+(ok?'<dt>Poder en el mazo</dt><dd>'+esc(PODER[c.categoria]||'')+' · Nivel '+nivelDe(c.id)+' ('+nivelDe(c.id)+(nivelDe(c.id)>1?' usos':' uso')+' por combate)</dd>':'')+(ok&&av?'<dt>Aventura relacionada</dt><dd>'+esc(av.nombre)+'</dd>':'')+'</dl>'+
  (ok&&src[String(w.id)]?'<p><a href="'+src[String(w.id)]+'" target="_blank" rel="noopener noreferrer">Conocer el patrimonio del lugar ↗</a></p>':'');
  var g=$('girar');if(g)g.onclick=function(){$('flipGrande').classList.toggle('girada');g.textContent=$('flipGrande').classList.contains('girada')?'↻ Ver anverso':'↻ Ver reverso'};
  $('detalle').showModal()}

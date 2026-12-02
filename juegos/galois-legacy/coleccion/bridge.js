@@ -39,6 +39,8 @@
     r.aventuras = r.aventuras && typeof r.aventuras === 'object' ? r.aventuras : {};
     r.cofres = r.cofres && typeof r.cofres === 'object' ? r.cofres : {};
     r.inv = r.inv && typeof r.inv === 'object' ? r.inv : {}; r.inv.pocion = Math.max(0, +r.inv.pocion || 0);
+    r.copias = r.copias && typeof r.copias === 'object' ? r.copias : {};
+    r.mazo = Array.isArray(r.mazo) ? r.mazo.filter(function (id) { return p.cartas.indexOf(id) >= 0; }).slice(0, 3) : [];
     p.rpg = r; return r;
   }
   function azar(n) { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
@@ -116,6 +118,37 @@
     return nuevas;
   }
 
+  /* ---------- Sobres, niveles de carta y mazo ----------
+     Cada aventura superada abre un sobre: 1 carta del mundo (2 con tres estrellas).
+     Carta nueva -> al álbum. Repetida -> sube de nivel (1 copia: Nv 2; 3 copias: Nv 3).
+     Ya en Nv 3 -> se cambia por monedas. Las legendarias solo salen si ya se tienen. */
+  var PESO = { comun: 50, rara: 30, epica: 15, legendaria: 5 }, MONEDAS_COPIA = { comun: 3, rara: 5, epica: 8, legendaria: 12 };
+  function nivelCarta(r, id) { var e = +(r.copias || {})[id] || 0; return e >= 3 ? 3 : e >= 1 ? 2 : 1; }
+  function abrirSobre(o) {
+    var all = window.GALOIS_CAMPINA, world = +o.mundo; if (!all || !(world >= 1 && world <= NM())) return null;
+    var db = leer(), p = perfil(db), r = rpgDe(p);
+    if (o.simular) { p = JSON.parse(JSON.stringify(p)); r = rpgDe(p); }
+    var pool = all.cartas.filter(function (c) { return c.mundo === world && (c.etapa <= 5 || p.cartas.indexOf(c.id) >= 0); });
+    var n = (+o.estrellas || 0) >= 3 ? 2 : 1, sacadas = [];
+    for (var k = 0; k < n; k++) {
+      var total = pool.reduce(function (t, c) { return t + (PESO[c.rareza] || 10); }, 0), x = azar(total), c = pool[0];
+      for (var i = 0; i < pool.length; i++) { x -= PESO[pool[i].rareza] || 10; if (x < 0) { c = pool[i]; break; } }
+      var antes = nivelCarta(r, c.id), item = { carta: c };
+      if (p.cartas.indexOf(c.id) < 0) { p.cartas.push(c.id); item.tipo = 'nueva'; item.nivel = 1; }
+      else if (antes < 3) { r.copias[c.id] = (+r.copias[c.id] || 0) + 1; item.nivel = nivelCarta(r, c.id); item.tipo = item.nivel > antes ? 'sube' : 'copia'; item.copias = r.copias[c.id]; }
+      else { item.tipo = 'monedas'; item.nivel = 3; item.monedas = MONEDAS_COPIA[c.rareza] || 3; r.monedas += item.monedas; }
+      sacadas.push(item);
+    }
+    var logros = comprobarLogros(p, r);
+    if (!o.simular) guardar(db);
+    return { cartas: sacadas, logros: logros };
+  }
+  function mazo(ids) {
+    var db = leer(), p = perfil(db), r = rpgDe(p);
+    if (Array.isArray(ids)) { r.mazo = ids.filter(function (id, i) { return p.cartas.indexOf(id) >= 0 && ids.indexOf(id) === i; }).slice(0, 3); guardar(db); }
+    return r.mazo.slice();
+  }
+
   function registrarResultado(a, silencio) {
     var all = window.GALOIS_CAMPINA; if (!all || !a || !a.superado) return [];
     var world = +a.mundo, wd = all.mundos.find(function (x) { return x.id === world; }); if (!wd) return [];
@@ -135,7 +168,7 @@
   /* ---------- RPG ---------- */
   function estado() {
     var db = leer(), p = perfil(db), r = rpgDe(p), n = nivelDe(r.xp);
-    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), final: r.final ? JSON.parse(JSON.stringify(r.final)) : null, heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
+    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), copias: Object.assign({}, r.copias), mazo: r.mazo.slice(), final: r.final ? JSON.parse(JSON.stringify(r.final)) : null, heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
   }
   function preferencias(o) { var db = leer(), p = perfil(db), r = rpgDe(p); if (o.heroe) r.heroe = String(o.heroe).slice(0, 30); if (/^(explorador|aventurero|maestro)$/.test(o.dificultad || '')) r.dificultad = o.dificultad; guardar(db); }
 
@@ -240,6 +273,6 @@
   window.GaloisColeccion = {
     activo: activo, seleccionar: function (s) { try { localStorage.setItem(ACTIVE, normal(s)); } catch (e) {} return activo(); },
     leer: leer, perfil: perfil, registrarResultado: registrarResultado, avisar: avisar, LOGROS: LOGROS,
-    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, finalCompletado: finalCompletado, nivelDe: nivelDe, xpNivel: xpNivel }
+    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, flujo: flujo, premioPractica: premioPractica, finalCompletado: finalCompletado, nivelDe: nivelDe, xpNivel: xpNivel, abrirSobre: abrirSobre, mazo: mazo, nivelCarta: function (id) { var db = leer(); return nivelCarta(rpgDe(perfil(db)), id); } }
   };
 })();
