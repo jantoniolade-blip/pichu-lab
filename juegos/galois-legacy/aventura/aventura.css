@@ -323,15 +323,15 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
 .sobre-pack{position:absolute;top:8px;width:120px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#1a1124;border:4px solid #000;
   background:linear-gradient(135deg,#f2c14e 0 20%,#ffe28a 20% 25%,#f2c14e 25% 60%,#c8902a 60%);box-shadow:5px 5px 0 #000,inset 0 0 0 4px #8a5a10;font-family:"Jersey 10",monospace;z-index:2}
 .sobre-pack span{font-size:38px;line-height:1}.sobre-pack b{font-size:26px;letter-spacing:.08em}.sobre-pack small{font-size:13px}
-.sobre:not(.abierto) .sobre-pack{animation:latido 1s ease-in-out infinite}
-@keyframes latido{50%{transform:scale(1.05) rotate(-2deg)}}
+.sobre:not(.abierto) .sobre-pack{animation:sobreLatido 1s ease-in-out infinite}
+@keyframes sobreLatido{50%{transform:scale(1.05) rotate(-2deg)}}
 .sobre.abierto .sobre-pack{animation:romper .5s ease-in forwards;pointer-events:none}
 @keyframes romper{40%{transform:scale(1.15) rotate(4deg)}100%{transform:translateY(-60px) scale(.6) rotate(-14deg);opacity:0}}
 .sobre-cartas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0}
 .sobre.abierto .sobre-cartas{opacity:1}
 .sc{width:130px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;opacity:0;transform:translateY(30px) scale(.8)}
-.sobre.abierto .sc{animation:aparece .45s ease-out forwards;animation-delay:calc(.35s + var(--i) * .7s)}
-@keyframes aparece{to{opacity:1;transform:none}}
+.sobre.abierto .sc{animation:sobreAparece .45s ease-out forwards;animation-delay:calc(.35s + var(--i) * .7s)}
+@keyframes sobreAparece{to{opacity:1;transform:none}}
 .sc-i{position:relative;width:110px;height:152px;transform-style:preserve-3d;transform:rotateY(180deg)}
 .sobre.abierto .sc-i{animation:voltear .6s ease-in-out forwards;animation-delay:calc(.75s + var(--i) * .7s)}
 @keyframes voltear{to{transform:rotateY(0)}}
@@ -367,3 +367,11 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
   .r-acciones .hab{flex:2 1 auto}
   .expl{font-size:15px}
 }
+
+/* ===== Ecos del olvido en el pueblo ===== */
+.pin.eco{z-index:3}
+.pin.eco .med{width:40px;height:40px;background:#2a1d4a;box-shadow:0 0 0 2px #c59bff,0 0 14px 4px rgba(197,155,255,.55),3px 3px 0 #000;overflow:hidden}
+.pin.eco .med img{width:36px;height:36px;image-rendering:pixelated;opacity:.8;filter:grayscale(.4) hue-rotate(220deg) brightness(1.2)}
+.pin.eco .eco-et{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);font-size:13px;line-height:1;padding:1px 4px;background:#c59bff;color:#1a1124;border:2px solid #000}
+@media (prefers-reduced-motion:no-preference){.pin.eco{animation:ecoFlota 2.4s ease-in-out infinite}@keyframes ecoFlota{50%{transform:translate(-50%,-112%)}}}
+.f-ecos{margin:6px 0;color:#c59bff;font-size:16px}

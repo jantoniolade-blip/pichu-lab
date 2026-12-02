@@ -1,7 +1,7 @@
 # Galois Legacy
 
 Copia de la versión publicada del artefacto «Galois Legacy»
-(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796242291-95f8, 02-12-2026).
+(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796242530-a2a3, 02-12-2026).
 
 - `index.html`: portada · `aventura/`: la aventura por los 13 mundos · `coleccion/`: el álbum de cartas.
 - `assets/galois/imagenes.js` indica qué ilustraciones usa el juego: las 78 cartas
@@ -15,3 +15,5 @@ Copia de la versión publicada del artefacto «Galois Legacy»
 - **Mazo:** hasta 3 cartas equipadas (menú → 🃏 Mazo). Poder por familia: Monumentos 🛡 escudo, Historia 📜 pista, Tradiciones ❤ +1 corazón, Devociones ✦ descarta una incorrecta, La Campiña 🌾 acierto doble. Usos por combate = nivel de la carta.
 - **Combates:** números de daño, retroceso y parpadeo del enemigo, vibración en el móvil. Crítico cada 3 aciertos seguidos (vale doble; en los jefes protege del próximo fallo para no acortar sus fases). Barra de carga en los jefes: acertar antes de que se llene es un contraataque (+3 monedas); si se llena, no pasa nada. Ambas cosas se pueden desactivar en Ajustes y no hay barra en el nivel Explorador.
 - **Móvil:** respuestas en dos columnas (una si son largas), mazo en tres iconos y botones en una fila para que todo quepa sin desplazarse.
+- **Ecos del olvido:** los retos fallados que ya toca repasar (cuaderno de errores) aparecen como fantasmas del enemigo en el pueblo donde se fallaron (hasta 3). Vencerlos cuenta como repaso y abre un sobre del pueblo. La Campiña avisa de cuántos ecos hay en cada pueblo.
+- Tras responder, la explicación aparece un instante después (0,7 s en el móvil) para que se vea el golpe.
