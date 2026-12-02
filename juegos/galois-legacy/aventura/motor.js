@@ -383,6 +383,7 @@
       escudo: false, doble: false, habUsada: false, pistasUsadas: 0, ent: enem, terminado: false,
       racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, flash: 0
     };
+    if (enemigoId) B.introT = G.t;
     if (enem && enem.sorpresa && !enem.jefe) { B.escudo = true; B.textos.push({ txt: '¡SORPRESA! 🛡', t: G.t, lado: 'c' }); enem.sorpresa = false; }
     G.modo = 'batalla'; G.teclas = {}; MUS.tocar(etapa === 5 ? 'jefe' : tipo === 'combate' ? 'combate' : 'reto', { mundo: W.id }); enVista = {}; G.tactil.dx = G.tactil.dy = 0;
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('pueblo').hidden = true; $('reto').hidden = false;
@@ -403,7 +404,7 @@
       vidas: vidasMax(), vidasMax: vidasMax(), fase: 0, enemigoId: enemigo || 'despejador_oscuro', jefe: false,
       hojaE: S.hojaEnemigo(enemigo || 'despejador_oscuro', null), hA: 'idle', hT: 0, eA: 'idle', eT: 0, proy: [], textos: [], sacudir: 0,
       escudo: false, doble: false, habUsada: false, pistasUsadas: 0, terminado: false,
-      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, corregidos: 0, flash: 0
+      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, corregidos: 0, flash: 0, introT: G.t
     };
     G.modo = 'batalla'; G.teclas = {}; G.tactil.dx = G.tactil.dy = 0; MUS.tocar('combate', { mundo: W.id });
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('pueblo').hidden = true; $('reto').hidden = false;
@@ -438,7 +439,7 @@
       vidas: vm, vidasMax: vm, fase: 1, totalFases: 4, nombresFase: FINAL.fases, voces: FINAL.voces, enemigoId: 'despejador_oscuro', jefe: true,
       hojaE: S.hojaEnemigo('despejador_oscuro', { jefe: true, fase: 1 }), hA: 'idle', hT: 0, eA: 'idle', eT: 0, proy: [], textos: [], sacudir: 0,
       escudo: false, doble: false, habUsada: false, pistasUsadas: 0, terminado: false,
-      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, corregidos: 0, flash: 0
+      racha: 0, mejorRacha: 0, seguidos: 0, nivel: dif, base: dif, buenas: 0, corregidos: 0, flash: 0, introT: G.t
     };
     G.modo = 'batalla'; G.teclas = {}; G.tactil.dx = G.tactil.dy = 0; MUS.tocar('jefe', { mundo: W.id }); MUS.fase(1);
     $('controles').hidden = true; $('hud').hidden = true; $('aviso').hidden = true; $('pueblo').hidden = true; $('reto').hidden = false;
@@ -516,6 +517,11 @@
     var B = G.batalla, s = ''; if (!B) return; for (var i = 0; i < B.vidasMax; i++) s += '<i class="' + (B.vidas >= i + 1 ? 'on' : B.vidas > i ? 'medio' : '') + '"></i>';
     $('rVidas').innerHTML = s; $('rVidas').setAttribute('aria-label', 'Vida: ' + B.vidas + ' de ' + B.vidasMax);
   }
+  // Chispas del golpe (o monedas al vencer) sobre el enemigo
+  function estallido(B, n, cols, monedas) {
+    if (REDUCIDO) n = Math.min(n, 6); B.part = B.part || [];
+    for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = 30 + Math.random() * (monedas ? 70 : 55); B.part.push({ t: G.t, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (monedas ? 50 : 20), c: cols[i % cols.length], s: monedas ? 3 : 1 + (i % 3), mon: !!monedas }); }
+  }
   function animH(a) { var B = G.batalla; if (!B) return; B.hA = a; B.hT = G.t; }
   function animE(a) { var B = G.batalla; if (!B) return; B.eA = a; B.eT = G.t; }
 
@@ -544,12 +550,15 @@
       if (contra) { B.contras = (B.contras || 0) + 1; }
       B.aciertos = Math.min(B.necesarios, B.aciertos + dmg);
       vibrar(crit || contra ? [30, 40, 70] : 25);
-      animH(B.tipo === 'combate' ? 'attack' : 'cast');
-      setTimeout(function () { B.proy.push({ de: 'h', t: G.t, txt: '✦' }); }, 250);
+      var cuerpo = B.hojaE && B.tipo !== 'construccion';
+      animH(cuerpo ? 'attack' : 'cast');
+      if (cuerpo) B.dashT = G.t; else setTimeout(function () { B.proy.push({ de: 'h', t: G.t, txt: '✦' }); }, 250);
       var rc = B.racha;
       setTimeout(function () {
         if (B.enemigoId) animE('hurt'); SFX.golpe(); B.sacudir = crit || contra ? .45 : .25;
         golpe('−' + dmg, crit || dmg > 1);
+        if (cuerpo) { B.tajoT = G.t; B.tajoCrit = crit || contra; estallido(B, crit || contra ? 22 : 12, crit || contra ? ['#ffe28a', '#ffffff', '#ffb347'] : ['#ffffff', '#c9f0ff', '#ffe28a']); }
+        if (crit && !REDUCIDO) B.cutT = G.t;
         B.textos.push({ txt: contra ? '⚡ ¡CONTRAATAQUE! +3 🪙' : crit ? (B.jefe ? '¡CRÍTICO! 🛡' : '¡CRÍTICO!') : dmg > 1 ? '¡DOBLE!' : rc >= 3 ? 'COMBO ×' + rc + '!' : '¡BIEN!', t: G.t, lado: contra || crit ? 'c' : 'e' });
         if (rc >= 3 || contra) { B.flash = G.t; tono(990 + rc * 40, .12, 'square', .05, .05); }
         if (crit) { tono(1320, .1, 'square', .06, .12); tono(1760, .16, 'square', .05, .2); }
@@ -575,8 +584,8 @@
       var dano = B.escudo ? 0 : G.dif === 'explorador' ? .5 : 1; B.escudo = false;
       if (B.tipo === 'cofre') dano = 0;
       if (bajaNivel) B.textos.push({ txt: 'Reto más suave + pista', t: G.t + .3, lado: 'c' });
-      if (B.enemigoId) { animE('attack'); setTimeout(function () { var tok = (S.enemigos[B.enemigoId].ataque || ['?'])[Math.floor(Math.random() * 3) % (S.enemigos[B.enemigoId].ataque || ['?']).length]; B.proy.push({ de: 'e', t: G.t, txt: tok.replace('^', '²').replace('v', '√') }); }, 250); }
-      setTimeout(function () { if (dano) { animH('hurt'); B.sacudir = .3; } B.textos.push({ txt: dano ? '−' + (dano === .5 ? '½' : '1') + ' ♥' : '¡Protegido!', t: G.t, lado: 'h' }); B.vidas = Math.max(0, B.vidas - dano); pintarVidas(); }, 560);
+      if (B.enemigoId) { animE('attack'); B.embT = G.t; setTimeout(function () { var tok = (S.enemigos[B.enemigoId].ataque || ['?'])[Math.floor(Math.random() * 3) % (S.enemigos[B.enemigoId].ataque || ['?']).length]; B.proy.push({ de: 'e', t: G.t, txt: tok.replace('^', '²').replace('v', '√') }); }, 250); }
+      setTimeout(function () { if (dano) { animH('hurt'); B.sacudir = .3; B.danoT = G.t; } B.textos.push({ txt: dano ? '−' + (dano === .5 ? '½' : '1') + ' ♥' : '¡Protegido!', t: G.t, lado: 'h' }); B.vidas = Math.max(0, B.vidas - dano); pintarVidas(); }, 560);
       $('rExpl').hidden = false; $('rExpl').className = 'expl mal';
       $('rExpl').onclick = null;
       $('rExpl').innerHTML = '<b>✘ No es correcto.</b> ' + (String(valor).trim() ? 'Tu respuesta: <s>' + esc(valor) + '</s> · ' : '') + 'Correcta: <strong>' + esc(B.q.respuesta) + '</strong>. ' + esc(B.q.explicacion) + '<small class="anotado">📓 Anotado</small><button type="button" id="rSeguir">Entendido: otro reto ▶</button>';
@@ -645,7 +654,7 @@
   function empujarJugador() { var J = G.jug; for (var r = 0; r < 60; r += 4) { var ok = enemigos.every(function (e) { return Math.hypot(e.x - J.x, e.y - J.y) > 26; }); if (ok) return; J.y += 4; if (!libre(J.x, J.y)) J.y -= 8; } }
 
   function victoria() {
-    var B = G.batalla; if (B.terminado) return; B.terminado = true; MUS.tocar('victoria'); $('rExpl').hidden = true; animH('victory'); if (B.enemigoId) animE('defeat');
+    var B = G.batalla; if (B.terminado) return; B.terminado = true; MUS.tocar('victoria'); B.victT = G.t; if (B.hojaE) estallido(B, 30, ['#ffd56a', '#ffe28a', '#ffffff', '#e0a020'], true); $('rExpl').hidden = true; animH('victory'); if (B.enemigoId) animE('defeat');
     $('rOpciones').innerHTML = ''; $('rFase').textContent = ''; clearTimeout(B.autoT);
     var res = null, bonus = Math.floor(B.mejorRacha / 3) * 2;
     if (!PRUEBA && B.mejorRacha >= 3) F.combo(B.mejorRacha);
@@ -829,12 +838,15 @@
       ctx.drawImage(ed.canvas, 0, ed.canvas.height - hh, ed.canvas.width, hh, VW * .62 - ed.canvas.width * k / 2, suelo - hh * k, ed.canvas.width * k, hh * k);
     } else if (!fondoImg) { ctx.globalAlpha = .35; ctx.drawImage(ed.canvas, VW * .5 - ed.canvas.width * k / 2, suelo - ed.canvas.height * k, ed.canvas.width * k, ed.canvas.height * k); ctx.globalAlpha = 1; }
     // héroe
-    var hoja = S.hojaHeroe(G.heroeId), hx = Math.round(VW * .24), paso = function (v) { return Math.max(1, Math.round(v * 2) / 2); }, hk = Math.min(3, paso(suelo * .5 / hoja.fh));
+    var exBase = Math.round(VW * .74), hx0 = Math.round(VW * .24), ent = B.introT != null && !REDUCIDO ? Math.min(1, (G.t - B.introT) / .45) : 1, entE = 1 - Math.pow(1 - ent, 3);
+    var dash = 0; if (B.dashT != null && !REDUCIDO) { var ud = G.t - B.dashT; dash = ud < .42 ? Math.pow(ud / .42, 2) : Math.max(0, 1 - (ud - .42) / .25); }
+    var emb = 0; if (B.embT != null && !REDUCIDO) { var ue = (G.t - B.embT) / .5; emb = ue < 1 ? Math.sin(ue * Math.PI) : 0; }
+    var hoja = S.hojaHeroe(G.heroeId), hx = Math.round(hx0 - (1 - entE) * VW * .4 + dash * (exBase - hx0) * .5), paso = function (v) { return Math.max(1, Math.round(v * 2) / 2); }, hk = Math.min(3, paso(suelo * .5 / hoja.fh));
     if (B.hA !== 'idle' && B.hA !== 'victory' && B.hA !== 'defeat' && G.t - B.hT > S.duracion(hoja, B.hA) + .1) B.hA = 'idle';
     sombraSuave(hx + sh, suelo + 3, 9 * hk); S.pintar(ctx, hoja, B.hA, 'right', S.indice(hoja, B.hA, G.t - B.hT), hx + sh, suelo + 4, hk);
     // enemigo o vecino
     if (B.hojaE) {
-      var ex = Math.round(VW * .74), hE = B.hojaE, ek = Math.min(4, paso(suelo * (B.jefe ? .95 : .62) / hE.fh));
+      var ex = Math.round(exBase + (1 - entE) * VW * .4 - emb * (exBase - hx0) * .35), hE = B.hojaE, ek = Math.min(4, paso(suelo * (B.jefe ? .95 : .62) / hE.fh));
       if (B.eA !== 'idle' && B.eA !== 'defeat' && G.t - B.eT > S.duracion(hE, B.eA) + .1) B.eA = 'idle';
       var kb = B.golpeT != null ? Math.max(0, 1 - (G.t - B.golpeT) / .3) : 0, parpadeo = kb > 0 && !REDUCIDO && Math.floor((G.t - B.golpeT) * 22) % 2 === 0;
       sombraSuave(ex + sh, suelo + 3, hE.fw * ek * .3);
@@ -863,11 +875,70 @@
       ctx.save(); ctx.globalAlpha = u > .6 ? 1 - (u - .6) / .3 : 1; ctx.font = 'bold ' + tam + 'px monospace'; ctx.textAlign = 'center'; ctx.lineWidth = Math.max(2, tam / 6); ctx.strokeStyle = '#1a1124'; ctx.strokeText(g.txt, gx, gy); ctx.fillStyle = g.crit ? '#ffd56a' : '#ffffff'; ctx.fillText(g.txt, gx, gy); ctx.restore();
       return true;
     });
+    efectosCombate(B, exBase, hx, suelo, altoEsc, hk);
     if (B.flash && G.t - B.flash < .18 && !REDUCIDO) { ctx.fillStyle = 'rgba(255,226,138,' + (.35 * (1 - (G.t - B.flash) / .18)) + ')'; ctx.fillRect(0, 0, VW, VH); }
     if (B.racha >= 3 && !REDUCIDO) { for (var fl = 0; fl < Math.min(10, B.racha * 2); fl++) { var fa = G.t * 3 + fl * 1.7; ctx.fillStyle = fl % 2 ? '#ffb347' : '#ffe28a'; ctx.fillRect(Math.round(hx + Math.cos(fa) * 14), Math.round(suelo - 10 - ((G.t * 30 + fl * 9) % 36)), 2, 2); } }
     B.sacudir = Math.max(0, B.sacudir - 1 / 60);
   }
   function actualizarBatalla() {}
+  // Texto grande con borde que nunca se sale del ancho de la escena (móvil vertical)
+  function rotulo(txt, x, y, tam, ancho, color, borde) {
+    ctx.font = 'bold ' + tam + 'px monospace'; var w = ctx.measureText(txt).width; if (w > ancho) { tam = Math.floor(tam * ancho / w); ctx.font = 'bold ' + tam + 'px monospace'; }
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = borde || Math.max(2, tam / 7); ctx.strokeStyle = '#1a1124'; ctx.strokeText(txt, x, y); ctx.fillStyle = color; ctx.fillText(txt, x, y);
+  }
+  function efectosCombate(B, ex, hx, suelo, alto, hk) {
+    var cy = suelo - 22 * hk;
+    // tajo: dos arcos cruzados sobre el enemigo
+    if (B.tajoT != null && G.t - B.tajoT < .22) {
+      var ut = (G.t - B.tajoT) / .22, r = (B.tajoCrit ? 26 : 20) * hk / 2;
+      ctx.save(); ctx.globalAlpha = 1 - ut; ctx.lineCap = 'round';
+      var pr = Math.min(1, ut * 3);
+      [[-1, '#ffffff'], [1, '#ffe28a']].forEach(function (d, i) { if (i && !B.tajoCrit) return; ctx.strokeStyle = d[1]; ctx.lineWidth = Math.max(2, 2 * hk * (1 - ut)); ctx.beginPath(); ctx.moveTo(ex - r * d[0], cy - r); ctx.lineTo(ex - r * d[0] + 2 * r * d[0] * pr, cy - r + 2 * r * pr); ctx.stroke(); });
+      ctx.restore();
+    }
+    // chispas / monedas
+    B.part = (B.part || []).filter(function (p) {
+      var u = G.t - p.t, vida = p.mon ? 1.3 : .6; if (u > vida) return false;
+      var x = ex + p.vx * u, y = cy + p.vy * u + (p.mon ? 120 : 70) * u * u, s = Math.max(1, Math.round(p.s * hk / 2));
+      ctx.globalAlpha = Math.min(1, 1.5 * (1 - u / vida)); ctx.fillStyle = p.mon ? '#7a4a10' : p.c;
+      if (p.mon) { ctx.fillRect(Math.round(x) - s, Math.round(y) - s, s * 2 + 1, s * 2 + 1); ctx.fillStyle = p.c; ctx.fillRect(Math.round(x) - s + 1, Math.round(y) - s + 1, s * 2 - 1, s * 2 - 1); }
+      else ctx.fillRect(Math.round(x), Math.round(y), s, s);
+      ctx.globalAlpha = 1; return true;
+    });
+    // viñeta roja al recibir daño
+    if (B.danoT != null && G.t - B.danoT < .4 && !REDUCIDO) {
+      var ar = .45 * (1 - (G.t - B.danoT) / .4), g = ctx.createRadialGradient(VW / 2, alto / 2, Math.min(VW, alto) * .25, VW / 2, alto / 2, Math.max(VW, alto) * .7);
+      g.addColorStop(0, 'rgba(224,40,60,0)'); g.addColorStop(1, 'rgba(224,40,60,' + ar + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, alto);
+    }
+    // corte de crítico: franja diagonal con el héroe en grande
+    if (B.cutT != null && G.t - B.cutT < .8) {
+      var uc = (G.t - B.cutT) / .8, ent = uc < .15 ? uc / .15 : uc > .8 ? 1 - (uc - .8) / .2 : 1, bh = Math.round(alto * .34 * ent), by = Math.round(alto * .42 - bh / 2);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, by + 10); ctx.lineTo(VW, by - 10); ctx.lineTo(VW, by + bh - 10); ctx.lineTo(0, by + bh + 10); ctx.closePath();
+      ctx.fillStyle = 'rgba(26,17,36,.88)'; ctx.fill(); ctx.clip();
+      for (var l = 0; l < 14; l++) { ctx.fillStyle = l % 2 ? 'rgba(255,226,138,.35)' : 'rgba(255,255,255,.18)'; var lx = ((l * 47 + uc * 900) % (VW + 80)) - 40; ctx.fillRect(VW - lx, by + (l * 13) % Math.max(1, bh), 30 + l % 3 * 12, 1); }
+      var hj = S.hojaHeroe(G.heroeId), kk = Math.max(2, Math.round(bh * 1.5 / hj.fh)), dx = Math.round(VW * .3 - (1 - Math.min(1, uc / .2)) * 60);
+      S.pintar(ctx, hj, 'attack', 'right', 1, dx, by + bh + Math.round(hj.fh * kk * .35), kk);
+      var tx = Math.round(VW * .66 + (1 - Math.min(1, uc / .2)) * 80); rotulo('¡CRÍTICO!', tx, by + bh * .62, Math.round(bh * .32), VW * .6, '#ffd56a');
+      ctx.restore();
+    }
+    // presentación VS
+    if (B.introT != null && G.t - B.introT < 1.5) {
+      var ui = (G.t - B.introT) / 1.5, fade = ui > .75 ? 1 - (ui - .75) / .25 : 1, barra = Math.round(alto * .14 * Math.min(1, ui / .15) * fade);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, barra); ctx.fillRect(0, alto - barra, VW, barra);
+      if (ui > .18) {
+        var pop = Math.min(1, (ui - .18) / .12), tam = Math.round(alto * .2 * (pop < 1 ? 1.6 - .6 * pop : 1));
+        ctx.save(); ctx.globalAlpha = fade; rotulo('VS', VW / 2, alto * .44, tam, VW * .5, '#ffd56a');
+        var nom = B.tipo === 'final' ? 'La Sombra del Olvido' : (NOMBRE_ENEMIGO[B.enemigoId] || ''); if (B.tipo === 'practica' && B.modo === 'eco') nom = 'Eco del olvido';
+        rotulo(nom.toUpperCase(), VW / 2, alto * .44 + alto * .12, Math.round(alto * .075), VW * .9, '#ffffff');
+        ctx.restore();
+      }
+    }
+    // ¡VICTORIA!
+    if (B.victT != null && B.hojaE && G.t - B.victT > .25) {
+      var uv = Math.min(1, (G.t - B.victT - .25) / .25), tv = Math.round(alto * .16 * (uv < 1 ? 1.5 - .5 * uv : 1));
+      ctx.save(); rotulo('¡VICTORIA!', VW / 2, alto * .4, tv, VW * .86, '#ffd56a'); ctx.restore();
+    }
+  }
 
   /* =====================================================================
      INTERFAZ: HUD, Campiña, menús
@@ -1222,16 +1293,61 @@
      cuenta como repaso y abre un sobre del pueblo. */
   function ecosDe(m) { return F.pendientes().filter(function (c) { return c.m === m; }).slice(0, 3); }
   function enemigoDeEco(c, wd) { return c.e === 4 ? wd.enemigos[1] : c.e === 5 ? wd.jefe : wd.enemigos[0]; }
-  function sitioEco(i) {
-    var P = paradas(), semilla = W.id * 31 + i * 7;
+  function sitioEco(i) { return sitioLibre(W.id * 31 + i * 7); }
+  function sitioLibre(semilla, evitar) {
+    var P = paradas();
     for (var k = 0; k < 200; k++) {
       var tx = 2 + Math.floor(Math.abs(Math.sin(semilla + k * 12.9898) * 43758.5453) % (MW.W - 4)), ty = 3 + Math.floor(Math.abs(Math.sin(semilla + k * 78.233) * 12345.678) % (MW.H - 6));
       if (!solidos[ty] || solidos[ty][tx]) continue;
       var x = tx * T + 8, y = ty * T + 14;
       if (P.some(function (q) { return Math.hypot(q.x - x, q.y - y) < 40; })) continue;
+      if (evitar && evitar.some(function (q) { return Math.hypot(q.x - x, q.y - y) < 48; })) continue;
       return { x: x, y: y };
     }
-    return { x: (6 + i * 8) * T, y: 18 * T };
+    return { x: (6 + (semilla % 5) * 4) * T, y: 18 * T };
+  }
+
+  /* ---------- Busca el fragmento (aventura 1) ----------
+     Cada fragmento está escondido en uno de tres sitios marcados con un valor.
+     La pista es un reto del pueblo: el fragmento está donde pone la respuesta. */
+  function preguntaCorta() {
+    for (var e = 1; e <= 4; e++) for (var k = 0; k < 6; k++) {
+      var q = generar(W.id, e, DIF[G.dif]); if (!q) break;
+      var ops = [q.respuesta].concat(barajar(q.distractores.filter(function (d) { return !RT.igual(d, q.respuesta); })).slice(0, 2));
+      if (ops.length === 3 && ops.every(function (o) { return String(o).length <= 7; })) { q.ops = barajar(ops); return q; }
+    }
+    return null;
+  }
+  function caza() {
+    var n = recogidos(); if (n >= 3) return null;
+    if (!G.caza || G.caza.n !== n || G.caza.mundo !== W.id) {
+      var q = preguntaCorta(); if (!q) return (G.caza = { n: n, mundo: W.id, q: null });
+      var fr = fragmentos[n], otros = [{ x: fr.x, y: fr.y }], sitios = [];
+      for (var s = 0; s < 2; s++) { var p2 = sitioLibre(W.id * 53 + n * 17 + s * 101, otros.concat([{ x: G.jug.x, y: G.jug.y }])); otros.push(p2); }
+      var iBien = q.ops.findIndex(function (o) { return RT.igual(o, q.respuesta); }), k2 = 1;
+      q.ops.forEach(function (o, i) { sitios.push(i === iBien ? { x: fr.x, y: fr.y, v: o, bien: true } : { x: otros[k2].x, y: otros[k2++].y, v: o }); });
+      G.caza = { n: n, mundo: W.id, q: q, sitios: sitios, malas: {}, pista: false };
+    }
+    return G.caza.q ? G.caza : null;
+  }
+  function tocarEscondite(i) {
+    var c = caza(); if (!libreParaTocar() || !c) return;
+    var s = c.sitios[i]; if (!s || c.malas[i]) return;
+    var h = dentro(s.x + (G.jug.x < s.x ? -14 : 14), s.y + 4);
+    irA(h.x, h.y, function () {
+      if (!PRUEBA) F.registrar(c.q, !!s.bien, s.v);
+      if (s.bien) {
+        G.recogidos[c.n] = true; SFX.cofre(); vibrar([20, 30, 40]);
+        for (var k = 0; k < 16; k++) particulas.push({ x: s.x, y: s.y - 8, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, t: G.t, c: k % 3 ? '#ffe28a' : '#ffffff' });
+        var n = recogidos(); mostrarAviso('✦ Fragmento ' + n + ' de 3', n === 3 ? '¡Ya los tienes! Vuelve con ' + vecinoMision().nombre : '¡Bien visto! Era ' + s.v);
+        actualizarHUD(); pintarTablero();
+        if (n === 3) setTimeout(function () { if (G.modo === 'tablero') tocarEtapa(1); }, REDUCIDO ? 0 : 900);
+      } else {
+        c.malas[i] = true; c.pista = true; SFX.mal(); vibrar(80);
+        mostrarAviso('Aquí solo hay polvo…', c.q.pista ? '💡 ' + c.q.pista : 'Prueba en otro sitio');
+        pintarTablero();
+      }
+    });
   }
   function tocarEco(i) {
     if (!libreParaTocar()) return;
@@ -1276,7 +1392,9 @@
         (st === 'sig' ? '<span class="flecha" aria-hidden="true">▼</span>' : '') + '</button>';
     });
     /* Fragmentos de la aventura 1 */
-    if (buscandoFragmentos()) fragmentos.forEach(function (f) { if (!G.recogidos[f.i]) html += '<button type="button" class="pin frag" data-f="' + f.i + '" style="' + pos(f.x, f.y - 6) + '" aria-label="Fragmento ' + (f.i + 1) + '"><span class="med">✦</span></button>'; });
+    var cz = buscandoFragmentos() ? caza() : null;
+    if (cz) cz.sitios.forEach(function (s, i) { html += '<button type="button" class="pin escondite' + (cz.malas[i] ? ' vacio' : '') + '" data-esc="' + i + '" style="' + pos(s.x, s.y - 4) + '"' + (cz.malas[i] ? ' disabled' : '') + ' aria-label="Escondite: ' + esc(s.v) + '"><span class="med">' + (cz.malas[i] ? '✗' : '?') + '</span><span class="valor">' + esc(s.v) + '</span></button>'; });
+    else if (buscandoFragmentos()) fragmentos.forEach(function (f) { if (!G.recogidos[f.i]) html += '<button type="button" class="pin frag" data-f="' + f.i + '" style="' + pos(f.x, f.y - 6) + '" aria-label="Fragmento ' + (f.i + 1) + '"><span class="med">✦</span></button>'; });
     /* Cofres sin abrir */
     cofres.forEach(function (c, i) { if (!c.abierto) html += '<button type="button" class="pin cofre" data-c="' + i + '" style="' + pos(c.x * T + 8, c.y * T - 2) + '" aria-label="Cofre del saber"><span class="med">🎁</span></button>'; });
     /* Ecos del olvido: retos fallados que ya toca repasar */
@@ -1288,11 +1406,13 @@
     $('puMarcas').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { tocarFragmento(+b.dataset.f); }; });
     $('puMarcas').querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { tocarCofre(cofres[+b.dataset.c]); }; });
     $('puMarcas').querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { tocarVecino(vecinos[+b.dataset.v]); }; });
+    $('puMarcas').querySelectorAll('[data-esc]').forEach(function (b) { b.onclick = function () { tocarEscondite(+b.dataset.esc); }; });
     $('puMarcas').querySelectorAll('[data-eco]').forEach(function (b) { b.onclick = function () { tocarEco(+b.dataset.eco); }; });
 
     /* Una sola pastilla flotante: qué toca ahora y el botón para ir */
     var sig, av, en;
     if (p === 0) sig = '<span class="pu-ico">★</span><span class="pu-txt"><b>¡Pueblo completado!</b><small>⭐ ' + estrellasMundo(W.id) + ' / 15</small></span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ir a otro pueblo">🗺</button>';
+    else if (cz) sig = '<span class="pu-ico frag">🔎</span><span class="pu-txt"><small>Fragmento ' + (cz.n + 1) + ' de 3 · está donde pone…</small><b class="reto">' + esc(cz.q.texto) + '</b>' + (cz.pista && cz.q.pista ? '<small class="pu-pista">💡 ' + esc(cz.q.pista) + '</small>' : '') + '</span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ver una pista">💡</button>';
     else if (buscandoFragmentos()) sig = '<span class="pu-ico frag">✦</span><span class="pu-txt"><b>Toca los ✦ del mapa</b><small class="pu-frags">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < recogidos() ? 'on' : '') + '">✦</i>'; }).join('') + '</small></span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ir al siguiente fragmento">▶</button>';
     else {
       av = wd.aventuras[p - 1]; en = p === 2 ? wd.enemigos[0] : p === 4 ? wd.enemigos[1] : p === 5 ? wd.jefe : null;
@@ -1300,7 +1420,7 @@
     }
     $('puSig').innerHTML = sig;
     $('puSig').className = 'pu-sig' + (en ? ' enemigo' : '');
-    $('puVamos').onclick = function () { if (p === 0) abrirCampina(); else if (buscandoFragmentos()) irAlFragmento(); else tocarEtapa(p); };
+    $('puVamos').onclick = function () { if (p === 0) abrirCampina(); else if (cz) { cz.pista = true; pintarTablero(); if (!cz.q.pista) mostrarAviso('Resuelve el reto', 'y toca el sitio donde pone la respuesta'); } else if (buscandoFragmentos()) irAlFragmento(); else tocarEtapa(p); };
     /* Encuadre: en vertical el mapa es más ancho que la pantalla; se centra en lo que toca */
     if (!G.tabEncuadre || G.tabEncuadre !== W.id) {
       G.tabEncuadre = W.id;
@@ -1341,7 +1461,7 @@
     if (m >= 1 && m <= D.mundos.length && desbloqueado(m)) cargarMundo(m); else abrirCampina();
     if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe de un pueblo vecino.');
     requestAnimationFrame(bucle);
-    if (PRUEBA) window.__GL = { G: G, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, jefe: function () { return jefe; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
+    if (PRUEBA) window.__GL = { G: G, caza: caza, pintarTablero: pintarTablero, preguntaCorta: preguntaCorta, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, jefe: function () { return jefe; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
   }
   iniciar();
 })();

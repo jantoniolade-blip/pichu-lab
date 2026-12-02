@@ -375,3 +375,14 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
 .pin.eco .eco-et{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);font-size:13px;line-height:1;padding:1px 4px;background:#c59bff;color:#1a1124;border:2px solid #000}
 @media (prefers-reduced-motion:no-preference){.pin.eco{animation:ecoFlota 2.4s ease-in-out infinite}@keyframes ecoFlota{50%{transform:translate(-50%,-112%)}}}
 .f-ecos{margin:6px 0;color:#c59bff;font-size:16px}
+
+/* ===== Busca el fragmento: escondites con un valor ===== */
+.pin.escondite{z-index:4}
+.pin.escondite .med{width:40px;height:40px;font-size:22px;background:#3a2a10;color:var(--gl-oro-claro);box-shadow:0 0 0 2px var(--gl-oro),0 0 14px 4px rgba(255,226,138,.5),3px 3px 0 #000}
+.pin.escondite .valor{position:absolute;top:100%;left:50%;transform:translate(-50%,2px);font-size:20px;line-height:1;padding:2px 6px 3px;background:var(--gl-crema,#fbf0d6);color:#1a1124;border:3px solid #000;box-shadow:2px 2px 0 #000;white-space:nowrap}
+.pin.escondite.vacio{opacity:.45;filter:grayscale(1);cursor:default}
+.pin.escondite.vacio .med{box-shadow:0 0 0 2px #555,3px 3px 0 #000;color:#e0565b}
+@media (prefers-reduced-motion:no-preference){.pin.escondite:not(.vacio) .med{animation:brilloEsc 1.4s ease-in-out infinite}@keyframes brilloEsc{50%{box-shadow:0 0 0 2px #fff4c8,0 0 22px 8px rgba(255,226,138,.8),3px 3px 0 #000}}}
+.pu-sig .pu-pista{display:block;color:var(--gl-oro-claro);margin-top:2px}
+.pu-txt b.reto{white-space:normal;font-size:20px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+@media (max-width:760px){.pu-txt b.reto{font-size:18px}}
