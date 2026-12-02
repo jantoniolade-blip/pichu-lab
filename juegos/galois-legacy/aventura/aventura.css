@@ -376,13 +376,32 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
 @media (prefers-reduced-motion:no-preference){.pin.eco{animation:ecoFlota 2.4s ease-in-out infinite}@keyframes ecoFlota{50%{transform:translate(-50%,-112%)}}}
 .f-ecos{margin:6px 0;color:#c59bff;font-size:16px}
 
-/* ===== Busca el fragmento: escondites con un valor ===== */
-.pin.escondite{z-index:4}
-.pin.escondite .med{width:40px;height:40px;font-size:22px;background:#3a2a10;color:var(--gl-oro-claro);box-shadow:0 0 0 2px var(--gl-oro),0 0 14px 4px rgba(255,226,138,.5),3px 3px 0 #000}
-.pin.escondite .valor{position:absolute;top:100%;left:50%;transform:translate(-50%,2px);font-size:20px;line-height:1;padding:2px 6px 3px;background:var(--gl-crema,#fbf0d6);color:#1a1124;border:3px solid #000;box-shadow:2px 2px 0 #000;white-space:nowrap}
-.pin.escondite.vacio{opacity:.45;filter:grayscale(1);cursor:default}
-.pin.escondite.vacio .med{box-shadow:0 0 0 2px #555,3px 3px 0 #000;color:#e0565b}
-@media (prefers-reduced-motion:no-preference){.pin.escondite:not(.vacio) .med{animation:brilloEsc 1.4s ease-in-out infinite}@keyframes brilloEsc{50%{box-shadow:0 0 0 2px #fff4c8,0 0 22px 8px rgba(255,226,138,.8),3px 3px 0 #000}}}
 .pu-sig .pu-pista{display:block;color:var(--gl-oro-claro);margin-top:2px}
 .pu-txt b.reto{white-space:normal;font-size:20px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 @media (max-width:760px){.pu-txt b.reto{font-size:18px}}
+
+/* ===== Tragaperras del fragmento ===== */
+.traga{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:12px;background:rgba(10,6,20,.72)}
+.traga[hidden]{display:none}
+.tg-caja{position:relative;width:min(440px,100%);padding:16px 14px 14px;text-align:center}
+.tg-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--gl-texto-suave);font-size:22px;cursor:pointer}
+.tg-sup{margin:0 0 4px;font-family:var(--gl-font);font-size:18px;color:var(--gl-oro-claro)}
+.tg-reto{margin:0 30px 12px;font-size:19px;line-height:1.25;color:#fff}
+.tg-maquina{position:relative;padding:14px 10px 12px;border:4px solid #000;background:linear-gradient(#b8323a,#7a1820);box-shadow:inset 0 0 0 3px #e2a640,4px 4px 0 #000;border-radius:14px}
+.tg-luces{display:flex;justify-content:space-between;margin:-6px 4px 8px}
+.tg-luces i{width:9px;height:9px;border-radius:50%;background:#ffe28a;box-shadow:0 0 6px 2px rgba(255,226,138,.7)}
+@media (prefers-reduced-motion:no-preference){.tg-luces i{animation:tgLuz .6s steps(2) infinite}.tg-luces i:nth-child(2n){animation-delay:.3s}@keyframes tgLuz{50%{background:#7a4a10;box-shadow:none}}}
+.tg-rodillos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg-rod{position:relative;height:64px;overflow:hidden;padding:0;border:3px solid #000;border-radius:8px;background:linear-gradient(#cfc6b0,#fffaf0 30%,#fffaf0 70%,#cfc6b0);color:#1a1124;cursor:pointer;font-family:var(--gl-font);-webkit-tap-highlight-color:transparent}
+.tg-rod:disabled{cursor:default}
+.tg-tira{display:flex;flex-direction:column;will-change:transform}
+.tg-tira span{height:64px;flex:none;display:grid;place-items:center;font-size:26px;line-height:1;white-space:nowrap}
+.tg-rod.parado:not(:disabled){box-shadow:0 0 0 3px var(--gl-oro-claro),0 0 14px 3px rgba(255,226,138,.6)}
+@media (prefers-reduced-motion:no-preference){.tg-rod.parado:not(:disabled){animation:tgListo 1s ease-in-out infinite}@keyframes tgListo{50%{box-shadow:0 0 0 3px #fff,0 0 20px 6px rgba(255,226,138,.85)}}}
+.tg-rod.vacio{filter:grayscale(1);opacity:.45}
+.tg-rod.vacio::after{content:'✗';position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#e0565b}
+.tg-rod.tg-gana{background:#ffe28a;box-shadow:0 0 0 3px #fff,0 0 24px 8px rgba(255,226,138,.9)}
+@media (prefers-reduced-motion:no-preference){.tg-maquina.tg-gana{animation:tgPremio .5s ease-in-out 2}@keyframes tgPremio{25%{transform:rotate(-2deg) scale(1.03)}75%{transform:rotate(2deg) scale(1.03)}}}
+.tg-msg{margin:12px 0 0;font-family:var(--gl-font);font-size:20px;color:var(--gl-oro-claro);min-height:1.2em}
+.tg-pista{margin:6px 0 0;font-size:16px;color:var(--gl-texto-suave)}
+@media (max-width:420px){.tg-tira span{font-size:21px}.tg-reto{font-size:17px}}

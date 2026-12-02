@@ -236,7 +236,7 @@
     if (!J.salto && !(J.golpe && G.t - J.golpe < .5) && anim !== J.anim) { J.anim = anim; J.t0 = G.t; }
     particulas = particulas.filter(function (q) { return G.t - q.t < .5; });
     // recoger fragmentos (solo si la aventura 1 está activa y ya se habló con el vecino)
-    if (pendiente(W.id) === 1 && G.hablado.mision1) fragmentos.forEach(function (f) { if (!G.recogidos[f.i] && Math.abs(f.x - J.x) < 10 && Math.abs(f.y - J.y) < 12) { G.recogidos[f.i] = true; SFX.cofre(); var n2 = Object.keys(G.recogidos).length; mostrarAviso('Fragmento ' + n2 + ' de 3', n2 === 3 ? 'Vuelve con ' + vecinoMision().nombre : ''); actualizarHUD(); } });
+    if (pendiente(W.id) === 1 && G.hablado.mision1) fragmentos.forEach(function (f) { var cerca = Math.abs(f.x - J.x) < 10 && Math.abs(f.y - J.y) < 12; if (G.tragaUlt === f.i && !cerca) G.tragaUlt = null; if (!G.recogidos[f.i] && cerca && !G.tragaAbierta && G.tragaUlt !== f.i) { G.teclas = {}; abrirTragaperras(f.i); } });
     // salida
     var s = W.def.salida; if (Math.abs(J.x - (s[0] * T + 8)) < 12 && J.y > s[1] * T + 6) { abrirCampina(); return; }
     // enemigos
@@ -1237,7 +1237,7 @@
       ctx.fillStyle = '#ffe28a'; ctx.beginPath(); ctx.moveTo(J.x - 4, fy); ctx.lineTo(J.x + 4, fy); ctx.lineTo(J.x, fy + 5); ctx.fill();
     } finally { ctx = c0; VW = w0; VH = h0; G.cam = cam; }
   }
-  function libreParaTocar() { return G.modo === 'tablero' && !G.tab; }
+  function libreParaTocar() { return G.modo === 'tablero' && !G.tab && !G.tragaAbierta; }
 
   function tocarEtapa(e) {
     if (!libreParaTocar()) return;
@@ -1259,16 +1259,6 @@
       if (e === 3) return dialogo([{ quien: quien, txt: av.historia + ' Resuelve los retos para reconstruirlo.' }], function () { iniciarAventura(3); });
       if (e === 5) return hablarJefe();
       dialogo((OLVIDO[enem] ? [{ quien: quien, txt: OLVIDO[enem] }] : []).concat([{ quien: quien, txt: av.historia }]), function () { iniciarAventura(e, enemigos.find(function (x) { return x.etapa === e; }) || null); });
-    });
-  }
-  function tocarFragmento(i) {
-    if (!libreParaTocar() || !buscandoFragmentos() || G.recogidos[i]) return;
-    var fr = fragmentos[i], h = dentro(fr.x, fr.y + 4);
-    irA(h.x, h.y, function () {
-      G.recogidos[i] = true; SFX.cofre();
-      var n = recogidos(); mostrarAviso('Fragmento ' + n + ' de 3', n === 3 ? '¡Ya los tienes! Vuelve con ' + vecinoMision().nombre : '');
-      actualizarHUD(); pintarTablero();
-      if (n === 3) setTimeout(function () { if (G.modo === 'tablero') tocarEtapa(1); }, REDUCIDO ? 0 : 700);
     });
   }
   function irAlFragmento() {
@@ -1320,33 +1310,59 @@
   }
   function caza() {
     var n = recogidos(); if (n >= 3) return null;
-    if (!G.caza || G.caza.n !== n || G.caza.mundo !== W.id) {
-      var q = preguntaCorta(); if (!q) return (G.caza = { n: n, mundo: W.id, q: null });
-      var fr = fragmentos[n], otros = [{ x: fr.x, y: fr.y }], sitios = [];
-      for (var s = 0; s < 2; s++) { var p2 = sitioLibre(W.id * 53 + n * 17 + s * 101, otros.concat([{ x: G.jug.x, y: G.jug.y }])); otros.push(p2); }
-      var iBien = q.ops.findIndex(function (o) { return RT.igual(o, q.respuesta); }), k2 = 1;
-      q.ops.forEach(function (o, i) { sitios.push(i === iBien ? { x: fr.x, y: fr.y, v: o, bien: true } : { x: otros[k2].x, y: otros[k2++].y, v: o }); });
-      G.caza = { n: n, mundo: W.id, q: q, sitios: sitios, malas: {}, pista: false };
-    }
+    if (!G.caza || G.caza.n !== n || G.caza.mundo !== W.id) G.caza = { n: n, mundo: W.id, q: preguntaCorta(), malas: {}, pista: false };
     return G.caza.q ? G.caza : null;
   }
-  function tocarEscondite(i) {
-    var c = caza(); if (!libreParaTocar() || !c) return;
-    var s = c.sitios[i]; if (!s || c.malas[i]) return;
-    var h = dentro(s.x + (G.jug.x < s.x ? -14 : 14), s.y + 4);
-    irA(h.x, h.y, function () {
-      if (!PRUEBA) F.registrar(c.q, !!s.bien, s.v);
-      if (s.bien) {
-        G.recogidos[c.n] = true; SFX.cofre(); vibrar([20, 30, 40]);
-        for (var k = 0; k < 16; k++) particulas.push({ x: s.x, y: s.y - 8, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, t: G.t, c: k % 3 ? '#ffe28a' : '#ffffff' });
-        var n = recogidos(); mostrarAviso('✦ Fragmento ' + n + ' de 3', n === 3 ? '¡Ya los tienes! Vuelve con ' + vecinoMision().nombre : '¡Bien visto! Era ' + s.v);
-        actualizarHUD(); pintarTablero();
-        if (n === 3) setTimeout(function () { if (G.modo === 'tablero') tocarEtapa(1); }, REDUCIDO ? 0 : 900);
-      } else {
-        c.malas[i] = true; c.pista = true; SFX.mal(); vibrar(80);
-        mostrarAviso('Aquí solo hay polvo…', c.q.pista ? '💡 ' + c.q.pista : 'Prueba en otro sitio');
-        pintarTablero();
-      }
+  /* Tragaperras del fragmento: tres rodillos giran y se paran en tres valores; el trozo está en el que responde al reto */
+  function tocarFragmento(i) {
+    if (!libreParaTocar() || !buscandoFragmentos() || G.recogidos[i]) return;
+    var fr = fragmentos[i], h = dentro(fr.x, fr.y + 4);
+    irA(h.x, h.y, function () { if (caza()) abrirTragaperras(i); else recogerFragmento(i); });
+  }
+  function recogerFragmento(i) {
+    var fr = fragmentos[i]; G.recogidos[i] = true; SFX.cofre(); vibrar([20, 30, 40]);
+    for (var k = 0; k < 16; k++) particulas.push({ x: fr.x, y: fr.y - 8, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, t: G.t, c: k % 3 ? '#ffe28a' : '#ffffff' });
+    var n = recogidos(); mostrarAviso('✦ Fragmento ' + n + ' de 3', n === 3 ? '¡Ya los tienes! Vuelve con ' + vecinoMision().nombre : '');
+    actualizarHUD(); pintarTablero();
+    if (n === 3) setTimeout(function () { if (G.modo === 'tablero') tocarEtapa(1); }, REDUCIDO ? 0 : 900);
+  }
+  function abrirTragaperras(fi) {
+    var c = caza(); if (!c) return recogerFragmento(fi);
+    var el = $('traga'); if (!el) { el = document.createElement('div'); el.id = 'traga'; el.className = 'traga'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+    if (G.tragaAbierta) return; G.tragaAbierta = true; G.tragaUlt = fi;
+    var q = c.q, pool = [].concat(q.distractores, q.ops).filter(function (v) { return String(v).length <= 7; }), ALTO = 64, VUELTAS = 14;
+    function tira(final) { var t = []; for (var k = 0; k < VUELTAS; k++) t.push(pool[Math.floor(Math.random() * pool.length)]); t.push(final); return t; }
+    el.innerHTML = '<div class="tg-caja gl-box"><button type="button" class="tg-x" aria-label="Cerrar">✕</button>' +
+      '<p class="tg-sup">🎰 Fragmento ' + (c.n + 1) + ' de 3</p><p class="tg-reto">' + esc(q.texto) + '</p>' +
+      '<div class="tg-maquina"><div class="tg-luces" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div><div class="tg-rodillos">' +
+      q.ops.map(function (o, r) { return '<button type="button" class="tg-rod' + (c.malas[r] ? ' vacio' : '') + '" data-r="' + r + '" disabled aria-label="' + esc(o) + '"><span class="tg-tira">' + tira(o).map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</span></button>'; }).join('') +
+      '</div></div><p class="tg-msg" aria-live="polite">Girando…</p>' + (q.pista ? '<p class="tg-pista"' + (c.pista ? '' : ' hidden') + '>💡 ' + esc(q.pista) + '</p>' : '') + '</div>';
+    el.hidden = false;
+    var rods = [].slice.call(el.querySelectorAll('.tg-rod')), msg = el.querySelector('.tg-msg');
+    function cerrar() { el.hidden = true; G.tragaAbierta = false; pintarTablero(); }
+    el.querySelector('.tg-x').onclick = cerrar;
+    rods.forEach(function (b, r) {
+      var tiraEl = b.querySelector('.tg-tira'), dur = REDUCIDO ? 0 : 900 + r * 450;
+      tiraEl.style.transform = 'translateY(0)';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { tiraEl.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.15,.7,.25,1.04)' : 'none'; tiraEl.style.transform = 'translateY(' + (-VUELTAS * ALTO) + 'px)'; }); });
+      setTimeout(function () {
+        if (!G.tragaAbierta) return;
+        b.classList.add('parado'); tono(660 + r * 140, .07, 'square', .05); vibrar(15);
+        if (r === rods.length - 1) { msg.textContent = '¿Dónde está el trozo? Toca la respuesta'; rods.forEach(function (x, k) { if (!c.malas[k]) x.disabled = false; }); }
+      }, dur + 30);
+      b.onclick = function () {
+        if (b.disabled) return;
+        var ok = RT.igual(q.ops[r], q.respuesta);
+        if (!PRUEBA) F.registrar(q, ok, q.ops[r]);
+        if (ok) {
+          rods.forEach(function (x) { x.disabled = true; }); b.classList.add('tg-gana'); el.querySelector('.tg-maquina').classList.add('tg-gana');
+          msg.textContent = '¡PREMIO! Era ' + q.ops[r]; tono(784, .1, 'square', .06); tono(1046, .1, 'square', .06, .1); tono(1318, .2, 'square', .06, .2);
+          setTimeout(function () { cerrar(); recogerFragmento(fi); }, REDUCIDO ? 300 : 1100);
+        } else {
+          c.malas[r] = true; c.pista = true; b.disabled = true; b.classList.add('vacio'); SFX.mal(); vibrar(80);
+          msg.textContent = 'Aquí solo hay polvo… prueba otro'; var pi = el.querySelector('.tg-pista'); if (pi) pi.hidden = false;
+        }
+      };
     });
   }
   function tocarEco(i) {
@@ -1393,8 +1409,7 @@
     });
     /* Fragmentos de la aventura 1 */
     var cz = buscandoFragmentos() ? caza() : null;
-    if (cz) cz.sitios.forEach(function (s, i) { html += '<button type="button" class="pin escondite' + (cz.malas[i] ? ' vacio' : '') + '" data-esc="' + i + '" style="' + pos(s.x, s.y - 4) + '"' + (cz.malas[i] ? ' disabled' : '') + ' aria-label="Escondite: ' + esc(s.v) + '"><span class="med">' + (cz.malas[i] ? '✗' : '?') + '</span><span class="valor">' + esc(s.v) + '</span></button>'; });
-    else if (buscandoFragmentos()) fragmentos.forEach(function (f) { if (!G.recogidos[f.i]) html += '<button type="button" class="pin frag" data-f="' + f.i + '" style="' + pos(f.x, f.y - 6) + '" aria-label="Fragmento ' + (f.i + 1) + '"><span class="med">✦</span></button>'; });
+    if (buscandoFragmentos()) fragmentos.forEach(function (f) { if (!G.recogidos[f.i]) html += '<button type="button" class="pin frag" data-f="' + f.i + '" style="' + pos(f.x, f.y - 6) + '" aria-label="Fragmento ' + (f.i + 1) + '"><span class="med">✦</span></button>'; });
     /* Cofres sin abrir */
     cofres.forEach(function (c, i) { if (!c.abierto) html += '<button type="button" class="pin cofre" data-c="' + i + '" style="' + pos(c.x * T + 8, c.y * T - 2) + '" aria-label="Cofre del saber"><span class="med">🎁</span></button>'; });
     /* Ecos del olvido: retos fallados que ya toca repasar */
@@ -1406,13 +1421,12 @@
     $('puMarcas').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { tocarFragmento(+b.dataset.f); }; });
     $('puMarcas').querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { tocarCofre(cofres[+b.dataset.c]); }; });
     $('puMarcas').querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { tocarVecino(vecinos[+b.dataset.v]); }; });
-    $('puMarcas').querySelectorAll('[data-esc]').forEach(function (b) { b.onclick = function () { tocarEscondite(+b.dataset.esc); }; });
     $('puMarcas').querySelectorAll('[data-eco]').forEach(function (b) { b.onclick = function () { tocarEco(+b.dataset.eco); }; });
 
     /* Una sola pastilla flotante: qué toca ahora y el botón para ir */
     var sig, av, en;
     if (p === 0) sig = '<span class="pu-ico">★</span><span class="pu-txt"><b>¡Pueblo completado!</b><small>⭐ ' + estrellasMundo(W.id) + ' / 15</small></span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ir a otro pueblo">🗺</button>';
-    else if (cz) sig = '<span class="pu-ico frag">🔎</span><span class="pu-txt"><small>Fragmento ' + (cz.n + 1) + ' de 3 · está donde pone…</small><b class="reto">' + esc(cz.q.texto) + '</b>' + (cz.pista && cz.q.pista ? '<small class="pu-pista">💡 ' + esc(cz.q.pista) + '</small>' : '') + '</span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ver una pista">💡</button>';
+    else if (cz) sig = '<span class="pu-ico frag">🎰</span><span class="pu-txt"><small>Fragmento ' + (cz.n + 1) + ' de 3</small><b>Toca un ✦ y gira</b></span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ir al fragmento más cercano">▶</button>';
     else if (buscandoFragmentos()) sig = '<span class="pu-ico frag">✦</span><span class="pu-txt"><b>Toca los ✦ del mapa</b><small class="pu-frags">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < recogidos() ? 'on' : '') + '">✦</i>'; }).join('') + '</small></span><button type="button" class="pu-vamos" id="puVamos" aria-label="Ir al siguiente fragmento">▶</button>';
     else {
       av = wd.aventuras[p - 1]; en = p === 2 ? wd.enemigos[0] : p === 4 ? wd.enemigos[1] : p === 5 ? wd.jefe : null;
@@ -1420,7 +1434,7 @@
     }
     $('puSig').innerHTML = sig;
     $('puSig').className = 'pu-sig' + (en ? ' enemigo' : '');
-    $('puVamos').onclick = function () { if (p === 0) abrirCampina(); else if (cz) { cz.pista = true; pintarTablero(); if (!cz.q.pista) mostrarAviso('Resuelve el reto', 'y toca el sitio donde pone la respuesta'); } else if (buscandoFragmentos()) irAlFragmento(); else tocarEtapa(p); };
+    $('puVamos').onclick = function () { if (p === 0) abrirCampina(); else if (buscandoFragmentos()) irAlFragmento(); else tocarEtapa(p); };
     /* Encuadre: en vertical el mapa es más ancho que la pantalla; se centra en lo que toca */
     if (!G.tabEncuadre || G.tabEncuadre !== W.id) {
       G.tabEncuadre = W.id;
@@ -1461,7 +1475,7 @@
     if (m >= 1 && m <= D.mundos.length && desbloqueado(m)) cargarMundo(m); else abrirCampina();
     if (m && !desbloqueado(m)) mostrarAviso('Ese mundo aún está bloqueado', 'Supera antes al jefe de un pueblo vecino.');
     requestAnimationFrame(bucle);
-    if (PRUEBA) window.__GL = { G: G, caza: caza, pintarTablero: pintarTablero, preguntaCorta: preguntaCorta, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, jefe: function () { return jefe; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
+    if (PRUEBA) window.__GL = { G: G, caza: caza, tocarFragmento: function (i) { tocarFragmento(i); }, pintarTablero: pintarTablero, preguntaCorta: preguntaCorta, respuesta: function () { return G.batalla && G.batalla.q && G.batalla.q.respuesta; }, cargarMundo: cargarMundo, atacar: atacar, saltar: saltar, tile: function (i, j) { return W.def.mapa.t[j][i]; }, enemigos: function () { return enemigos; }, jefe: function () { return jefe; }, iniciarAventura: function (e) { iniciarAventura(e, e === 5 ? jefe : null, e === 1 ? vecinoMision() : null); }, pendiente: function () { return pendiente(G.mundo); }, desbloqueado: desbloqueado, abrirCampina: abrirCampina, iniciarPractica: iniciarPractica, iniciarFinal: iniciarFinal, planFinal: planFinal, fichaFinal: fichaFinal, F: F };
   }
   iniciar();
 })();
