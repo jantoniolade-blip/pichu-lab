@@ -405,3 +405,18 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
 .tg-msg{margin:12px 0 0;font-family:var(--gl-font);font-size:20px;color:var(--gl-oro-claro);min-height:1.2em}
 .tg-pista{margin:6px 0 0;font-size:16px;color:var(--gl-texto-suave)}
 @media (max-width:420px){.tg-tira span{font-size:21px}.tg-reto{font-size:17px}}
+/* palanca y lluvia de monedas de la tragaperras */
+.tg-maquina{margin-right:26px}
+.tg-palanca{position:absolute;right:-30px;top:50%;width:28px;height:110px;transform:translateY(-62%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg-palanca::before{content:'';position:absolute;left:4px;right:4px;bottom:0;height:26px;background:#5a5a66;border:3px solid #000;border-radius:6px}
+.tg-palanca i{position:absolute;left:50%;bottom:16px;width:8px;height:80px;margin-left:-4px;background:linear-gradient(90deg,#9aa0ad,#e6e9ef,#9aa0ad);border:2px solid #000;transform-origin:50% 100%;transition:transform .18s ease-in}
+.tg-palanca b{position:absolute;left:50%;bottom:86px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#d02030 60%,#7a1018);border:3px solid #000;transition:transform .18s ease-in}
+.tg-palanca:not(:disabled) b{box-shadow:0 0 12px 4px rgba(255,90,90,.6)}
+@media (prefers-reduced-motion:no-preference){.tg-palanca:not(:disabled) b{animation:tgBola 1s ease-in-out infinite}@keyframes tgBola{50%{box-shadow:0 0 20px 8px rgba(255,140,140,.9)}}}
+.tg-palanca.bajada i{transform:scaleY(-.55)}
+.tg-palanca.bajada b{transform:translateY(124px)}
+.tg-rod:not(.parado){cursor:pointer}
+.tg-msg b{color:#fff}
+.tg-caja{overflow:hidden}
+.tg-moneda{position:absolute;top:-20px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff4c8,#ffd56a 45%,#c08a18);border:2px solid #7a4a10;pointer-events:none;animation:tgCae 1.2s ease-in forwards}
+@keyframes tgCae{0%{transform:translateY(0) rotateY(0)}100%{transform:translateY(420px) rotateY(720deg);opacity:.2}}

@@ -1330,41 +1330,61 @@
     var c = caza(); if (!c) return recogerFragmento(fi);
     var el = $('traga'); if (!el) { el = document.createElement('div'); el.id = 'traga'; el.className = 'traga'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
     if (G.tragaAbierta) return; G.tragaAbierta = true; G.tragaUlt = fi;
-    var q = c.q, pool = [].concat(q.distractores, q.ops).filter(function (v) { return String(v).length <= 7; }), ALTO = 64, VUELTAS = 14;
-    function tira(final) { var t = []; for (var k = 0; k < VUELTAS; k++) t.push(pool[Math.floor(Math.random() * pool.length)]); t.push(final); return t; }
+    var q = c.q, pool = [].concat(q.distractores, q.ops).filter(function (v) { return String(v).length <= 7; }), ALTO = 64, VUELTAS = 14, PREMIO = 5;
+    // si ya se giró (se cerró tras fallar), los rodillos salen parados
+    function tira(final) { var t = [c.girado ? final : '?']; for (var k = 1; k < VUELTAS; k++) t.push(pool[Math.floor(Math.random() * pool.length)]); t.push(final); return t; }
     el.innerHTML = '<div class="tg-caja gl-box"><button type="button" class="tg-x" aria-label="Cerrar">✕</button>' +
       '<p class="tg-sup">🎰 Fragmento ' + (c.n + 1) + ' de 3</p><p class="tg-reto">' + esc(q.texto) + '</p>' +
       '<div class="tg-maquina"><div class="tg-luces" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div><div class="tg-rodillos">' +
-      q.ops.map(function (o, r) { return '<button type="button" class="tg-rod' + (c.malas[r] ? ' vacio' : '') + '" data-r="' + r + '" disabled aria-label="' + esc(o) + '"><span class="tg-tira">' + tira(o).map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</span></button>'; }).join('') +
-      '</div></div><p class="tg-msg" aria-live="polite">Girando…</p>' + (q.pista ? '<p class="tg-pista"' + (c.pista ? '' : ' hidden') + '>💡 ' + esc(q.pista) + '</p>' : '') + '</div>';
+      q.ops.map(function (o, r) { return '<button type="button" class="tg-rod' + (c.malas[r] ? ' vacio' : '') + '" data-r="' + r + '" aria-label="' + (c.girado ? esc(o) : 'Rodillo ' + (r + 1)) + '"><span class="tg-tira">' + tira(o).map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</span></button>'; }).join('') +
+      '</div>' + (c.girado ? '' : '<button type="button" class="tg-palanca" aria-label="Tirar de la palanca"><i></i><b></b></button>') + '</div>' +
+      '<p class="tg-msg" aria-live="polite">' + (c.girado ? '¿Dónde está el trozo? Toca la respuesta' : '¡Tira de la palanca! 🪙 +' + PREMIO + ' si aciertas a la primera') + '</p>' +
+      (q.pista ? '<p class="tg-pista"' + (c.pista ? '' : ' hidden') + '>💡 ' + esc(q.pista) + '</p>' : '') + '</div>';
     el.hidden = false;
-    var rods = [].slice.call(el.querySelectorAll('.tg-rod')), msg = el.querySelector('.tg-msg');
+    var caja = el.querySelector('.tg-caja'), rods = [].slice.call(el.querySelectorAll('.tg-rod')), msg = el.querySelector('.tg-msg'), palanca = el.querySelector('.tg-palanca'), girando = false;
     function cerrar() { el.hidden = true; G.tragaAbierta = false; pintarTablero(); }
     el.querySelector('.tg-x').onclick = cerrar;
+    function listo() { msg.textContent = '¿Dónde está el trozo? Toca la respuesta'; rods.forEach(function (x, k) { x.setAttribute('aria-label', String(q.ops[k])); x.classList.add('parado'); }); }
+    function girar() {
+      if (girando || c.girado) return; girando = true;
+      if (palanca) { palanca.classList.add('bajada'); palanca.disabled = true; }
+      tono(196, .08, 'square', .05); tono(262, .1, 'square', .05, .08); vibrar(20); msg.textContent = 'Girando…';
+      rods.forEach(function (b, r) {
+        var tiraEl = b.querySelector('.tg-tira'), dur = REDUCIDO ? 0 : 900 + r * 450;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { tiraEl.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.15,.7,.25,1.04)' : 'none'; tiraEl.style.transform = 'translateY(' + (-VUELTAS * ALTO) + 'px)'; }); });
+        setTimeout(function () {
+          if (!G.tragaAbierta) return;
+          b.classList.add('parado'); tono(660 + r * 140, .07, 'square', .05); vibrar(15);
+          if (r === rods.length - 1) { c.girado = true; girando = false; listo(); }
+        }, dur + 30);
+      });
+    }
+    if (c.girado) rods.forEach(function (b) { b.querySelector('.tg-tira').style.transform = 'translateY(' + (-VUELTAS * ALTO) + 'px)'; b.classList.add('parado'); });
+    if (palanca) palanca.onclick = girar;
     rods.forEach(function (b, r) {
-      var tiraEl = b.querySelector('.tg-tira'), dur = REDUCIDO ? 0 : 900 + r * 450;
-      tiraEl.style.transform = 'translateY(0)';
-      requestAnimationFrame(function () { requestAnimationFrame(function () { tiraEl.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.15,.7,.25,1.04)' : 'none'; tiraEl.style.transform = 'translateY(' + (-VUELTAS * ALTO) + 'px)'; }); });
-      setTimeout(function () {
-        if (!G.tragaAbierta) return;
-        b.classList.add('parado'); tono(660 + r * 140, .07, 'square', .05); vibrar(15);
-        if (r === rods.length - 1) { msg.textContent = '¿Dónde está el trozo? Toca la respuesta'; rods.forEach(function (x, k) { if (!c.malas[k]) x.disabled = false; }); }
-      }, dur + 30);
       b.onclick = function () {
-        if (b.disabled) return;
-        var ok = RT.igual(q.ops[r], q.respuesta);
+        if (!c.girado) return girar();
+        if (girando || c.malas[r] || b.classList.contains('tg-gana')) return;
+        var ok = RT.igual(q.ops[r], q.respuesta), primera = !Object.keys(c.malas).length;
         if (!PRUEBA) F.registrar(q, ok, q.ops[r]);
         if (ok) {
           rods.forEach(function (x) { x.disabled = true; }); b.classList.add('tg-gana'); el.querySelector('.tg-maquina').classList.add('tg-gana');
-          msg.textContent = '¡PREMIO! Era ' + q.ops[r]; tono(784, .1, 'square', .06); tono(1046, .1, 'square', .06, .1); tono(1318, .2, 'square', .06, .2);
-          setTimeout(function () { cerrar(); recogerFragmento(fi); }, REDUCIDO ? 300 : 1100);
+          tono(784, .1, 'square', .06); tono(1046, .1, 'square', .06, .1); tono(1318, .2, 'square', .06, .2);
+          if (primera) {
+            if (!PRUEBA) { C.rpg.premioPractica(PREMIO, 0); actualizarHUD(); }
+            msg.innerHTML = '🎉 ¡PREMIO A LA PRIMERA! <b>+' + PREMIO + ' 🪙</b>'; vibrar([30, 40, 30, 40, 80]);
+            for (var k = 0; k < (REDUCIDO ? 0 : 22); k++) { var m = document.createElement('i'); m.className = 'tg-moneda'; m.style.left = Math.round(Math.random() * 96) + '%'; m.style.animationDelay = (Math.random() * .5).toFixed(2) + 's'; m.style.animationDuration = (.9 + Math.random() * .6).toFixed(2) + 's'; caja.appendChild(m); }
+            [1318, 1568, 2093].forEach(function (f, k) { tono(f, .08, 'square', .04, .35 + k * .09); });
+          } else msg.textContent = '¡PREMIO! Era ' + q.ops[r];
+          setTimeout(function () { cerrar(); recogerFragmento(fi); }, REDUCIDO ? 400 : primera ? 1700 : 1100);
         } else {
-          c.malas[r] = true; c.pista = true; b.disabled = true; b.classList.add('vacio'); SFX.mal(); vibrar(80);
+          c.malas[r] = true; c.pista = true; b.classList.add('vacio'); SFX.mal(); vibrar(80);
           msg.textContent = 'Aquí solo hay polvo… prueba otro'; var pi = el.querySelector('.tg-pista'); if (pi) pi.hidden = false;
         }
       };
     });
   }
+
   function tocarEco(i) {
     if (!libreParaTocar()) return;
     var lista = ecosDe(W.id), c = lista[i]; if (!c) return;

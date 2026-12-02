@@ -1,7 +1,7 @@
 # Galois Legacy
 
 Copia de la versión publicada del artefacto «Galois Legacy»
-(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796245807-554c, 02-12-2026).
+(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796246293-9b8c, 02-12-2026).
 
 - `index.html`: portada · `aventura/`: la aventura por los 13 mundos · `coleccion/`: el álbum de cartas.
 - `assets/galois/imagenes.js` indica qué ilustraciones usa el juego: las 78 cartas
@@ -17,5 +17,5 @@ Copia de la versión publicada del artefacto «Galois Legacy»
 - **Móvil:** respuestas en dos columnas (una si son largas), mazo en tres iconos y botones en una fila para que todo quepa sin desplazarse.
 - **Ecos del olvido:** los retos fallados que ya toca repasar (cuaderno de errores) aparecen como fantasmas del enemigo en el pueblo donde se fallaron (hasta 3). Vencerlos cuenta como repaso y abre un sobre del pueblo. La Campiña avisa de cuántos ecos hay en cada pueblo.
 - Tras responder, la explicación aparece un instante después (0,7 s en el móvil) para que se vea el golpe.
-- **Tragaperras del fragmento (aventura 1):** al tocar un ✦ del mapa se abre una tragaperras con un reto del pueblo; sus tres rodillos giran y se paran en tres valores, y el trozo está en el que responde al reto. Fallar tacha ese rodillo y enseña la pista. Cuenta en el cuaderno de errores como cualquier reto.
+- **Tragaperras del fragmento (aventura 1):** al tocar un ✦ del mapa se abre una tragaperras con un reto del pueblo; sus tres rodillos giran y se paran en tres valores, y el trozo está en el que responde al reto. Fallar tacha ese rodillo y enseña la pista. Hay que tirar de la palanca (o tocar un rodillo) para que giren; acertar a la primera da +5 monedas con lluvia de monedas. Si se cierra tras fallar, al volver los rodillos siguen parados en los mismos valores (no se puede volver a tirar). Cuenta en el cuaderno de errores como cualquier reto.
 - **Espectáculo en combate:** presentación «VS» con el nombre del enemigo, el héroe carga y da un tajo con chispas al acertar, el enemigo embiste al fallar (borde rojo si quita vida), corte de «¡CRÍTICO!» con el héroe en grande y «¡VICTORIA!» con lluvia de monedas. Con «reducir movimiento» del sistema se quedan en lo mínimo.
