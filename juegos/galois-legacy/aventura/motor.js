@@ -98,7 +98,7 @@
     var def = MW.lista.find(function (m) { return m.id === id; }), wd = D.mundos[id - 1];
     W = { def: def, datos: wd, id: id };
     var uf = window.GaloisArte && GaloisArte.fondo && GaloisArte.fondo(id);
-    if (uf) { var im = new Image(), Wc = W; im.onload = function () { Wc.fondoImg = im; }; im.src = uf; }
+    if (uf) { var im = new Image(), Wc = W; im.onload = function () { Wc.fondoImg = im; }; im.src = uf; W.fondoFoco = GaloisArte.foco ? GaloisArte.foco(id) : 0.5; }
     G.mundo = id; G.recogidos = {}; G.hablado = {};
     // capas de tiles (dos fotogramas para agua y trigo)
     capas = [0, 1].map(function (f) {
@@ -710,6 +710,8 @@
     var s = W.def.salida; ctx.fillStyle = '#fbf0d6'; S.texto && textoPx('▼', s[0] * T + 8 - cx, s[1] * T + 2 - cy);
   }
   function textoPx(t, x, y) { ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#1a1124'; ctx.fillText(t, x + 1, y + 1); ctx.fillStyle = '#ffe28a'; ctx.fillText(t, x, y); }
+  // sombra elíptica difuminada que asienta a los personajes sobre los fondos ilustrados
+  function sombraSuave(x, y, r) { ctx.save(); ctx.fillStyle = 'rgba(10,6,20,.45)'; ctx.beginPath(); ctx.ellipse(Math.round(x), Math.round(y), r, Math.max(2, r * .28), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   function sombra(x, y, r) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(Math.round(x - (r || 5)), Math.round(y - 1), (r || 5) * 2, 2); ctx.fillRect(Math.round(x - (r || 5) + 2), Math.round(y - 2), (r || 5) * 2 - 4, 4); }
   function andamio(b, cx, cy) {
     var x0 = b.x * T - cx, y0 = b.y * T - cy, w = b.w * T, h = b.h * T;
@@ -740,7 +742,7 @@
     } else if (fondoImg) {
       // ilustración del mundo (assets/galois/imagenes.js): cubre la escena; el suelo queda en el tercio inferior
       ctx.fillStyle = '#1a1124'; ctx.fillRect(0, 0, VW, VH);
-      ctx.save(); GaloisArte.cubrir(ctx, fondoImg, sh, 0, VW, altoEsc); ctx.restore(); ctx.imageSmoothingEnabled = false;
+      ctx.save(); GaloisArte.cubrir(ctx, fondoImg, sh, 0, VW, altoEsc, W.fondoFoco); ctx.restore(); ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, suelo + 2, VW, altoEsc - suelo);
     } else {
       var cielo = ctx.createLinearGradient(0, 0, 0, altoEsc); cielo.addColorStop(0, '#2a3a78'); cielo.addColorStop(1, '#f0a868');
@@ -759,14 +761,14 @@
       ctx.drawImage(ed.canvas, 0, ed.canvas.height - hh, ed.canvas.width, hh, VW * .62 - ed.canvas.width * k / 2, suelo - hh * k, ed.canvas.width * k, hh * k);
     } else if (!fondoImg) { ctx.globalAlpha = .35; ctx.drawImage(ed.canvas, VW * .5 - ed.canvas.width * k / 2, suelo - ed.canvas.height * k, ed.canvas.width * k, ed.canvas.height * k); ctx.globalAlpha = 1; }
     // héroe
-    var hoja = S.hojaHeroe(G.heroeId), hx = Math.round(VW * .24), hk = Math.max(1, Math.min(2, Math.floor(altoEsc / 70)));
+    var hoja = S.hojaHeroe(G.heroeId), hx = Math.round(VW * .24), paso = function (v) { return Math.max(1, Math.round(v * 2) / 2); }, hk = Math.min(3, paso(suelo * .5 / hoja.fh));
     if (B.hA !== 'idle' && B.hA !== 'victory' && B.hA !== 'defeat' && G.t - B.hT > S.duracion(hoja, B.hA) + .1) B.hA = 'idle';
-    sombra(hx + sh, suelo + 4, 10); S.pintar(ctx, hoja, B.hA, 'right', S.indice(hoja, B.hA, G.t - B.hT), hx + sh, suelo + 4, hk);
+    sombraSuave(hx + sh, suelo + 3, 9 * hk); S.pintar(ctx, hoja, B.hA, 'right', S.indice(hoja, B.hA, G.t - B.hT), hx + sh, suelo + 4, hk);
     // enemigo o vecino
     if (B.hojaE) {
-      var ex = Math.round(VW * .74), ek = B.jefe ? hk : hk * 1.2, hE = B.hojaE;
+      var ex = Math.round(VW * .74), hE = B.hojaE, ek = Math.min(4, paso(suelo * (B.jefe ? .95 : .62) / hE.fh));
       if (B.eA !== 'idle' && B.eA !== 'defeat' && G.t - B.eT > S.duracion(hE, B.eA) + .1) B.eA = 'idle';
-      sombra(ex + sh, suelo + 4, 14 * hk); S.pintar(ctx, hE, B.eA, 'left', S.indice(hE, B.eA, G.t - B.eT), ex + sh, suelo + 4, ek);
+      sombraSuave(ex + sh, suelo + 3, hE.fw * ek * .3); S.pintar(ctx, hE, B.eA, 'left', S.indice(hE, B.eA, G.t - B.eT), ex + sh, suelo + 4, ek);
       // barra de vida del enemigo
       var bw = 60 * hk / 1.5, vida = 1 - B.aciertos / B.necesarios;
       ctx.fillStyle = '#1a1124'; ctx.fillRect(ex - bw / 2 - 1, 6, bw + 2, 6); ctx.fillStyle = '#5a1a2a'; ctx.fillRect(ex - bw / 2, 7, bw, 4); ctx.fillStyle = '#e0565b'; ctx.fillRect(ex - bw / 2, 7, Math.round(bw * vida), 4);

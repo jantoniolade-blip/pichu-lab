@@ -21,10 +21,13 @@
     return precarga;
   }
   function fondo(mundo) { var f = (EXT.fondos || {})[mundo]; return f ? BASE + 'fondos/' + f : null; }
-  function cubrir(x, im, dx, dy, dw, dh) {
+  // foco de un fondo: 0 = encuadra la parte de arriba, 0.5 = centro, 1 = abajo (imagenes.js, focoFondos)
+  function foco(mundo) { var f = (EXT.focoFondos || {})[mundo]; return typeof f === 'number' ? Math.max(0, Math.min(1, f)) : 0.5; }
+  function cubrir(x, im, dx, dy, dw, dh, fy) {
     var r = Math.max(dw / im.naturalWidth, dh / im.naturalHeight), sw = dw / r, sh = dh / r;
+    if (typeof fy !== 'number') fy = 0.5;
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, dx, dy, dw, dh);
+    x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * fy, sw, sh, dx, dy, dw, dh);
   }
   if (!S || !E) return;
   var Buf = S.Buf, dark = S.dark, light = S.light, mix = S.mix, hash = S.hash;
@@ -318,5 +321,5 @@
     return (cacheR[mundo] = cv.toDataURL('image/png'));
   }
 
-  root.GaloisArte = { carta: carta, reverso: reverso, motivos: M, precargar: precargar, fondo: fondo, cubrir: cubrir };
+  root.GaloisArte = { carta: carta, reverso: reverso, motivos: M, precargar: precargar, fondo: fondo, foco: foco, cubrir: cubrir };
 })(window);

@@ -20,6 +20,9 @@ function art(c){return ART?ART.carta(c):''}
 function rev(m){return ART?ART.reverso(m):''}
 function datosPerfil(){var db=A.leer();return db.perfiles[A.activo()]||{retos:{},cartas:[]}}
 function guardadas(){var p=datosPerfil();return Array.isArray(p.cartas)?p.cartas:[]}
+// Modo docente (código ALARIFES en los ajustes de la aventura): se ven todas las cartas para revisarlas, sin tocar el progreso guardado
+var DOCENTE=(function(){try{return localStorage.getItem('galoisLegacy.docente')==='1'}catch(e){return false}})();
+function vistaCartas(){return DOCENTE?D.cartas.map(function(c){return c.id}):guardadas()}
 
 function pintarRPG(){
  if(!A.rpg)return;var e=A.rpg.estado(),pct=Math.round(100*(e.xp-e.xpNivel)/Math.max(1,e.xpSiguiente-e.xpNivel));
@@ -29,8 +32,8 @@ function pintarRPG(){
  var L=A.LOGROS||{};$('logros').innerHTML=Object.keys(L).map(function(k){var ok=e.logros.indexOf(k)>=0;return '<li class="'+(ok?'ok':'')+'"><span aria-hidden="true">'+(ok?L[k].icono:'🔒')+'</span><b>'+esc(L[k].nombre)+'</b><small>'+esc(L[k].desc)+'</small></li>'}).join('');
 }
 function actualizar(){
- var ids=guardadas(),worlds=D.mundos.filter(function(w){return D.cartas.filter(function(c){return c.mundo===w.id}).every(function(c){return ids.indexOf(c.id)>=0})}).length;
- var vistasAntes=vistas()[A.activo()];var nuevas=Array.isArray(vistasAntes)?ids.filter(function(i){return vistasAntes.indexOf(i)<0}):[];
+ var ids=vistaCartas(),worlds=D.mundos.filter(function(w){return D.cartas.filter(function(c){return c.mundo===w.id}).every(function(c){return ids.indexOf(c.id)>=0})}).length;
+ var vistasAntes=vistas()[A.activo()];var nuevas=!DOCENTE&&Array.isArray(vistasAntes)?ids.filter(function(i){return vistasAntes.indexOf(i)<0}):[];
  $('nCards').textContent=ids.length+' / '+D.cartas.length;$('nWorlds').textContent=worlds+' de '+D.mundos.length+' reinos completos';$('progress').max=D.cartas.length;$('progress').value=ids.length;
  var fW=$('fWorld').value,fC=$('fCat').value,fS=$('fState').value,fR=$('fRar').value;
  var shown=D.cartas.filter(function(c){return (!fW||String(c.mundo)===fW)&&(!fC||c.categoria===fC)&&(!fR||c.rareza===fR)&&(!fS||(fS==='owned'?ids.indexOf(c.id)>=0:ids.indexOf(c.id)<0))});
@@ -38,10 +41,10 @@ function actualizar(){
   return '<article class="card '+(own?'owned r-'+c.rareza:'locked')+(nueva&&!REDUCIDO?' nueva':'')+'"><button type="button" data-id="'+c.id+'" aria-label="'+(own?'Ver carta ':'Carta por descubrir: ')+esc(own?c.nombre:'mundo '+c.mundo)+'">'+
   '<div class="flip"><div class="cara frente">'+(own?'<img loading="lazy" src="'+art(c)+'" alt="'+esc('Ilustración pixel art de '+c.nombre)+'">':'<img loading="lazy" src="'+rev(c.mundo)+'" alt=""><span class="lock" aria-hidden="true">?</span>')+(own&&c.rareza==='legendaria'?'<span class="brillo" aria-hidden="true"></span>':'')+'</div><div class="cara dorso"><img src="'+rev(c.mundo)+'" alt=""></div></div>'+
   '<div class="tag">'+(own?esc(RAR[c.rareza]):'SIN DESCUBRIR')+(nueva?' · ¡NUEVA!':'')+'</div><h3>'+(own?esc(c.nombre):'Carta '+c.etapa+' · ???')+'</h3><span class="world">Mundo '+c.mundo+' · '+esc(wc.lugar)+'</span><p>'+(own?esc(CATS[c.categoria]):'Supera aventuras para encontrarla')+'</p></button></article>'}).join('');
- $('feedback').textContent=shown.length+' cartas en esta vista · perfil: '+A.activo()+(nuevas.length?' · '+nuevas.length+' nuevas':'');
- marcarVistas(ids);pintarRPG();
+ $('feedback').textContent=shown.length+' cartas en esta vista · perfil: '+A.activo()+(DOCENTE?' · MODO DOCENTE: se ven todas las cartas':(nuevas.length?' · '+nuevas.length+' nuevas':''));
+ if(!DOCENTE)marcarVistas(ids);pintarRPG();
 }
-function mostrar(id){var c=D.cartas.find(function(x){return x.id===id});if(!c)return;var ok=guardadas().indexOf(id)>=0,w=D.mundos[c.mundo-1];
+function mostrar(id){var c=D.cartas.find(function(x){return x.id===id});if(!c)return;var ok=vistaCartas().indexOf(id)>=0,w=D.mundos[c.mundo-1];
  var av=w.aventuras&&w.aventuras.find(function(a){return a.carta===c.id});
  $('dialogContent').innerHTML='<div class="ficha-carta'+(ok?' r-'+c.rareza:'')+'"><div class="flip grande" id="flipGrande"><div class="cara frente"><img src="'+(ok?art(c):rev(c.mundo))+'" alt="'+esc(ok?'Ilustración pixel art de '+c.nombre:'Reverso de carta')+'">'+(ok&&c.rareza==='legendaria'?'<span class="brillo" aria-hidden="true"></span>':'')+'</div><div class="cara dorso"><img src="'+rev(c.mundo)+'" alt="Reverso de la carta"></div></div>'+
  (ok?'<button type="button" class="girar" id="girar">↻ Ver reverso</button>':'')+'</div><h2>'+(ok?esc(c.nombre):'Carta por descubrir')+'</h2>'+
