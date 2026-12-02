@@ -1,7 +1,7 @@
 # Galois Legacy
 
 Copia de la versión publicada del artefacto «Galois Legacy»
-(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796241952-83b9, 02-12-2026).
+(https://claude.ai/artifact/T7TVBK8YewdyDFU8pYU4G9, versión 1796242291-95f8, 02-12-2026).
 
 - `index.html`: portada · `aventura/`: la aventura por los 13 mundos · `coleccion/`: el álbum de cartas.
 - `assets/galois/imagenes.js` indica qué ilustraciones usa el juego: las 78 cartas
@@ -13,3 +13,5 @@ Copia de la versión publicada del artefacto «Galois Legacy»
 - Con el modo docente (código ALARIFES en los ajustes de la aventura) el álbum enseña todas las cartas para revisarlas.
 - **Sobres:** cada aventura superada (también al repetirla) abre un sobre con 1 carta del pueblo, o 2 con tres estrellas. Repetida: sube de nivel (1 copia, Nv 2; 3 copias, Nv 3); en Nv 3 se cambia por monedas. Las legendarias solo salen en sobres si ya se tienen.
 - **Mazo:** hasta 3 cartas equipadas (menú → 🃏 Mazo). Poder por familia: Monumentos 🛡 escudo, Historia 📜 pista, Tradiciones ❤ +1 corazón, Devociones ✦ descarta una incorrecta, La Campiña 🌾 acierto doble. Usos por combate = nivel de la carta.
+- **Combates:** números de daño, retroceso y parpadeo del enemigo, vibración en el móvil. Crítico cada 3 aciertos seguidos (vale doble; en los jefes protege del próximo fallo para no acortar sus fases). Barra de carga en los jefes: acertar antes de que se llene es un contraataque (+3 monedas); si se llena, no pasa nada. Ambas cosas se pueden desactivar en Ajustes y no hay barra en el nivel Explorador.
+- **Móvil:** respuestas en dos columnas (una si son largas), mazo en tres iconos y botones en una fila para que todo quepa sin desplazarse.

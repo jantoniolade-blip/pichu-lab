@@ -22,6 +22,13 @@
   var OLVIDO = {potenciator: 'Soy lo que se olvidó de las potencias: multiplico sin control.', radicosmico: 'Nací de las raíces que nadie volvió a calcular.', multiplax: 'Soy las tablas de multiplicar que se dejaron de repasar.', primox: 'Soy los números primos que todos confunden con los demás.', negatron: 'Soy los signos menos que se escaparon de las cuentas.', parentesis_maldito: 'Soy los paréntesis que alguien se saltó al operar.', denominadoron: 'Soy los denominadores que se sumaron sin pensar.', simplifract: 'Soy las fracciones que nadie quiso simplificar.', senor_escala: 'Soy las escalas de los planos que nadie supo leer.', porcentajin: 'Soy los porcentajes de las rebajas mal calculadas.', incognita_x: 'Soy la x que se quedó sin buscar.', polinomio_mutante: 'Soy los términos que se mezclaron sin orden.', equilibrius: 'Soy la balanza que se desequilibró al despejar.', despejador_oscuro: 'Soy cada ecuación que se dejó a medias.', pendientor: 'Soy las gráficas que se miraron sin entender.', parabola_vortice: 'Soy las funciones que nadie volvió a dibujar.', mediana_traviesa: 'Soy la mediana que siempre confunden con la media.', grafico_tramposo: 'Soy los gráficos engañosos que todos se creyeron.', dado_caotico: 'Soy el azar que nadie se paró a contar.', ruleta_imposible: 'Soy las probabilidades que nunca se calcularon.', cuadradon: 'Soy las áreas que se midieron a ojo.', perimetrax: 'Soy los perímetros que nadie quiso recorrer.', centimetrin: 'Soy las unidades que se pasaron sin convertir.', unidad_perdida: 'Soy las medidas que alguien escribió sin unidad.', decimalin: 'Soy los decimales que se ordenaron mal.', coma_flotante: 'Soy cada coma decimal fuera de su sitio.'};
   var HABILIDAD = { galois: 'eliminar', sophie_germain: 'eliminar', al_juarismi: 'eliminar', gauss: 'doble', fibonacci: 'doble', hipatia: 'escudo', euler: 'pista', emmy_noether: 'pista', ada_lovelace: 'pista', ramanujan: 'pista', fermat: 'pista' };
   var DESC_HAB = { eliminar: 'descarta una respuesta incorrecta', doble: 'tu próximo acierto vale doble', escudo: 'el próximo fallo no te quita vida', pista: 'muestra una pista del reto', cura: 'recuperas 1 corazón' };
+  // Vibración en móviles (ajustes → «Vibración»)
+  var MOVIL = matchMedia('(max-width: 760px)');
+  function vibrar(p) { try { if (opcion('vibracion', true) && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  // Número de daño grande que salta sobre el enemigo (crit: más grande y dorado)
+  function golpe(txt, crit) { var B = G.batalla; if (!B) return; B.golpes = B.golpes || []; B.golpes.push({ txt: txt, t: G.t, crit: !!crit }); B.golpeT = G.t; }
+  // Contraataque: en los jefes, acertar antes de que se llene la barra de carga da monedas extra
+  function cargaActiva(B) { return B && B.jefe && B.tipo !== 'final' && G.dif !== 'explorador' && opcion('carga', true); }
   // Poder de cada familia de cartas en el mazo (se usa tantas veces por combate como el nivel de la carta)
   var EFECTO = { patrimonio: { t: 'escudo', ico: '🛡' }, historia: { t: 'pista', ico: '📜' }, tradicion: { t: 'cura', ico: '❤' }, devocion: { t: 'eliminar', ico: '✦' }, campina: { t: 'doble', ico: '🌾' } };
   var MUS = window.GaloisMusica || { peligro: function () {}, aviso: function () {}, tocar: function () {}, fase: function () {}, parar: function () {}, activar: function () {}, activa: function () { return false; }, volumen: function () { return 0; } };
@@ -449,6 +456,7 @@
     }
     if (B.jefe && q.fase !== B.fase) cambiarFase(q.fase);
     B.q = q; B.opciones = construirOpciones(q); B.respondida = false;
+    if (cargaActiva(B)) { var largo = String(q.texto || '').length + B.opciones.join('').length; B.cargaIni = G.t; B.cargaDur = Math.max(9, Math.min(22, 7 + largo * .06)); B.cargaLanzada = false; if (!B.cargaAvisada) { B.cargaAvisada = true; B.textos.push({ txt: '⚡ ¡Acierta antes de que cargue!', t: G.t + .3, lado: 'c' }); } }
     pintarPregunta();
   }
   function construirOpciones(q) {
@@ -474,10 +482,11 @@
       o.innerHTML = '<div class="teclado"><output id="rEntrada" aria-live="polite"></output><div class="teclas">' + ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', /,/.test(q.respuesta) ? ',' : '/'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '<button type="button" data-k="⌫" aria-label="Borrar">⌫</button><button type="button" class="ok" data-k="ok">Comprobar ✔</button></div></div>';
       o.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, out = $('rEntrada'); if (k === 'ok') return responder(out.textContent); if (k === '⌫') out.textContent = out.textContent.slice(0, -1); else if (out.textContent.length < 8) out.textContent += k; }; });
     } else {
+      o.classList.toggle('largas', B.opciones.some(function (op) { return String(op).length > 16; }));
       B.opciones.forEach(function (op, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.textContent = op; b.dataset.op = op; b.dataset.n = i + 1; b.onclick = function () { responder(op, b); }; o.appendChild(b); });
     }
     var h = heroe(), hab = HABILIDAD[h.id] || 'pista';
-    $('rHab').hidden = B.tipo === 'cofre'; $('rHab').disabled = B.habUsada; $('rHab').textContent = '✦ ' + h.habilidad + ' (' + DESC_HAB[hab] + ')';
+    $('rHab').hidden = B.tipo === 'cofre'; $('rHab').disabled = B.habUsada; $('rHab').textContent = '✦ ' + h.habilidad + (MOVIL.matches ? '' : ' (' + DESC_HAB[hab] + ')'); $('rHab').title = h.habilidad + ': ' + DESC_HAB[hab];
     var maxPistas = G.dif === 'explorador' ? 99 : G.dif === 'aventurero' ? 2 : 0;
     $('rPistaBtn').hidden = maxPistas === 0; $('rPistaBtn').disabled = B.pistasUsadas >= maxPistas;
     $('rPocion').textContent = '🧪 Poción (' + estado().inv.pocion + ')'; $('rPocion').disabled = estado().inv.pocion < 1 || B.vidas >= B.vidasMax || B.tipo === 'cofre';
@@ -525,14 +534,24 @@
     }
     $('rOpciones').querySelectorAll('button').forEach(function (b) { b.disabled = true; if (b.dataset.op != null && RT.igual(b.dataset.op, B.q.respuesta)) b.classList.add('bien'); });
     if (ok) {
-      SFX.ok(); var dmg = B.doble ? 2 : 1; B.doble = false; B.aciertos = Math.min(B.necesarios, B.aciertos + dmg);
+      var crit = B.racha > 0 && B.racha % 3 === 0 && B.tipo !== 'cofre' && B.tipo !== 'exploracion';
+      var contra = cargaActiva(B) && B.cargaIni != null && !B.cargaLanzada && G.t - B.cargaIni < B.cargaDur;
+      B.cargaIni = null;
+      SFX.ok(); var dmg = B.doble ? 2 : 1; B.doble = false;
+      // el crítico vale doble fuera de los jefes; en los jefes protege del próximo fallo (no acorta sus fases)
+      if (crit && !B.jefe) dmg = 2; else if (crit) B.escudo = true;
+      if (contra) { B.contras = (B.contras || 0) + 1; }
+      B.aciertos = Math.min(B.necesarios, B.aciertos + dmg);
+      vibrar(crit || contra ? [30, 40, 70] : 25);
       animH(B.tipo === 'combate' ? 'attack' : 'cast');
       setTimeout(function () { B.proy.push({ de: 'h', t: G.t, txt: '✦' }); }, 250);
       var rc = B.racha;
       setTimeout(function () {
-        if (B.enemigoId) animE('hurt'); SFX.golpe(); B.sacudir = .25;
-        B.textos.push({ txt: dmg > 1 ? '¡DOBLE!' : rc >= 3 ? 'COMBO ×' + rc + '!' : '¡BIEN!', t: G.t, lado: 'e' });
-        if (rc >= 3) { B.flash = G.t; tono(990 + rc * 40, .12, 'square', .05, .05); }
+        if (B.enemigoId) animE('hurt'); SFX.golpe(); B.sacudir = crit || contra ? .45 : .25;
+        golpe('−' + dmg, crit || dmg > 1);
+        B.textos.push({ txt: contra ? '⚡ ¡CONTRAATAQUE! +3 🪙' : crit ? (B.jefe ? '¡CRÍTICO! 🛡' : '¡CRÍTICO!') : dmg > 1 ? '¡DOBLE!' : rc >= 3 ? 'COMBO ×' + rc + '!' : '¡BIEN!', t: G.t, lado: contra || crit ? 'c' : 'e' });
+        if (rc >= 3 || contra) { B.flash = G.t; tono(990 + rc * 40, .12, 'square', .05, .05); }
+        if (crit) { tono(1320, .1, 'square', .06, .12); tono(1760, .16, 'square', .05, .2); }
         if (subeNivel) B.textos.push({ txt: '▲ ¡SUBE EL RETO!', t: G.t + .2, lado: 'c' });
       }, 520);
       var auto = opcion('autoavance', true);
@@ -550,7 +569,7 @@
       if (B.jefe) { var vistos = B.preguntas.slice(0, B.i).length; if (B.aciertos >= vistos + 0 && dmg > 1) { var faseAct = B.q.fase; while (B.preguntas[B.i] && B.preguntas[B.i].fase === faseAct) B.i++; } }
       else if (dmg > 1 && B.aciertos >= B.necesarios) B.i = B.preguntas.length;
     } else {
-      SFX.mal(); B.errores++;
+      SFX.mal(); B.errores++; B.cargaIni = null; vibrar(90);
       if (boton) boton.classList.add('mal');
       var dano = B.escudo ? 0 : G.dif === 'explorador' ? .5 : 1; B.escudo = false;
       if (B.tipo === 'cofre') dano = 0;
@@ -598,7 +617,7 @@
       var c = D.cartas.find(function (x) { return x.id === id; }); if (!c) return '';
       var ef = EFECTO[c.categoria] || EFECTO.historia, nv = C.rpg.nivelCarta(id), quedan = Math.max(0, nv - (B.usosCarta[id] || 0));
       return '<button type="button" class="carta-eq r-' + c.rareza + '" data-c="' + id + '"' + (quedan ? '' : ' disabled') + ' title="' + esc(c.nombre + ': ' + DESC_HAB[ef.t]) + '">' +
-        '<img src="' + GaloisArte.carta(c) + '" alt=""><span class="ce-txt"><b>' + ef.ico + ' ' + esc(c.nombre) + '</b><small>' + esc(DESC_HAB[ef.t]) + '</small></span>' +
+        '<img src="' + GaloisArte.carta(c) + '" alt=""><span class="ce-ico" aria-hidden="true">' + ef.ico + '</span><span class="ce-txt"><b>' + ef.ico + ' ' + esc(c.nombre) + '</b><small>' + esc(DESC_HAB[ef.t]) + '</small></span>' +
         '<span class="ce-usos" aria-label="' + quedan + ' usos">' + '●'.repeat(quedan) + '○'.repeat(nv - quedan) + '</span></button>';
     }).join('');
     el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () {
@@ -652,6 +671,7 @@
     }
     if (!PRUEBA) {
       res = C.rpg.completarAventura({ mundo: W.id, etapa: B.etapa, errores: B.errores, dificultad: G.dif });
+      if (res && B.contras) { var pc = C.rpg.premioPractica(3 * B.contras, 0); res.monedas += 3 * B.contras; res.logros = res.logros.concat(pc.logros || []); }
       if (res && bonus) { var pb = C.rpg.premioPractica(bonus, 0); res.monedas += bonus; res.combo = bonus; res.logros = res.logros.concat(pb.logros); }
     }
     else pruebaHechas[W.id + '-' + B.etapa] = true;
@@ -672,7 +692,8 @@
     var extra = (est ? '<p class="estrellas" aria-label="' + est + ' de 3 estrellas">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= est ? 'on' : '') + '">★</span>'; }).join('') + '</p>' : '') +
       (r.practica === 'diario' && r.racha ? '<p class="racha-dia">🔥 ' + r.racha + (r.racha === 1 ? ' día' : ' días') + '</p>' : '') +
       (r.practica === 'repaso' && r.corregidos ? '<p class="nota">📓 −' + r.corregidos + '</p>' : '') +
-      (B && B.mejorRacha >= 3 ? '<p class="nota">🔥 ×' + B.mejorRacha + '</p>' : '');
+      (B && B.mejorRacha >= 3 ? '<p class="nota">🔥 ×' + B.mejorRacha + '</p>' : '') +
+      (B && B.contras ? '<p class="nota">⚡ ' + B.contras + (B.contras > 1 ? ' contraataques' : ' contraataque') + ' · +' + 3 * B.contras + ' monedas</p>' : '');
     $('pTitulo').textContent = titulo;
     $('pCofre').className = 'cofre-anim' + (leg ? ' legendario' : '');
     $('pCuerpo').innerHTML =
@@ -810,10 +831,18 @@
     if (B.hojaE) {
       var ex = Math.round(VW * .74), hE = B.hojaE, ek = Math.min(4, paso(suelo * (B.jefe ? .95 : .62) / hE.fh));
       if (B.eA !== 'idle' && B.eA !== 'defeat' && G.t - B.eT > S.duracion(hE, B.eA) + .1) B.eA = 'idle';
-      sombraSuave(ex + sh, suelo + 3, hE.fw * ek * .3); S.pintar(ctx, hE, B.eA, 'left', S.indice(hE, B.eA, G.t - B.eT), ex + sh, suelo + 4, ek);
+      var kb = B.golpeT != null ? Math.max(0, 1 - (G.t - B.golpeT) / .3) : 0, parpadeo = kb > 0 && !REDUCIDO && Math.floor((G.t - B.golpeT) * 22) % 2 === 0;
+      sombraSuave(ex + sh, suelo + 3, hE.fw * ek * .3);
+      if (!parpadeo) S.pintar(ctx, hE, B.eA, 'left', S.indice(hE, B.eA, G.t - B.eT), ex + sh + Math.round(kb * kb * 10 * ek), suelo + 4, ek);
       // barra de vida del enemigo
       var bw = 60 * hk / 1.5, vida = 1 - B.aciertos / B.necesarios;
       ctx.fillStyle = '#1a1124'; ctx.fillRect(ex - bw / 2 - 1, 6, bw + 2, 6); ctx.fillStyle = '#5a1a2a'; ctx.fillRect(ex - bw / 2, 7, bw, 4); ctx.fillStyle = '#e0565b'; ctx.fillRect(ex - bw / 2, 7, Math.round(bw * vida), 4);
+      // barra de carga del jefe: si se llena antes de acertar, se pierde el contraataque (no quita vida)
+      if (cargaActiva(B) && B.cargaIni != null && !B.respondida) {
+        var fc = Math.min(1, (G.t - B.cargaIni) / B.cargaDur);
+        if (fc >= 1 && !B.cargaLanzada) { B.cargaLanzada = true; animE('attack'); B.sacudir = .2; B.textos.push({ txt: '⚡ Carga lista', t: G.t, lado: 'e' }); }
+        if (!B.cargaLanzada) { var pulso = fc > .75 && Math.floor(G.t * 8) % 2 === 0; ctx.fillStyle = '#1a1124'; ctx.fillRect(ex - bw / 2 - 1, 13, bw + 2, 5); ctx.fillStyle = '#2a1d4a'; ctx.fillRect(ex - bw / 2, 14, bw, 3); ctx.fillStyle = pulso ? '#ffffff' : '#c59bff'; ctx.fillRect(ex - bw / 2, 14, Math.round(bw * fc), 3); ctx.font = '7px monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffe28a'; ctx.fillText('⚡', ex - bw / 2 - 3, 19); }
+      }
     } else if (B.tipo === 'exploracion' || B.tipo === 'cofre') {
       if (B.tipo === 'cofre') { var fr = B.terminado ? Math.min(3, Math.floor((G.t - (B.cofre.anim || G.t)) * 8)) : 0; ctx.save(); ctx.translate(Math.round(VW * .72), suelo - 32); ctx.scale(2, 2); ctx.drawImage(E.objeto('cofre', fr), 0, 0); ctx.restore(); }
       else { var v = vecinoMision(); S.pintar(ctx, v.hoja, 'idle', 'left', S.indice(v.hoja, 'idle', G.t), Math.round(VW * .74), suelo + 4, hk); }
@@ -823,6 +852,12 @@
     // textos flotantes
     var pila = {};
     B.textos = B.textos.filter(function (t) { var u = G.t - t.t; if (u > 1.4) return false; if (u < 0) return true; var x = t.lado === 'h' ? hx : t.lado === 'e' ? VW * .74 : VW / 2; ctx.font = 'bold ' + (t.lado === 'c' ? 9 : 8) * hk / 1.2 + 'px monospace'; ctx.textAlign = 'center'; var nPila = pila[t.lado] = (pila[t.lado] || 0) + 1; var y = (t.lado === 'c' ? altoEsc * .35 : suelo - 44 * hk) - u * 10 + (nPila - 1) * 11 * hk / 1.2; ctx.fillStyle = '#1a1124'; ctx.fillText(t.txt, x + 1, y + 1); ctx.fillStyle = '#ffe28a'; ctx.fillText(t.txt, x, y); return true; });
+    B.golpes = (B.golpes || []).filter(function (g) {
+      var u = G.t - g.t; if (u > .9) return false;
+      var esc2 = u < .12 ? 1.8 - u / .12 * .8 : 1, tam = Math.round((g.crit ? 16 : 12) * hk * esc2), gx = Math.round(VW * .74 + (g.crit ? 0 : 6)), gy = Math.round(suelo - 50 * hk - u * 18);
+      ctx.save(); ctx.globalAlpha = u > .6 ? 1 - (u - .6) / .3 : 1; ctx.font = 'bold ' + tam + 'px monospace'; ctx.textAlign = 'center'; ctx.lineWidth = Math.max(2, tam / 6); ctx.strokeStyle = '#1a1124'; ctx.strokeText(g.txt, gx, gy); ctx.fillStyle = g.crit ? '#ffd56a' : '#ffffff'; ctx.fillText(g.txt, gx, gy); ctx.restore();
+      return true;
+    });
     if (B.flash && G.t - B.flash < .18 && !REDUCIDO) { ctx.fillStyle = 'rgba(255,226,138,' + (.35 * (1 - (G.t - B.flash) / .18)) + ')'; ctx.fillRect(0, 0, VW, VH); }
     if (B.racha >= 3 && !REDUCIDO) { for (var fl = 0; fl < Math.min(10, B.racha * 2); fl++) { var fa = G.t * 3 + fl * 1.7; ctx.fillStyle = fl % 2 ? '#ffb347' : '#ffe28a'; ctx.fillRect(Math.round(hx + Math.cos(fa) * 14), Math.round(suelo - 10 - ((G.t * 30 + fl * 9) % 36)), 2, 2); } }
     B.sacudir = Math.max(0, B.sacudir - 1 / 60);
@@ -1016,7 +1051,7 @@
     } else if (cual === 'ajustes') {
       cuerpo.innerHTML = '<h2>Ajustes</h2><h3>Eco del Compás</h3><p class="nota">El Compás guarda los ecos de grandes matemáticos. Elige quién lucha contigo.</p><div class="heroes" id="aHeroes"></div>' +
         '<h3>Dificultad</h3><div class="difs">' + [['explorador', 'Explorador', '3 opciones, pistas ilimitadas, los fallos quitan medio corazón'], ['aventurero', 'Aventurero', '4 opciones, 2 pistas por reto'], ['maestro', 'Maestro', 'escribes las respuestas numéricas, sin pistas']].map(function (d) { return '<label><input type="radio" name="dif" value="' + d[0] + '"' + (G.dif === d[0] ? ' checked' : '') + '> <b>' + d[1] + '</b> <small>' + d[2] + '</small></label>'; }).join('') + '</div>' +
-        '<h3>Ritmo de juego</h3><label><input type="checkbox" id="aAdap"' + (opcion('adaptativa', true) ? ' checked' : '') + '> Reto adaptativo <small>(cada 3 aciertos seguidos sube un nivel; tras 2 fallos seguidos baja y aparece una pista)</small></label><br><label><input type="checkbox" id="aAuto"' + (opcion('autoavance', true) ? ' checked' : '') + '> Avanzar solo tras acertar <small>(pulsa la explicación para pararlo)</small></label>' +
+        '<h3>Ritmo de juego</h3><label><input type="checkbox" id="aAdap"' + (opcion('adaptativa', true) ? ' checked' : '') + '> Reto adaptativo <small>(cada 3 aciertos seguidos sube un nivel; tras 2 fallos seguidos baja y aparece una pista)</small></label><br><label><input type="checkbox" id="aCarga"' + (opcion('carga', true) ? ' checked' : '') + '> Contraataque en los jefes <small>(barra de carga: si aciertas antes de que se llene, ganas monedas; no quita vida)</small></label><br><label><input type="checkbox" id="aVib"' + (opcion('vibracion', true) ? ' checked' : '') + '> Vibración en el móvil</label><br><label><input type="checkbox" id="aAuto"' + (opcion('autoavance', true) ? ' checked' : '') + '> Avanzar solo tras acertar <small>(pulsa la explicación para pararlo)</small></label>' +
         '<h3>Opciones</h3><label><input type="checkbox" id="aMus"' + (MUS.activa() ? ' checked' : '') + '> Música</label> <label>Volumen <input type="range" id="aVol" min="0" max="1" step="0.05" value="' + MUS.volumen() + '"></label><br><label><input type="checkbox" id="aSon"' + (G.sonido ? ' checked' : '') + '> Efectos de sonido</label> <label><input type="checkbox" id="aTac"' + (tactilVisible() ? ' checked' : '') + '> Controles táctiles en pantalla</label><br><label><input type="checkbox" id="aLibre"' + (modoLibre() ? ' checked' : '') + '> Exploración libre <small>(mover al héroe con la cruceta en vez de tocar las paradas del tablero)</small></label>' +
         '<h3>Perfil</h3><p>Alias: <b>' + esc(C.activo()) + '</b>. Cambia de alias o exporta tu progreso desde el <a href="../coleccion/index.html">álbum</a>.</p>' +
         '<details><summary>Modo docente</summary><p>Permite abrir todos los mundos para revisarlos en clase. No concede cartas ni recompensas: hay que superar las aventuras igualmente.</p><input id="aCod" placeholder="Código docente" autocomplete="off"> <button type="button" id="aDoc">' + (docente() ? 'Desactivar' : 'Activar') + '</button> <span id="aDocMsg"></span></details>';
@@ -1025,6 +1060,8 @@
       cuerpo.querySelectorAll('[name=dif]').forEach(function (r) { r.onchange = function () { G.dif = r.value; C.rpg.preferencias({ dificultad: G.dif }); }; });
       $('aAdap').onchange = function () { fijarOpcion('adaptativa', this.checked); };
       $('aAuto').onchange = function () { fijarOpcion('autoavance', this.checked); };
+      $('aCarga').onchange = function () { fijarOpcion('carga', this.checked); };
+      $('aVib').onchange = function () { fijarOpcion('vibracion', this.checked); };
       $('aMus').onchange = function () { MUS.activar(this.checked); pintarBotonMusica(); };
       $('aVol').oninput = function () { MUS.volumen(this.value); };
       $('aSon').onchange = function () { G.sonido = this.checked; try { localStorage.setItem('galoisLegacy.sonido', G.sonido ? '1' : '0'); } catch (e2) {} };

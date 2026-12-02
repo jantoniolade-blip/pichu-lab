@@ -345,3 +345,25 @@ body.en-tablero .aviso{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)
 .sc.r-legendaria .sc-i::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;animation:destello 2s linear infinite;mix-blend-mode:screen;pointer-events:none}
 @keyframes destello{from{background-position:120% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.sobre .sobre-pack,.sobre .sc,.sobre .sc-i{animation:none!important}.sobre.abierto .sobre-pack{display:none}.sobre.abierto .sc{opacity:1;transform:none}.sobre.abierto .sc-i{transform:none}}
+
+/* ===== Combate en el móvil: todo a la vista sin desplazarse ===== */
+.carta-eq .ce-ico{display:none}
+@media (max-width:760px){
+  .reto{padding:8px 10px max(10px,env(safe-area-inset-bottom));max-height:70vh;max-height:70dvh}
+  .r-cab h2{font-size:20px}.r-cab small{font-size:13px}.r-estado small{font-size:12px}.vidas i{width:15px;height:13px}
+  .fase{font-size:14px;margin:2px 0}.enunciado{font-size:18px;margin:4px 0 8px;line-height:1.3}
+  .opciones{grid-template-columns:1fr 1fr;gap:6px}
+  .opciones.largas{grid-template-columns:1fr}
+  .op{font-size:18px;min-height:48px;padding:6px 8px}
+  .r-mazo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .carta-eq{flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:4px;position:relative;text-align:center}
+  .carta-eq img{width:30px;height:40px}
+  .carta-eq .ce-txt{display:none}
+  .carta-eq .ce-ico{display:block;position:absolute;top:2px;left:4px;font-size:16px;text-shadow:1px 1px 0 #000}
+  .carta-eq .ce-usos{margin:0;font-size:12px;letter-spacing:1px}
+  .r-mazo .m-vacio{grid-column:1/-1;font-size:13px}
+  .r-acciones{flex-wrap:nowrap;gap:4px;margin-top:6px}
+  .r-acciones button{flex:1 1 auto;min-width:0;font-size:14px;min-height:44px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-acciones .hab{flex:2 1 auto}
+  .expl{font-size:15px}
+}
