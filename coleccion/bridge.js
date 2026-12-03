@@ -39,6 +39,7 @@
     r.aventuras = r.aventuras && typeof r.aventuras === 'object' ? r.aventuras : {};
     r.cofres = r.cofres && typeof r.cofres === 'object' ? r.cofres : {};
     r.inv = r.inv && typeof r.inv === 'object' ? r.inv : {}; r.inv.pocion = Math.max(0, +r.inv.pocion || 0);
+    r.registro = r.registro && typeof r.registro === 'object' ? r.registro : {};
     p.rpg = r; return r;
   }
   function azar(n) { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
@@ -118,7 +119,7 @@
   /* ---------- RPG ---------- */
   function estado() {
     var db = leer(), p = perfil(db), r = rpgDe(p), n = nivelDe(r.xp);
-    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
+    return { alias: activo(), xp: r.xp, nivel: n, xpNivel: xpNivel(n), xpSiguiente: xpNivel(n + 1), monedas: r.monedas, insignias: r.insignias.slice(), logros: r.logros.slice(), aventuras: JSON.parse(JSON.stringify(r.aventuras)), cofres: Object.keys(r.cofres), inv: Object.assign({}, r.inv), cartas: p.cartas.slice(), registro: JSON.parse(JSON.stringify(r.registro)), heroe: r.heroe || null, dificultad: r.dificultad || 'aventurero' };
   }
   function preferencias(o) { var db = leer(), p = perfil(db), r = rpgDe(p); if (o.heroe) r.heroe = String(o.heroe).slice(0, 30); if (/^(explorador|aventurero|maestro)$/.test(o.dificultad || '')) r.dificultad = o.dificultad; guardar(db); }
 
@@ -147,6 +148,14 @@
     if (r.cofres[id]) return null;
     r.cofres[id] = true; var m = Math.max(1, Math.min(30, +monedas || 10)); r.monedas += m;
     var logros = comprobarLogros(p, r); guardar(db); return { monedas: m, logros: logros };
+  }
+  /* Registro pedagógico local (resolución, pistas y justificación), separado
+     de los premios: no concede nada ni cambia el progreso. */
+  function registrar(id, o) {
+    id = String(id).slice(0, 12); if (!/^\d{1,2}-\d$/.test(id)) return false;
+    var db = leer(), p = perfil(db), r = rpgDe(p), prev = r.registro[id] || { veces: 0 };
+    r.registro[id] = { resuelta: !!o.resuelta, pistas: Math.max(0, +o.pistas || 0), justificacion: /^(no pedida|pedida|obtenida)$/.test(o.justificacion) ? o.justificacion : 'no pedida', errores: Math.max(0, +o.errores || 0), dificultad: /^(explorador|aventurero|maestro)$/.test(o.dificultad || '') ? o.dificultad : 'aventurero', veces: prev.veces + 1, fecha: new Date().toISOString().slice(0, 10) };
+    return guardar(db);
   }
   function comprarPocion(precio) { var db = leer(), p = perfil(db), r = rpgDe(p); precio = precio || 15; if (r.monedas < precio) return false; r.monedas -= precio; r.inv.pocion++; guardar(db); return true; }
   function usarPocion() { var db = leer(), p = perfil(db), r = rpgDe(p); if (r.inv.pocion < 1) return false; r.inv.pocion--; guardar(db); return true; }
@@ -198,6 +207,6 @@
   window.GaloisColeccion = {
     activo: activo, seleccionar: function (s) { try { localStorage.setItem(ACTIVE, normal(s)); } catch (e) {} return activo(); },
     leer: leer, perfil: perfil, registrarResultado: registrarResultado, avisar: avisar, LOGROS: LOGROS,
-    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, comprarPocion: comprarPocion, usarPocion: usarPocion, nivelDe: nivelDe, xpNivel: xpNivel }
+    rpg: { estado: estado, preferencias: preferencias, completarAventura: completarAventura, abrirCofre: abrirCofre, registrar: registrar, comprarPocion: comprarPocion, usarPocion: usarPocion, nivelDe: nivelDe, xpNivel: xpNivel }
   };
 })();
