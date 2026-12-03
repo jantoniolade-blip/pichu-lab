@@ -36,22 +36,32 @@
       id: 1, mapa: m, inicio: [5, 12], salida: [15, 23], musica: 'campina',
       edificios: [
         { t: 'ies', x: 1, y: 7, nombre: 'IES Alarifes Ruiz Florindo', texto: 'El instituto, punto de partida de la aventura. En sus aulas comienza la búsqueda del Compás de los Alarifes.' },
-        { t: 'iglesia', x: 13, y: 1, nombre: 'Iglesia barroca', obra: true, texto: 'Una iglesia barroca de Fuentes con su espadaña. Los alarifes de la familia Ruiz Florindo trabajaron en el barroco del siglo XVIII.' },
-        { t: 'monclova', x: 24, y: 0, fondo: true, nombre: 'Castillo de la Monclova', texto: 'En esta fortaleza de la campiña destacan la torre del homenaje cuadrangular y la galería de dos plantas. Radicósmico se ha encerrado en su bóveda.' },
+        { t: 'casa', x: 18, y: 1, nombre: 'Cobertizo de la plaza', obra: true, texto: 'El cobertizo de las tejas. Desde su tejado se ven los arcos de ladrillo del pueblo.' },
+        { t: 'monclova', x: 24, y: 0, fondo: true, nombre: 'Castillo de la Monclova', texto: 'En esta fortaleza de la campiña destacan la torre del homenaje cuadrangular y la galería de dos plantas. Bajo la bóveda hay un arco que nadie ha conseguido abrir.' },
         { t: 'palacio', x: 24, y: 7, nombre: 'Casa palacio', texto: 'Una casa señorial con portada de ladrillo y balcón de forja, como las de las familias nobles de Fuentes.' },
         { t: 'fuente', x: 15, y: 10, nombre: 'La fuente de la plaza', texto: 'Fuentes de Andalucía debe su nombre al agua de sus manantiales y fuentes.' },
-        { t: 'casa', x: 18, y: 1, nombre: 'Casa encalada' }, { t: 'casa', x: 8, y: 15, nombre: 'Casa encalada', o: { teja: '#b04a30' } }
+        { t: 'iglesia', x: 13, y: 1, nombre: 'Iglesia barroca', texto: 'Una iglesia barroca de Fuentes con su espadaña. Los alarifes de la familia Ruiz Florindo trabajaron en el barroco del siglo XVIII.' },
+        { t: 'fuente', x: 2, y: 17, nombre: 'Fuente de la Reina', texto: 'El pilón de la Fuente de la Reina. Bajo él, el aljibe y sus galerías guardan el agua.' },
+        { t: 'casa', x: 8, y: 15, nombre: 'Casa encalada', o: { teja: '#b04a30' } }
       ],
       vecinos: [
         { v: 'maestra', x: 6, y: 13, nombre: 'Profesora Florinda', aventura: 1, dir: 'down',
-          dialogo: ['¡Por fin llegas! Soy la profesora Florinda, del IES Alarifes Ruiz Florindo.', 'Los planos de los antiguos alarifes guardaban el Compás de los Alarifes, pero se ha roto en trece piezas repartidas por la Campiña.', 'Para empezar, recoge los tres fragmentos del cuaderno del maestro de obras que el viento ha esparcido por el pueblo. ✦'],
-          pedido: 'Busca los tres fragmentos brillantes (✦) y vuelve a hablar conmigo.', listo: '¡Los tienes todos! Ahora ordena los materiales del maestro: compara los números cifra a cifra.' },
+          dialogo: ['Soy la profesora Florinda. ¿Has visto la silla del fondo? Alguien ha barrido el polvo a su alrededor.', 'En el cuaderno de asistencia queda un hueco entre dos nombres. Justo del largo de un nombre.', 'El armario del material guarda algo que nos puede ayudar. Se abre ordenando las tres etiquetas del material, que andan por el pueblo. ✦'],
+          pedido: 'Busca las tres etiquetas del material (✦) y vuelve a hablar conmigo.', listo: 'Ya están las tres. Ordénalas en el armario: compara los números cifra a cifra.' },
         { v: 'abuela', x: 18, y: 13, nombre: 'Doña Remedios', dialogo: ['En Fuentes siempre ha habido agua: de ahí viene el nombre del pueblo.', 'Si te faltan fuerzas, el puesto de la plaza vende pociones a cambio de monedas.'] },
         { v: 'agricultor', x: 22, y: 15, nombre: 'Manolo el del trigo', dialogo: ['Esta es tierra de cereal y olivar. Cada espiga cuenta... ¡y mucho más si se multiplican como las potencias!', 'He visto un bloque amarillo con un exponente rondando por mis trigales.'] },
         { v: 'pastelera', x: 13, y: 13, nombre: 'Puesto de la plaza', tienda: true, dialogo: ['¿Una poción de vida? Son 15 monedas. Las monedas se ganan en las aventuras y en los cofres del saber.'] },
-        { v: 'alumno', x: 9, y: 12, nombre: 'Rafa (1.º ESO)', dialogo: ['¡Elige bien la dificultad! Explorador tiene pistas y menos opciones; Maestro te pide escribir las respuestas.', 'Si fallas, lee la explicación: así se aprende de verdad.'] }
+        { v: 'alumna', x: 9, y: 12, nombre: 'Carmen (1.º ESO)', dialogo: ['Ayer éramos uno más en clase. ¿O no? Lo tengo en la punta de la lengua.', 'Explorador te da más apoyos; Maestro te pide justificar. El reto es el mismo.'] }
       ],
-      fragmentos: [[3, 6], [28, 13], [10, 21]],
+      fragmentos: [[3, 6], [28, 13], [10, 21]], fragmento: ['Etiqueta', 'etiquetas del material'],
+      // objetos que se pueden examinar con A / Espacio (si: condición según el progreso)
+      puntos: [
+        { tipo: 'silla', x: 2, y: 11, nombre: 'La silla vacía', texto: function (h) { return h(1, 1) ? ['La silla sigue vacía. Con el Compás de canto, las dos puntas se separan al enfocarla.'] : ['Una silla vacía al fondo del aula. El polvo de alrededor está barrido, como si alguien acabara de apartarla.', '[Se oyen pasos. La silla se mueve un poco. No hay nadie.]']; } },
+        { tipo: 'cuaderno', x: 6, y: 11, nombre: 'Cuaderno de asistencia', texto: function (h) { return ['Entre dos nombres queda un hueco con la longitud justa para uno más.'].concat(h(1, 1) ? ['Visto a través del Compás, el hueco no está vacío: está borrado.'] : []); } },
+        { tipo: 'ventana', x: 25, y: 10, nombre: 'Alféizar', si: function (h) { return h(1, 2); }, texto: ['Un entornao entero, dejado en la ventana. En la madera, una L grabada.'] },
+        { tipo: 'reflejo', x: 4, y: 18, nombre: 'Borde de la plataforma', si: function (h) { return h(1, 4); }, texto: ['El agua está quieta en la marca alta. En el reflejo, alguien con un hilo rojo en la muñeca. Al girarte, no hay nadie.'] },
+        { tipo: 'rejilla', x: 28, y: 4, nombre: 'Rejilla de la Monclova', si: function (h) { return h(1, 5); }, sonido: 'golpes', texto: ['Tocas la rejilla con el Compás. [Dos golpes. Luego, una respuesta baja, de metal.]', 'Alonso dijo que la señal venía de dentro. La cámara interior sigue cerrada.'] }
+      ],
       enemigo2: [24, 19], obra: 1, minijefe: [5, 19], jefe: [26, 6],
       cofres: [{ id: 'c1-a', x: 2, y: 14, monedas: 12 }, { id: 'c1-b', x: 29, y: 22, monedas: 15 }, { id: 'c1-c', x: 11, y: 6, monedas: 10 }]
     });

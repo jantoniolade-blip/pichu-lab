@@ -5,7 +5,7 @@ window.GALOIS_CAMPINA={
   "mundos": [
     {
       "id": 1,
-      "nombre": "La Forja de los Alarifes",
+      "nombre": "La silla, la cesta y el ladrillo",
       "lugar": "Fuentes de Andalucía",
       "tema": "Naturales, potencias y raíces",
       "enemigos": [
@@ -14,50 +14,50 @@ window.GALOIS_CAMPINA={
       ],
       "x": 58,
       "y": 44,
-      "sinopsis": "Los planos de los alarifes han perdido las reglas de las potencias.",
+      "sinopsis": "Hay una silla vacía en el aula y un hueco en el cuaderno de asistencia. Ayer eran uno más.",
       "aventuras": [
         {
           "id": "1-1",
           "etapa": 1,
-          "nombre": "El cuaderno del maestro",
+          "nombre": "El nombre entre dos renglones",
           "objetivo": "Naturales, potencias y raíces",
           "tipo": "Exploración",
-          "historia": "Recorre la plaza de Fuentes y ordena los materiales del maestro de obras.",
+          "historia": "Explora el aula del IES, reúne las tres etiquetas del material y ordénalas en el armario.",
           "reto": "Ordena 472 305, 472 053 y 472 350 de menor a mayor.",
-          "mecanica": "Ordenar tarjetas en los almacenes",
+          "mecanica": "Colocar etiquetas en los cajones del armario",
           "carta": "campina-1-1"
         },
         {
           "id": "1-2",
           "etapa": 2,
-          "nombre": "Las tejas exponenciales",
+          "nombre": "La carrera de los entornaos",
           "objetivo": "Naturales, potencias y raíces",
           "tipo": "Combate matemático",
-          "historia": "Potenciator convierte los ladrillos del arco en torres exponenciales.",
-          "reto": "Calcula 2⁵ y expresa 3⁴ como producto.",
-          "mecanica": "Elegir el cristal con potencia correcta",
+          "historia": "La Máscara de la Carrera cruza la plaza con su cesta de entornaos.",
+          "reto": "4 cestas con 4 bandejas de 4 entornaos: predice la potencia y demuéstrala abriendo las agrupaciones (4³ = 64).",
+          "mecanica": "Abrir cestas y bandejas",
           "carta": "campina-1-2"
         },
         {
           "id": "1-3",
           "etapa": 3,
-          "nombre": "El trigo contado",
+          "nombre": "El tejado que repite el dibujo",
           "objetivo": "Naturales, potencias y raíces",
           "tipo": "Construcción",
-          "historia": "Repara un tejado barroco con grupos iguales de tejas.",
-          "reto": "Simplifica 2³·2⁴ usando las propiedades de las potencias.",
-          "mecanica": "Arrastrar bloques y completar la estructura",
+          "historia": "Al cobertizo de la plaza le faltan tejas.",
+          "reto": "Cubre el tejado con 2³ lotes de 2⁴ tejas: 2³ · 2⁴ = 2⁷ = 128.",
+          "mecanica": "Colocar un lote y duplicar el dibujo",
           "carta": "campina-1-3"
         },
         {
           "id": "1-4",
           "etapa": 4,
-          "nombre": "La raíz del arco",
+          "nombre": "La lectura del agua",
           "objetivo": "Naturales, potencias y raíces",
           "tipo": "Minijefe",
-          "historia": "Los planos del alarife esconden raíces para medir un patio cuadrado.",
-          "reto": "Calcula √144 y √81.",
-          "mecanica": "Descifrar medidas en una cuadrícula",
+          "historia": "La Sombra del Aljibe vigila la galería de la Fuente de la Reina.",
+          "reto": "Encuentra el lado de dos plataformas cuadradas de 144 y 81 losas.",
+          "mecanica": "Ajustar y tender pasarelas cuadradas",
           "carta": "campina-1-4"
         },
         {
@@ -66,18 +66,18 @@ window.GALOIS_CAMPINA={
           "nombre": "La bóveda de Monclova",
           "objetivo": "Naturales, potencias y raíces",
           "tipo": "Jefe",
-          "historia": "Radicósmico bloquea la bóveda del Castillo de la Monclova.",
-          "reto": "Resuelve 3³ + √81 = 36 y justifica el orden de operaciones.",
-          "mecanica": "Combate en tres fases: calcular, explicar y aplicar",
+          "historia": "El eco de Alonso Ruiz Florindo pone a prueba a quien quiera cruzar el arco de la Monclova.",
+          "reto": "Distingue huellas cuadradas y cúbicas, monta la traza 3³ + √81 = 36 y justifica el orden de las operaciones.",
+          "mecanica": "Tres fases distintas: clasificar, construir y explicar",
           "carta": "campina-1-5"
         }
       ],
       "jefe": "radicosmico",
       "cartaLegendaria": "campina-1-6",
       "jefeFases": [
-        "Descubrir la regla matemática",
-        "Resolver el desafío",
-        "Explicar y transferir a otro problema"
+        "Descubrir: distinguir la huella cuadrada de la cúbica",
+        "Resolver: montar la traza de referencia",
+        "Explicar: justificar el orden de las operaciones"
       ]
     },
     {
