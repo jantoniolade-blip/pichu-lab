@@ -90,3 +90,61 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){.botonB,.botonS{width:56px;height:56px}.botonB{right:104px}.botonS{right:52px;bottom:108px}}
 .c-ficha .caminos{font-size:17px;color:#e8dcc0;line-height:1.3}
 img[src^="data:image/webp"],img[src^="data:image/jpeg"]{image-rendering:auto}
+/* ===== La medida del silencio · escenas interactivas ===== */
+.reto.con-escena{max-height:66vh;max-height:66dvh}
+.reto .retrato{float:right;width:48px;height:auto;max-height:120px;object-fit:contain;margin:0 0 6px 10px;border:3px solid #000;background:#2a1430;box-shadow:3px 3px 0 #000}
+.esc{font-family:"Trebuchet MS",system-ui,sans-serif;font-size:18px}.esc::after{content:"";display:block;clear:both}
+.esc-fase{margin:4px 0 8px;color:#ffe28a;font-size:19px}.esc-preg{margin:8px 0 4px;font-weight:700}
+.esc-b{min-height:46px;padding:6px 12px;background:var(--gl-crema);color:#1a1124;border:3px solid #000;box-shadow:inset -3px -3px 0 #cdbb98,3px 3px 0 #000;font-family:"Trebuchet MS",system-ui,sans-serif;font-size:18px;font-weight:700}
+.esc-b:hover:not(:disabled){background:#fff6dc}.esc-b:disabled{opacity:.55;cursor:default}
+.esc-b:focus-visible{outline:4px solid #7fd8ff;outline-offset:2px}
+.esc-b.principal{background:var(--gl-oro)}.esc-b.sec{background:#d8cdb6}.esc-b[aria-pressed="true"]{background:#7fd8ff;transform:translateY(-3px)}
+.esc-b.tachada{text-decoration:line-through;opacity:.4}
+.esc-acc,.esc-zona,.esc-ops,.esc-razones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:flex-start}
+.esc-razones{flex-direction:column}.esc-razones .esc-b{text-align:left;font-weight:400}
+.esc-msg{min-height:1.4em;margin:8px 0 0;padding:6px 10px;border:3px solid transparent;line-height:1.35}
+.esc-msg:empty{padding:0;border:0}.esc-msg.ok{border-color:#7fe07a;background:#1a3a2a}.esc-msg.mal{border-color:#f0a050;background:#3a2418}.esc-msg.info{border-color:#5a6a9a;background:#1a2440}
+.rot{align-self:center;color:var(--gl-texto-suave,#cbbfa6);margin-right:4px}
+/* 1-1 armario */
+.armario{display:grid;gap:6px;padding:10px;background:#5a3a24;border:4px solid #2a1810;box-shadow:inset 0 0 0 3px #8a5a36;max-width:430px;position:relative}
+.arm-tit{color:#ffe28a;font-family:var(--gl-font);font-size:22px}.arm-cab{display:flex;gap:10px;padding:0 14px;font-size:13px;color:#ffe28a}.arm-cab>span:first-child{width:72px}
+.cajon{display:flex;gap:10px;align-items:center;justify-content:flex-start;background:#c8a26a}.cajon small{width:72px;text-align:left;font-weight:400}.cajon.error{background:#f0a050;animation:sacude .3s steps(3)}
+.armario.abierto .cajon{background:#7a5a3a;color:#fbf0d6}
+@keyframes sacude{33%{transform:translateX(-4px)}66%{transform:translateX(4px)}}
+.cifras{font-variant-numeric:tabular-nums;letter-spacing:1px}.cifras.col{display:inline-grid;grid-template-columns:repeat(6,1.5em);text-align:center}
+.cifras.col .d{border-left:1px dotted #0006}.cifras .d.marca{background:#ff5a5a;color:#fff;outline:2px solid #000}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.compas-dentro{display:flex;align-items:center;gap:8px;color:#ffe28a;animation:aparece .6s steps(4)}.compas-dentro svg{width:48px;height:48px}
+@keyframes aparece{from{opacity:0;transform:scale(.6)}}
+/* 1-2 cestas */
+.cestas,.bandejas{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;align-items:center}.cestas.falta{outline:3px dashed #ff8a5a;outline-offset:4px}
+.cesta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px}
+.ico-cesta{display:block;width:34px;height:22px;background:repeating-linear-gradient(90deg,#a8783a 0 4px,#8a5a2a 4px 6px);border:3px solid #3a2410;border-radius:0 0 8px 8px;position:relative}
+.ico-cesta::before{content:"";position:absolute;left:4px;right:4px;top:-12px;height:10px;border:3px solid #3a2410;border-bottom:0;border-radius:10px 10px 0 0}
+.cesta.abierta .ico-cesta{background:#f08a2a}
+.bandeja{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:96px;background:#d8b47a}.bandeja.abierta{background:#fff0c8}
+.entornao{display:inline-block;width:14px;height:14px;border-radius:50%;background:#f08a2a;border:2px solid #7a3a10;box-shadow:inset -2px -2px 0 #c8602a}
+.niveles{margin:6px 0;padding-left:22px}.niveles li{opacity:.55}.niveles li.on{opacity:1;color:#9df07a}.niveles li.falta{opacity:1;color:#ffb07a}
+/* 1-3 tejado */
+.tejado-caja{max-width:420px;background:#2a3a5a;border:3px solid #000;padding:4px}.tejado{width:100%;height:auto;display:block}
+.esc-cuenta{margin:6px 0;font-variant-numeric:tabular-nums}
+/* 1-4 pasarelas */
+.plataforma-caja{float:left;width:min(46%,200px);margin:0 12px 8px 0;border:3px solid #000}.plataforma{width:100%;height:auto;display:block}
+.lado{display:flex;gap:8px;align-items:center}.lado-val{min-width:120px;text-align:center}
+.comparar-caja{clear:both}.comparar{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}.comparar caption{text-align:left;color:#ffe28a}
+.comparar th,.comparar td{border:2px solid #000;padding:2px 8px;background:#1a2440}.comparar tr.ok td{background:#1a3a2a;color:#9df07a}
+/* 1-5 Alonso */
+.cajas2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.caja-clas{display:block;text-align:left;min-height:110px}.caja-clas small{display:block;font-weight:400}.caja-clas ul{margin:4px 0 0;padding-left:18px;font-weight:400;font-size:15px}
+.regla-caja{width:100%;max-width:520px;border:3px solid #000}.regla{width:100%;height:auto;display:block}
+.slots{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.slot{padding:8px;background:#1a2440;border:3px solid #5a6a9a;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot.ok{border-color:#7fe07a}.slot>b{width:100%}
+.esc-teclado{display:flex;flex-direction:column;gap:6px;max-width:300px}.esc-entrada{min-height:42px;background:#0a0814;border:3px solid var(--gl-oro);font-size:26px;padding:2px 10px}
+.esc-teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.esc-teclas .ok{grid-column:span 2;background:var(--gl-oro)}
+/* diálogos, cuaderno y campiña */
+.dialogo.acotacion p{font-style:italic;color:#d8e8ff}
+.nota-cuad{margin:6px 0;padding:6px 10px;background:#1a2440;border:2px solid #000}.nota-cuad summary{cursor:pointer;color:#ffe28a}.nota-cuad .retrato{float:right;width:52px;height:auto;margin-left:8px;border:2px solid #000}
+.nota-cuad p{margin:4px 0;font-family:"Trebuchet MS",sans-serif;font-size:17px}
+.pruebas li{margin:4px 0;font-family:"Trebuchet MS",sans-serif;font-size:17px}
+.registro{border-collapse:collapse;font-family:"Trebuchet MS",sans-serif;font-size:15px}.registro th,.registro td{border:2px solid #000;padding:2px 6px}
+.enem.guion img{width:32px;height:48px;object-fit:cover;object-position:top}.capitulo{color:#ffe28a;margin:4px 0}
+@media (max-width:620px){.plataforma-caja{width:48%}.reto .retrato{width:38px}.cajas2{grid-template-columns:1fr}.esc{font-size:16px}.esc-b{font-size:16px;min-height:44px}}
+@media (prefers-reduced-motion:reduce){.cajon.error,.compas-dentro{animation:none}}
