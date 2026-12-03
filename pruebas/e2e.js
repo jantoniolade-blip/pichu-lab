@@ -7,7 +7,9 @@
       al vencer a un jefe se abren sus pueblos vecinos. Se responde bien a todo y
       se comprueba que avanzan las aventuras.
    4. Reglas de recompensa: cartas aleatorias, legendaria con excelencia, sin
-      cartas extra al repetir, y ninguna recompensa por solo abrir la página. */
+      cartas extra al repetir, y ninguna recompensa por solo abrir la página.
+   6. La medida del silencio: guardado anterior de un alias, Carrera con premio
+      real y vuelta a la plaza, repetición, recarga, teclado y móvil táctil. */
 const { chromium } = require('playwright');
 const path = require('path');
 const raiz = 'file://' + path.resolve(__dirname, '..') + '/';
@@ -87,6 +89,8 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
       await p.evaluate(mm => __GL.cargarMundo(mm), m);
       for (let e = 1; e <= 5; e++) {
         await p.evaluate(ee => __GL.iniciarAventura(ee), e);
+        // escenas interactivas (Fuentes): se resuelven con las mismas acciones de la interfaz
+        for (let k = 0; k < 80 && await p.evaluate(() => !!__GL.escena() && !__GL.G.batalla.terminado); k++) { await p.evaluate(() => __GL.pasoEscena()); await p.waitForTimeout(15); }
         for (let k = 0; k < 12; k++) {
           const fin = await p.evaluate(() => !__GL.G.batalla || __GL.G.batalla.terminado);
           if (fin) break;
@@ -98,7 +102,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
           await p.evaluate(() => { const s = document.getElementById('rSeguir'); if (s) s.click(); });
         }
         await p.waitForTimeout(1500);
-        await p.evaluate(() => { const s = document.getElementById('pSeguir'); if (!document.getElementById('premio').hidden) s.click(); });
+        await p.evaluate(() => { const s = document.getElementById('pSeguir'); if (!document.getElementById('premio').hidden) s.click(); __GL.cerrarDialogos(); });
       }
       const pend = await p.evaluate(() => __GL.pendiente());
       ok(pend === 0, 'mundo ' + m + ': las cinco aventuras se completan respondiendo bien');
@@ -153,6 +157,89 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fallos++;
     ok(distintas, 'cada mundo tiene su propia melodía');
     ok(errs.length === 0, 'música sin errores JS');
     await p.close();
+  }
+  // 6. La medida del silencio · capítulo de Fuentes
+  {
+    const espera = ms => new Promise(f => setTimeout(f, ms));
+    // 6a. alias con un guardado anterior (sin registro ni escenas): termina la Carrera de verdad y vuelve a la plaza
+    const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } }); const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(raiz + 'aventura/index.html'); await p.waitForTimeout(200);
+    await p.evaluate(() => {
+      const viejo = { perfiles: { Ana: { retos: { 1: { 'aventura-1': true }, 4: { 'aventura-1': true, 'aventura-2': true, 'aventura-3': true, 'aventura-4': true, 'aventura-5': true } }, cartas: ['campina-1-1', 'campina-4-1', 'campina-4-2', 'campina-4-3', 'campina-4-4', 'campina-4-5'],
+        rpg: { xp: 400, monedas: 33, insignias: [4], logros: ['primer-paso', 'mundo-4'], aventuras: { '1-1': { hecha: true, mejor: 0, dificultad: 'aventurero' }, '4-1': { hecha: true, mejor: 0 }, '4-2': { hecha: true, mejor: 0 }, '4-3': { hecha: true, mejor: 0 }, '4-4': { hecha: true, mejor: 0 }, '4-5': { hecha: true, mejor: 2 } }, cofres: {}, inv: { pocion: 1 } } } } };
+      localStorage.setItem('galoisLegacy.coleccion.v1', JSON.stringify(viejo)); localStorage.setItem('galoisLegacy.coleccion.perfil.v1', 'Ana');
+    });
+    await p.goto(raiz + 'aventura/index.html?e2e=1&mundo=1'); await p.waitForTimeout(400);
+    const e0 = await p.evaluate(() => GaloisColeccion.rpg.estado());
+    ok(e0.alias === 'Ana' && e0.xp === 400 && e0.cartas.length === 6 && e0.aventuras['4-5'].hecha && JSON.stringify(e0.registro) === '{}', 'el guardado anterior del alias se lee sin pérdidas');
+    const cuad0 = await p.evaluate(() => { __GL.menu('cuaderno'); const t = document.getElementById('mCuerpo').textContent; document.getElementById('mCerrar').click(); return t; });
+    ok(/Marchena:/.test(cuad0) && /1 de 13/.test(cuad0) && /1-1 · El nombre entre dos renglones/.test(cuad0), 'el cuaderno recupera la pista troncal de los capítulos ya completados y la escena 1-1');
+    ok(await p.evaluate(() => __GL.pendiente()) === 2 && !(await p.evaluate(() => __GL.puntos())).includes('ventana'), 'Fuentes continúa en la Carrera (aventura 2)');
+    const jugar = async () => { await p.evaluate(() => __GL.iniciarAventura(2)); for (let k = 0; k < 40 && await p.evaluate(() => !__GL.G.batalla.terminado); k++) { await p.evaluate(() => __GL.pasoEscena()); await espera(15); } await p.waitForTimeout(1600); };
+    await jugar();
+    const accesible = await p.evaluate(() => document.getElementById('premio').hidden === false);
+    await p.evaluate(() => document.getElementById('pSeguir').click());
+    const dlg = await p.evaluate(() => ({ modo: __GL.G.modo, quien: document.getElementById('dQuien').textContent }));
+    await p.evaluate(() => __GL.cerrarDialogos());
+    const e1 = await p.evaluate(() => GaloisColeccion.rpg.estado());
+    ok(accesible && e1.aventuras['1-2'] && e1.aventuras['1-2'].hecha && e1.xp > e0.xp && e1.cartas.length === 7, 'superar la Carrera guarda el progreso y concede su primera recompensa');
+    ok(dlg.modo === 'dialogo' && /Máscara/.test(dlg.quien), 'tras el premio se ve el diálogo de victoria de la Máscara (primera vez)');
+    ok(e1.registro['1-2'] && e1.registro['1-2'].resuelta && e1.registro['1-2'].veces === 1 && typeof e1.registro['1-2'].pistas === 'number', 'el registro para clase anota resolución y pistas por separado');
+    ok(await p.evaluate(() => __GL.G.modo === 'mapa' && __GL.G.mundo === 1 && __GL.puntos().includes('ventana')), 'de vuelta en la plaza, el entornao aparece en la ventana');
+    // repetir: otros valores, sin cartas nuevas ni diálogo
+    await p.evaluate(() => { __GL.iniciarAventura(2); }); const nRep = await p.evaluate(() => __GL.escena() && __GL.escena().datos.n);
+    await p.evaluate(() => document.getElementById('rHuir').click());
+    await jugar(); await p.evaluate(() => document.getElementById('pSeguir').click());
+    const rep = await p.evaluate(() => ({ modo: __GL.G.modo, e: GaloisColeccion.rpg.estado() }));
+    ok(nRep !== 4 && rep.modo === 'mapa' && rep.e.cartas.length === 7 && rep.e.registro['1-2'].veces === 2, 'repetir usa otros valores, no repite premio ni diálogo y suma al registro');
+    await p.reload(); await p.waitForTimeout(400);
+    const e2 = await p.evaluate(() => GaloisColeccion.rpg.estado());
+    ok(e2.aventuras['1-2'].hecha && e2.cartas.length === 7 && e2.registro['1-2'].veces === 2, 'el progreso persiste tras recargar');
+    // el modo docente no abre el final ni completa nada
+    await p.evaluate(() => localStorage.setItem('galoisLegacy.docente', '1')); await p.reload(); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => !GaloisColeccion.rpg.estado().aventuras['1-5'] && __GL.desbloqueado(9)), 'el modo docente abre mundos para revisar, sin dar progreso');
+    ok(errs.length === 0, 'guardado anterior y Carrera sin errores JS' + (errs.length ? ' → ' + errs.join(' | ') : ''));
+    await ctx.close();
+  }
+  {
+    // 6b. teclado: la escena del armario se completa solo con Tab/foco e Intro; todo lo pulsable es un botón con nombre
+    const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } }); const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(raiz + 'aventura/index.html?prueba=1'); await p.waitForTimeout(300);
+    await p.evaluate(() => { __GL.cargarMundo(1); __GL.iniciarAventura(1); });
+    const botones = await p.evaluate(() => { const v = document.getElementById('rVisual'); return [...v.querySelectorAll('*')].filter(e => e.onclick).every(e => e.tagName === 'BUTTON' && (e.textContent.trim() || e.getAttribute('aria-label'))); });
+    ok(botones, 'en la escena todo lo pulsable es un botón con nombre accesible');
+    const orden = ['472053', '472305', '472350'];
+    for (let i = 0; i < 3; i++) { await p.focus('[data-n="' + orden[i] + '"]'); await p.keyboard.press('Enter'); await p.focus('[data-hueco="' + i + '"]'); await p.keyboard.press('Enter'); }
+    await p.focus('[data-accion=comprobar]'); await p.keyboard.press('Space');
+    await p.focus('[data-accion=fin]'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => !document.getElementById('premio').hidden && __GL.pendiente() === 2), 'la escena 1-1 se supera solo con el teclado');
+    // error: se marca la primera posición distinta y se conserva lo colocado
+    await p.evaluate(() => { document.getElementById('pSeguir').click(); __GL.cerrarDialogos(); __GL.iniciarAventura(1); });
+    const err = await p.evaluate(() => { const d = __GL.escena().datos.orden; const pulsa = s => document.querySelector(s).click(); [d[1], d[0], d[2]].forEach((n, i) => { pulsa('[data-n="' + n + '"]'); pulsa('[data-hueco="' + i + '"]'); }); pulsa('[data-accion=comprobar]'); return { marca: document.querySelectorAll('.cifras .d.marca').length, llenos: [...document.querySelectorAll('.cajon')].filter(c => !/vacío/.test(c.textContent)).length, msg: document.querySelector('.esc-msg').textContent }; });
+    ok(err.marca === 2 && err.llenos === 3 && /no cierra/.test(err.msg), 'al fallar se resalta la primera cifra distinta y se conserva la colocación');
+    ok(errs.length === 0, 'teclado sin errores JS' + (errs.length ? ' → ' + errs.join(' | ') : ''));
+    await ctx.close();
+  }
+  {
+    // 6c. móvil táctil: tocar abre la cesta, el panel cabe en pantalla y el capítulo se completa
+    const { devices } = require('playwright');
+    const ctx = await b.newContext(Object.assign({}, devices['iPhone 12'])); const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(raiz + 'aventura/index.html?prueba=1&mundo=1'); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !document.getElementById('controles').hidden), 'en móvil se ven los controles táctiles');
+    for (let e = 1; e <= 5; e++) {
+      await p.evaluate(ee => __GL.iniciarAventura(ee), e);
+      if (e === 2) { for (let k = 0; k < 3 && await p.evaluate(() => !document.querySelector('[data-cesta="0"]')); k++) await p.evaluate(() => __GL.pasoEscena()); await p.tap('[data-cesta="0"]'); ok(await p.evaluate(() => document.querySelector('[data-cesta="0"]').getAttribute('aria-pressed') === 'true'), 'un toque abre la cesta'); }
+      const cabe = await p.evaluate(() => { const r = document.getElementById('reto').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; });
+      ok(cabe, 'escena 1-' + e + ': el panel cabe en el ancho del móvil');
+      for (let k = 0; k < 80 && await p.evaluate(() => !__GL.G.batalla.terminado); k++) { await p.evaluate(() => __GL.pasoEscena()); await p.waitForTimeout(10); }
+      await p.waitForTimeout(1500); await p.evaluate(() => { document.getElementById('pSeguir').click(); __GL.cerrarDialogos(); });
+    }
+    ok(await p.evaluate(() => __GL.pendiente() === 0 && __GL.puntos().includes('rejilla')), 'en móvil se completa Fuentes y aparece la rejilla de los dos golpes');
+    ok(errs.length === 0, 'móvil sin errores JS' + (errs.length ? ' → ' + errs.join(' | ') : ''));
+    await ctx.close();
   }
   await b.close();
   console.log(fallos ? `✗ ${fallos} comprobaciones fallidas` : '✓ Todas las comprobaciones superadas');
