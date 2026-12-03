@@ -14,6 +14,9 @@ juegos/<juego>/            Cada juego es un módulo independiente
   integer-ninja/            Números enteros (cortar frutas)
   divisibilidad/            Duelo de cartas + modo fácil sin cartas (facil.html)
   fracciones/               Laboratorio πCHU (fracciones con Biología y Geología)
+  trampa-cero/              Trampa Cero (17 retos de números enteros)
+  galois-legacy/            Galois Legacy (aventura de 13 mundos con todo el temario)
+assets/galois-legacy/       Sprites de monumentos para Galois Legacy (aún no usados por el juego)
 shared/pixel-sprites.js     Sprites pixelados reutilizables
 
 Cada juego tiene su README con lo que se ha cambiado respecto al original.
