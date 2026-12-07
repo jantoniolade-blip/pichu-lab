@@ -80,3 +80,67 @@ La nueva capa de mundo `shared/galois-campina.js` transforma Gaussoria en 10 rei
 [🃏 Abrir el álbum de 60 cartas](coleccion/index.html) · [Ver el catálogo y las 50 aventuras](coleccion/CATALOGO_60_CARTAS.md) · [Guía de integración para Claude](coleccion/GUIA_PARA_CLAUDE.md).
 
 El progreso es cosmético, separado de la evaluación y asociado a un alias local del navegador; se puede importar/exportar en JSON. Los iconos de las cartas son SVG originales generados desde `coleccion/album.js` (no se han importado retratos, insignias ni imágenes oficiales).
+
+
+## Revisión de noviembre de 2026 · RPG jugable de la Campiña
+
+Trabajo hecho en la rama `claude/galois-legacy-rpg-9nanbv` (creada desde `dev`; `main` sin tocar).
+
+### Qué hay implementado
+
+| Fase | Contenido | Archivos |
+|---|---|---|
+| A · Auditoría | Se conservan los tres juegos (sin tocar preguntas, motores ni correcciones), el banco de recursos, la colección de 60 cartas y su puente. | — |
+| B · Recursos gráficos | Motor de sprites 16-bit: 11 matemáticos × 9 animaciones (reposo 4, caminar 8, correr 8, saltar 6, atacar 7, habilidad 8, daño 3, victoria 6, derrota 5 fotogramas) × 4 direcciones. 20 enemigos con reposo, movimiento, ataque propio de su concepto, daño y derrota; jefes en 3 fases (tinte, cuernos, aura). Tiles animados y 23 monumentos y edificios. Hojas PNG exportadas. | `shared/galois-sprites.js`, `shared/galois-escenarios.js`, `assets/galois/sprites/` (PNG + `atlas.json`), `herramientas/sprites.html`, `herramientas/exportar-sprites.js` |
+| C · Álbum | Ilustración pixel art original para las 60 cartas, reverso común, marcos por rareza, brillo legendario, volteo al descubrir, ficha con anverso/reverso, filtro por rareza, panel de nivel, monedas, insignias y logros. Exportar/importar incluye el progreso. | `coleccion/arte.js`, `coleccion/album.js`, `coleccion/estilo.css`, `coleccion/bridge.js` |
+| D · Mundos jugables | Las **50 aventuras de los 10 mundos son jugables**: mapa explorable por mundo (Fuentes de Andalucía con mapa propio y el IES Alarifes Ruiz Florindo como punto de partida), vecinos, fragmentos, cofres del saber, tienda de pociones, combates, construcción de monumentos y jefes en tres fases (descubrir, resolver, explicar/transferir). Retos generados según la biblia, con 3 dificultades, pistas y explicación tras cada error. | `aventura/` (`index.html`, `aventura.css`, `motor.js`, `mundos.js`, `retos.js`) |
+| E · Integración | Botón «⚔ Aventura» en portada y en cada mundo; mapa general de la Campiña dentro de la aventura con desbloqueo progresivo; habilidades de los matemáticos activas en combate; recompensas (XP, niveles, monedas, insignias, logros, cartas aleatorias) en el mismo guardado por alias. Los minijuegos siguen concediendo cartas con la regla de siempre. | `index.html`, `shared/galois-campina.js`, `shared/galois-data.js` |
+| F · Pruebas | `node pruebas/retos.test.js` (81 000 preguntas: respuesta correcta, distractores distintos y recálculo independiente de 15 tipos de reto) y `node pruebas/e2e.js` (sin errores JS en 7 páginas, todos los objetivos alcanzables en los 10 mapas, partida completa de los 10 mundos, reglas de recompensa). Capturas revisadas en escritorio 1280×800, tableta 1024×768 y móvil 390×844. | `pruebas/` |
+
+### Reglas de recompensa
+
+- Nada se concede por abrir una página ni por parámetros de URL: el motor solo llama a `completarAventura` cuando se han respondido bien todas las preguntas. Con `?prueba=1` (pruebas automáticas) no se guarda ninguna recompensa.
+- Cada aventura superada por primera vez: XP, monedas y una carta al azar del mundo. Jefe con ≤ 1 error: carta legendaria. Repetir: poca XP y ninguna carta.
+- Fallar nunca quita monedas ni cartas; en Explorador cada fallo cuesta medio corazón. La pregunta fallada se sustituye por otra parecida.
+- Las recompensas no cambian notas. Modo docente (código `ALARIFES` en Ajustes): abre todos los mundos para revisarlos, sin conceder recompensas.
+
+### Pendiente (honestamente)
+
+- Los sprites son pixel art generado por código: coherentes y animados, pero sencillos. Los retratos del banco πCHU se mantienen en menús.
+- Textos culturales: revisados y ampliados (noviembre de 2026, `herramientas/textos-cartas.js`), pero conviene que el profesorado los contraste, sobre todo los detalles de Fuentes de Andalucía (Iglesia de San José, Casa Fernández Peñaranda), que se han dejado en términos generales.
+- Ranking de Integer Ninja: igual que antes.
+
+### Música (`shared/galois-musica.js`)
+
+Chiptune original sintetizado con Web Audio, sin archivos de audio ni melodías de terceros. Las melodías se componen por reglas (motivo de dos compases en forma A A′ B A″ sobre progresiones de acordes) con una semilla fija, así que cada pista suena siempre igual:
+
+- **Campiña** (mapa general y portada), **un tema propio para cada mundo** (escala, tempo y carácter distintos; Écija, Triana y Sevilla con modo frigio andaluz, cadencia andaluza y palmas), **reto** (versión tranquila del tema del mundo), **combate**, **jefe** (se acelera y se intensifica en cada fase), **victoria** y **derrota**.
+- Botón 🎵 en el HUD, en el mapa de la Campiña y en la portada; en Ajustes, música y volumen por separado de los efectos. Se recuerda en el navegador.
+- Empieza con el primer toque o tecla (los navegadores no permiten sonar antes) y se pausa si se cambia de pestaña.
+
+### Mapas propios, salto y ataque (noviembre de 2026)
+
+- **Los diez mundos tienen mapa propio** (`aventura/mundos.js`, vista completa en `herramientas/mapas.html`): Carmona amurallada con la necrópolis fuera de la muralla y se entra por el arco de la Puerta de Sevilla; Écija con sus torres y el Genil; Marchena entre hileras de olivos con el Arco de la Rosa; Estepa con el camino entre rocas hasta el Cerro de San Cristóbal; Osuna con la Universidad, la Colegiata y la calle San Pedro; Triana con el río y el Puente de Isabel II; Alcalá con el Guadaíra, sus molinos y el castillo; Itálica con su cuadrícula romana, el anfiteatro y Santiponce; Sevilla con el Guadalquivir, la Torre del Oro, la Giralda, la Catedral y un **laberinto de setos** en los jardines del Alcázar donde espera el jefe final.
+- **Atacar con el compás** (X/J o botón B): corta matorrales y aturde enemigos; si tocas uno aturdido, empiezas el combate con escudo (no salta preguntas). **Saltar** (C/K o botón ⤴): salta vallas, rocas y macetas. Hay cofres escondidos tras matorrales y vallas.
+- Las puertas monumentales (Carmona, Marchena, Universidad de Osuna) se pueden atravesar por su arco.
+
+
+## Noviembre de 2026 · tres pueblos nuevos y caminos no lineales
+
+### Mundos 11-13
+
+| Mundo | Pueblo | Tema | Enemigos (jefe en segundo lugar) | Obra que se reconstruye |
+|---|---|---|---|---|
+| 11 · Las Suertes de los Colonos | La Luisiana | Perímetros y áreas | Cuadradón, Perímetrax | Casa de postas del Camino Real |
+| 12 · El Campanario de las Medidas | La Campana | Medida: sistema métrico decimal | Centimetrín, Unidad Perdida | Espadaña de la gran campana |
+| 13 · Las Lagunas Escondidas | Lantejuela | Números decimales | Decimalín, Coma Flotante | Observatorio de aves |
+
+Cada uno tiene mapa propio, vecinos, cofres, tienda, 5 aventuras con retos generados (`aventura/retos.js`, comprobados en `pruebas/retos.test.js`), música propia y 6 cartas culturales (el álbum pasa de 60 a 78). Los datos se generan con `node herramientas/mundos-nuevos.js` (idempotente). Textos culturales generales: conviene que el profesorado los revise, sobre todo los nombres de las iglesias parroquiales, que se han dejado sin advocación.
+
+### Caminos (`shared/galois-caminos.js`)
+
+La aventura ya no es lineal. Los pueblos se unen por caminos con distancias aproximadas por carretera (`caminos` en `coleccion/datos.js`) y el mapa de la Campiña (`assets/galois/mapa/campina-caminos.svg`, vista cenital con el Guadalquivir, el Genil y el Guadaíra) los dibuja con sus kilómetros. Al empezar solo está abierto Fuentes de Andalucía; al vencer al jefe de un pueblo se abren **todos sus vecinos**. Desde Fuentes: La Campana (13 km), La Luisiana (16 km), Marchena (19 km) y Lantejuela (22 km). El Compás se restaura al completar los 13 pueblos.
+
+### Ilustraciones opcionales para cartas y combates
+
+`assets/galois/imagenes.js` lista las ilustraciones externas (por ejemplo, creadas con ChatGPT). Si una carta está en la lista, el juego compone su marco pixel art con la ilustración en alta resolución; si un mundo tiene fondo, se usa en los combates. Lo que no está en la lista se sigue dibujando por código. Prompts y nombres de archivo: `assets/galois/PROMPTS-IMAGENES.md` (se regenera con `node herramientas/prompts-imagenes.js`).

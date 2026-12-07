@@ -1,6 +1,6 @@
-/* Galois Legacy · 10 mundos, 50 aventuras detalladas, 60 cartas culturales. */
+/* Galois Legacy · 13 mundos, 65 aventuras detalladas, 78 cartas culturales. */
 window.GALOIS_CAMPINA={
-  "version": 1,
+  "version": 3,
   "fuente": "Diseño original educativo; referencias culturales contrastadas",
   "mundos": [
     {
@@ -12,8 +12,8 @@ window.GALOIS_CAMPINA={
         "potenciator",
         "radicosmico"
       ],
-      "x": 12,
-      "y": 28,
+      "x": 58,
+      "y": 44,
       "sinopsis": "Los planos de los alarifes han perdido las reglas de las potencias.",
       "aventuras": [
         {
@@ -89,8 +89,8 @@ window.GALOIS_CAMPINA={
         "multiplax",
         "primox"
       ],
-      "x": 31,
-      "y": 19,
+      "x": 37,
+      "y": 50,
       "sinopsis": "Cada puerta de las murallas se abre con múltiplos y números primos.",
       "aventuras": [
         {
@@ -166,8 +166,8 @@ window.GALOIS_CAMPINA={
         "negatron",
         "parentesis_maldito"
       ],
-      "x": 51,
-      "y": 30,
+      "x": 87,
+      "y": 22,
       "sinopsis": "Las torres ocultan un ascensor de números positivos y negativos.",
       "aventuras": [
         {
@@ -243,8 +243,8 @@ window.GALOIS_CAMPINA={
         "denominadoron",
         "simplifract"
       ],
-      "x": 72,
-      "y": 20,
+      "x": 50,
+      "y": 71,
       "sinopsis": "Las cosechas y los mosaicos exigen repartir el todo en partes.",
       "aventuras": [
         {
@@ -320,8 +320,8 @@ window.GALOIS_CAMPINA={
         "senor_escala",
         "porcentajin"
       ],
-      "x": 88,
-      "y": 34,
+      "x": 93,
+      "y": 62,
       "sinopsis": "Desde el castillo se reconstruyen planos y rutas a escala.",
       "aventuras": [
         {
@@ -397,8 +397,8 @@ window.GALOIS_CAMPINA={
         "incognita_x",
         "polinomio_mutante"
       ],
-      "x": 12,
-      "y": 69,
+      "x": 83,
+      "y": 83,
       "sinopsis": "Inscripciones antiguas esconden expresiones algebraicas.",
       "aventuras": [
         {
@@ -474,8 +474,8 @@ window.GALOIS_CAMPINA={
         "equilibrius",
         "despejador_oscuro"
       ],
-      "x": 33,
-      "y": 58,
+      "x": 11,
+      "y": 56,
       "sinopsis": "La balanza del viejo puente solo responde a ecuaciones equilibradas.",
       "aventuras": [
         {
@@ -551,8 +551,8 @@ window.GALOIS_CAMPINA={
         "pendientor",
         "parabola_vortice"
       ],
-      "x": 53,
-      "y": 72,
+      "x": 26,
+      "y": 80,
       "sinopsis": "Las ruedas hidráulicas siguen el ritmo de las gráficas.",
       "aventuras": [
         {
@@ -628,8 +628,8 @@ window.GALOIS_CAMPINA={
         "mediana_traviesa",
         "grafico_tramposo"
       ],
-      "x": 73,
-      "y": 60,
+      "x": 12,
+      "y": 27,
       "sinopsis": "En el anfiteatro se investigan datos y gráficos engañosos.",
       "aventuras": [
         {
@@ -705,8 +705,8 @@ window.GALOIS_CAMPINA={
         "dado_caotico",
         "ruleta_imposible"
       ],
-      "x": 87,
-      "y": 79,
+      "x": 22,
+      "y": 59,
       "sinopsis": "El laberinto final se resuelve calculando posibilidades.",
       "aventuras": [
         {
@@ -772,6 +772,237 @@ window.GALOIS_CAMPINA={
         "Resolver el desafío",
         "Explicar y transferir a otro problema"
       ]
+    },
+    {
+      "id": 11,
+      "nombre": "Las Suertes de los Colonos",
+      "lugar": "La Luisiana",
+      "tema": "Perímetros y áreas",
+      "enemigos": [
+        "cuadradon",
+        "perimetrax"
+      ],
+      "x": 72,
+      "y": 28,
+      "sinopsis": "Perímetrax ha arrancado las estacas que marcaban las suertes de tierra de los colonos y nadie sabe ya cuánto mide cada parcela.",
+      "aventuras": [
+        {
+          "id": "11-1",
+          "etapa": 1,
+          "nombre": "Las calles en cuadrícula",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Exploración",
+          "historia": "Recorre la traza en cuadrícula de La Luisiana y recoge las estacas de los agrimensores.",
+          "reto": "Calcula el perímetro de una manzana rectangular de 60 m × 40 m.",
+          "mecanica": "Recorrer el contorno de las manzanas",
+          "carta": "campina-11-1"
+        },
+        {
+          "id": "11-2",
+          "etapa": 2,
+          "nombre": "Las suertes de tierra",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Combate matemático",
+          "historia": "Cuadradón mezcla los metros con los metros cuadrados para quedarse con las parcelas.",
+          "reto": "Calcula el área de una parcela rectangular de 12 m × 7 m.",
+          "mecanica": "Elegir la parcela con el área correcta",
+          "carta": "campina-11-2"
+        },
+        {
+          "id": "11-3",
+          "etapa": 3,
+          "nombre": "La casa de postas",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Construcción",
+          "historia": "Reconstruye la casa de postas del Camino Real midiendo sus fachadas y frontones.",
+          "reto": "Calcula el área de un frontón triangular de base 10 m y altura 6 m.",
+          "mecanica": "Completar la fachada pieza a pieza",
+          "carta": "campina-11-3"
+        },
+        {
+          "id": "11-4",
+          "etapa": 4,
+          "nombre": "El huerto del colono",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Minijefe",
+          "historia": "Cuadradón ha juntado varias parcelas en un huerto con forma de L.",
+          "reto": "Calcula el área de una figura en L descomponiéndola en dos rectángulos.",
+          "mecanica": "Descomponer figuras compuestas",
+          "carta": "campina-11-4"
+        },
+        {
+          "id": "11-5",
+          "etapa": 5,
+          "nombre": "La plaza mayor de la colonia",
+          "objetivo": "Perímetros y áreas",
+          "tipo": "Jefe",
+          "historia": "Perímetrax encierra la plaza en un laberinto de lindes.",
+          "reto": "Distingue perímetro y área, resuelve una figura compuesta y calcula el coste de vallar una parcela.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-11-5"
+        }
+      ],
+      "jefe": "perimetrax",
+      "cartaLegendaria": "campina-11-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
+    },
+    {
+      "id": 12,
+      "nombre": "El Campanario de las Medidas",
+      "lugar": "La Campana",
+      "tema": "Medida: sistema métrico decimal",
+      "enemigos": [
+        "centimetrin",
+        "unidad_perdida"
+      ],
+      "x": 52,
+      "y": 17,
+      "sinopsis": "Unidad Perdida ha desafinado la gran campana mezclando metros, litros y kilos. Solo quien sepa cambiar de unidad podrá volver a tocarla.",
+      "aventuras": [
+        {
+          "id": "12-1",
+          "etapa": 1,
+          "nombre": "Las pesas del mercado",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Exploración",
+          "historia": "Recupera las pesas de la balanza del campanario y ordena las masas del mercado.",
+          "reto": "¿Cuántos gramos son 2,5 kg?",
+          "mecanica": "Ordenar pesas en la balanza",
+          "carta": "campina-12-1"
+        },
+        {
+          "id": "12-2",
+          "etapa": 2,
+          "nombre": "El cordel del campanero",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Combate matemático",
+          "historia": "Centimetrín corta el cordel de la campana en trozos de unidades distintas.",
+          "reto": "Expresa 3,4 m en centímetros.",
+          "mecanica": "Elegir el trozo de cordel correcto",
+          "carta": "campina-12-2"
+        },
+        {
+          "id": "12-3",
+          "etapa": 3,
+          "nombre": "La espadaña",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Construcción",
+          "historia": "Reconstruye la espadaña sumando medidas expresadas en unidades diferentes.",
+          "reto": "Calcula 1,2 km + 350 m en metros.",
+          "mecanica": "Apilar sillares con medidas convertidas",
+          "carta": "campina-12-3"
+        },
+        {
+          "id": "12-4",
+          "etapa": 4,
+          "nombre": "Las tinajas de aceite",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Minijefe",
+          "historia": "Centimetrín vacía las tinajas del cortijo y mezcla litros con mililitros.",
+          "reto": "¿Cuántos litros son 2 500 ml?",
+          "mecanica": "Llenar tinajas sin derramar",
+          "carta": "campina-12-4"
+        },
+        {
+          "id": "12-5",
+          "etapa": 5,
+          "nombre": "El toque de campana",
+          "objetivo": "Medida: sistema métrico decimal",
+          "tipo": "Jefe",
+          "historia": "Unidad Perdida desafina el toque de la gran campana.",
+          "reto": "Descubre que cada unidad es diez veces la siguiente, convierte medidas mezcladas y aplica las unidades de superficie.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-12-5"
+        }
+      ],
+      "jefe": "unidad_perdida",
+      "cartaLegendaria": "campina-12-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
+    },
+    {
+      "id": 13,
+      "nombre": "Las Lagunas Escondidas",
+      "lugar": "Lantejuela",
+      "tema": "Números decimales",
+      "enemigos": [
+        "decimalin",
+        "coma_flotante"
+      ],
+      "x": 70,
+      "y": 61,
+      "sinopsis": "Coma Flotante ha movido las comas de las mediciones de las lagunas: ya nadie sabe cuánta agua queda ni cuántas aves han llegado.",
+      "aventuras": [
+        {
+          "id": "13-1",
+          "etapa": 1,
+          "nombre": "Las libretas de la guarda",
+          "objetivo": "Números decimales",
+          "tipo": "Exploración",
+          "historia": "Recupera las hojas de las libretas de la reserva y ordena las mediciones.",
+          "reto": "Ordena 2,35; 2,5 y 2,305 de menor a mayor.",
+          "mecanica": "Ordenar marcas en la regla del nivel",
+          "carta": "campina-13-1"
+        },
+        {
+          "id": "13-2",
+          "etapa": 2,
+          "nombre": "El nivel del agua",
+          "objetivo": "Números decimales",
+          "tipo": "Combate matemático",
+          "historia": "Decimalín sube y baja el nivel de la laguna a su antojo.",
+          "reto": "Si el agua mide 1,45 m y baja 0,38 m, ¿cuánto mide ahora?",
+          "mecanica": "Sumar y restar alineando las comas",
+          "carta": "campina-13-2"
+        },
+        {
+          "id": "13-3",
+          "etapa": 3,
+          "nombre": "El observatorio de aves",
+          "objetivo": "Números decimales",
+          "tipo": "Construcción",
+          "historia": "Reconstruye el observatorio con tablones medidos en decimales.",
+          "reto": "Calcula 3,07 × 100 y 45,2 : 10.",
+          "mecanica": "Mover la coma para cortar tablones",
+          "carta": "campina-13-3"
+        },
+        {
+          "id": "13-4",
+          "etapa": 4,
+          "nombre": "El censo de flamencos",
+          "objetivo": "Números decimales",
+          "tipo": "Minijefe",
+          "historia": "Decimalín revuelve las cuentas del censo de aves.",
+          "reto": "Multiplica 2,4 × 1,5 y redondea 3,476 a las décimas.",
+          "mecanica": "Contar aves con prismáticos",
+          "carta": "campina-13-4"
+        },
+        {
+          "id": "13-5",
+          "etapa": 5,
+          "nombre": "La gran laguna",
+          "objetivo": "Números decimales",
+          "tipo": "Jefe",
+          "historia": "Coma Flotante se esconde en medio de la gran laguna.",
+          "reto": "Descubre la regla para mover la coma, opera con decimales y resuelve un problema de la reserva.",
+          "mecanica": "Combate en tres fases: regla, cálculo y transferencia",
+          "carta": "campina-13-5"
+        }
+      ],
+      "jefe": "coma_flotante",
+      "cartaLegendaria": "campina-13-6",
+      "jefeFases": [
+        "Descubrir la regla matemática",
+        "Resolver el desafío",
+        "Explicar y transferir a otro problema"
+      ]
     }
   ],
   "cartas": [
@@ -781,7 +1012,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Castillo de la Monclova",
       "categoria": "patrimonio",
-      "descripcion": "Fortaleza y paisaje vinculados a Fuentes de Andalucía.",
+      "descripcion": "Fortaleza de origen medieval en el término de Fuentes de Andalucía. La torre del homenaje cuadrangular y almenada se alza junto a una galería de arcos en dos plantas.",
       "rareza": "comun",
       "color": "#dda455"
     },
@@ -791,7 +1022,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Virgen de las Nieves",
       "categoria": "devocion",
-      "descripcion": "Referencia al patrimonio religioso y a la iglesia parroquial de Fuentes.",
+      "descripcion": "Advocación mariana presente en la tradición religiosa andaluza, cuya festividad se celebra el 5 de agosto. Aparece aquí como parte del patrimonio artístico y cultural del pueblo.",
       "rareza": "comun",
       "color": "#dda455"
     },
@@ -801,7 +1032,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Alarifes Ruiz Florindo",
       "categoria": "historia",
-      "descripcion": "Homenaje a los maestros de obras que inspiran este universo fantástico.",
+      "descripcion": "Familia de alarifes (maestros de obras) de Fuentes de Andalucía que trabajó en el barroco del siglo XVIII. El instituto de la localidad, punto de partida de esta aventura, lleva su nombre.",
       "rareza": "rara",
       "color": "#dda455"
     },
@@ -811,7 +1042,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Campos de cereal",
       "categoria": "campina",
-      "descripcion": "La campiña combina extensos campos de cereal y olivares.",
+      "descripcion": "La campiña sevillana es tierra de secano, de suelos fértiles y suaves lomas. El trigo, la cebada y el girasol se alternan con el olivar según la estación.",
       "rareza": "rara",
       "color": "#dda455"
     },
@@ -821,7 +1052,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Iglesia de San José",
       "categoria": "patrimonio",
-      "descripcion": "Un edificio del patrimonio monumental fontaniego.",
+      "descripcion": "Iglesia del antiguo convento mercedario de Fuentes de Andalucía. Juan Ruiz Florindo culminó la fachada en 1737.",
       "rareza": "epica",
       "color": "#dda455"
     },
@@ -831,7 +1062,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Casa Fernández Peñaranda",
       "categoria": "patrimonio",
-      "descripcion": "Una casa histórica recogida entre los monumentos de Fuentes.",
+      "descripcion": "Casa señorial de Fuentes de Andalucía. Las portadas, rejas y patios de este tipo de casas reflejan la riqueza de la arquitectura civil de la villa.",
       "rareza": "legendaria",
       "color": "#dda455"
     },
@@ -841,7 +1072,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Puerta de Sevilla",
       "categoria": "patrimonio",
-      "descripcion": "Una de las entradas monumentales de Carmona.",
+      "descripcion": "Puerta fortificada de origen romano, reformada en época islámica y cristiana. Es uno de los símbolos de Carmona y la entrada histórica desde el camino de Sevilla.",
       "rareza": "comun",
       "color": "#c485d8"
     },
@@ -851,7 +1082,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Murallas de Carmona",
       "categoria": "patrimonio",
-      "descripcion": "Las fortificaciones se convierten en un puzle de divisibilidad.",
+      "descripcion": "Recinto defensivo que protegió la ciudad desde la Antigüedad. Se conservan tramos de muralla y varias puertas monumentales.",
       "rareza": "comun",
       "color": "#c485d8"
     },
@@ -861,7 +1092,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Puerta de Córdoba",
       "categoria": "patrimonio",
-      "descripcion": "Otra puerta monumental de la ciudad.",
+      "descripcion": "Puerta romana por la que pasaba la Vía Augusta. Su fachada actual es neoclásica y tiene un gran arco central entre dos torreones.",
       "rareza": "rara",
       "color": "#c485d8"
     },
@@ -871,7 +1102,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Necrópolis romana",
       "categoria": "historia",
-      "descripcion": "Testimonio de la Carmona de época romana.",
+      "descripcion": "Cementerio de época romana con tumbas excavadas en la roca, como la Tumba de Servilia o la del Elefante. Es uno de los conjuntos arqueológicos más importantes de Andalucía.",
       "rareza": "rara",
       "color": "#c485d8"
     },
@@ -881,7 +1112,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Sergio Ramos",
       "categoria": "futbol",
-      "descripcion": "Futbolista nacido en Camas, con una trayectoria muy ligada al fútbol sevillano.",
+      "descripcion": "Futbolista nacido en Camas en 1986 que debutó en el Sevilla FC. Fue campeón del mundo con la selección española en 2010.",
       "rareza": "epica",
       "color": "#c485d8"
     },
@@ -891,7 +1122,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Alcázar de la Puerta de Sevilla",
       "categoria": "patrimonio",
-      "descripcion": "Complejo defensivo junto al acceso histórico.",
+      "descripcion": "Fortaleza levantada sobre la Puerta de Sevilla de Carmona. Desde su torre se domina la vega y los caminos que llegaban a la ciudad.",
       "rareza": "legendaria",
       "color": "#c485d8"
     },
@@ -901,7 +1132,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Torre de San Juan",
       "categoria": "patrimonio",
-      "descripcion": "Una de las torres del horizonte barroco de Écija.",
+      "descripcion": "Campanario barroco del siglo XVIII, decorado con azulejos de colores. Es una de las torres más admiradas del horizonte de Écija.",
       "rareza": "comun",
       "color": "#4ba6b5"
     },
@@ -911,7 +1142,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Torre de Santa Cruz",
       "categoria": "patrimonio",
-      "descripcion": "Campanario dentro de la célebre ruta de torres ecijanas.",
+      "descripcion": "Torre de la iglesia de Santa Cruz, parte de la ruta de las torres ecijanas. Sus campanas y remates forman parte del perfil barroco de la ciudad.",
       "rareza": "comun",
       "color": "#4ba6b5"
     },
@@ -921,7 +1152,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Plaza de España de Écija",
       "categoria": "patrimonio",
-      "descripcion": "Plaza histórica conocida popularmente como El Salón.",
+      "descripcion": "Plaza mayor de Écija, conocida popularmente como «el Salón». Es el centro de la vida de la ciudad y bajo ella se han hallado restos de su pasado.",
       "rareza": "rara",
       "color": "#4ba6b5"
     },
@@ -931,7 +1162,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Mosaicos de Astigi",
       "categoria": "historia",
-      "descripcion": "Recuerdo del importante pasado romano de Écija.",
+      "descripcion": "En época romana Écija se llamaba Astigi y fue una ciudad muy importante de la Bética. Muchos de sus mosaicos se exponen en el museo histórico de la ciudad.",
       "rareza": "rara",
       "color": "#4ba6b5"
     },
@@ -941,7 +1172,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "José Antonio Reyes",
       "categoria": "futbol",
-      "descripcion": "Futbolista nacido en Utrera y referente del fútbol sevillano.",
+      "descripcion": "Futbolista nacido en Utrera en 1983 que debutó muy joven en el Sevilla FC y jugó en clubes como el Arsenal. Ganó varias competiciones europeas con el Sevilla; falleció en 2019.",
       "rareza": "epica",
       "color": "#4ba6b5"
     },
@@ -951,7 +1182,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Ruta de las once torres",
       "categoria": "tradicion",
-      "descripcion": "Itinerario para descubrir el paisaje monumental ecijano.",
+      "descripcion": "Itinerario por los campanarios barrocos que dan a Écija el nombre de «ciudad de las torres». Recorrerlo es mirar la ciudad hacia arriba.",
       "rareza": "legendaria",
       "color": "#4ba6b5"
     },
@@ -961,7 +1192,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Puerta de Sevilla de Marchena",
       "categoria": "patrimonio",
-      "descripcion": "Una entrada a las murallas históricas de Marchena.",
+      "descripcion": "Puerta de la antigua muralla de Marchena, también conocida como Arco de la Rosa. Da paso al casco histórico de la villa.",
       "rareza": "comun",
       "color": "#89a75b"
     },
@@ -971,7 +1202,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Murallas de Marchena",
       "categoria": "patrimonio",
-      "descripcion": "El recinto medieval inspira retos sobre el reparto de recursos.",
+      "descripcion": "Restos del recinto amurallado medieval que protegía Marchena. Sus tramos y puertas recuerdan la importancia de la villa en la campiña.",
       "rareza": "comun",
       "color": "#89a75b"
     },
@@ -981,7 +1212,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Olivos de la Campiña",
       "categoria": "campina",
-      "descripcion": "Árboles asociados al paisaje agrícola sevillano.",
+      "descripcion": "El olivar ocupa buena parte de la campiña sevillana. De la aceituna se obtienen aceite y aceituna de mesa, de la que la provincia de Sevilla es gran productora.",
       "rareza": "rara",
       "color": "#89a75b"
     },
@@ -991,7 +1222,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Almazara tradicional",
       "categoria": "tradicion",
-      "descripcion": "La extracción del aceite inspira problemas con fracciones.",
+      "descripcion": "En la almazara se lava, muele y prensa la aceituna para obtener el aceite de oliva. Antes se usaban molinos de piedra y prensas de viga; hoy, máquinas modernas.",
       "rareza": "rara",
       "color": "#89a75b"
     },
@@ -1001,7 +1232,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Azulejo de la cosecha",
       "categoria": "tradicion",
-      "descripcion": "Pieza ficticia del juego inspirada en la decoración cerámica andaluza.",
+      "descripcion": "Pieza inventada para el juego, inspirada en los azulejos andaluces. Representa la cosecha repartida en partes iguales, como una fracción.",
       "rareza": "epica",
       "color": "#89a75b"
     },
@@ -1011,7 +1242,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Trigal compartido",
       "categoria": "campina",
-      "descripcion": "La historia transforma una cosecha en un problema de partes y todo.",
+      "descripcion": "Carta legendaria inventada para el juego. Simboliza el trabajo compartido en el campo: un todo que se reparte en partes.",
       "rareza": "legendaria",
       "color": "#89a75b"
     },
@@ -1021,7 +1252,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Torre del Homenaje",
       "categoria": "patrimonio",
-      "descripcion": "Torre del recinto histórico del Cerro de San Cristóbal.",
+      "descripcion": "Torre del castillo medieval de Estepa, en lo alto del Cerro de San Cristóbal. Desde allí se domina un amplio paisaje de campiña y sierra.",
       "rareza": "comun",
       "color": "#bf8b5c"
     },
@@ -1031,7 +1262,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Cerro de San Cristóbal",
       "categoria": "patrimonio",
-      "descripcion": "Un balcón sobre Estepa y su entorno.",
+      "descripcion": "Cerro sobre el que se asentó la Estepa histórica, con su castillo y su iglesia. Por sus vistas, a Estepa la llaman «el Balcón de Andalucía».",
       "rareza": "comun",
       "color": "#bf8b5c"
     },
@@ -1041,7 +1272,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Mantecados de Estepa",
       "categoria": "tradicion",
-      "descripcion": "Dulces tradicionales asociados a la localidad.",
+      "descripcion": "Dulce navideño de manteca, harina y azúcar, famoso en toda España. Su elaboración es una tradición artesanal e industrial muy importante en Estepa.",
       "rareza": "rara",
       "color": "#bf8b5c"
     },
@@ -1051,7 +1282,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Polvorones",
       "categoria": "tradicion",
-      "descripcion": "Otro dulce tradicional que motiva retos de porcentajes.",
+      "descripcion": "Dulce de la misma familia que el mantecado, con almendra y forma ovalada, que se deshace al morderlo. Se envuelve tradicionalmente en papel de seda.",
       "rareza": "rara",
       "color": "#bf8b5c"
     },
@@ -1061,7 +1292,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Olivares de Estepa",
       "categoria": "campina",
-      "descripcion": "El olivar da forma al paisaje agrario.",
+      "descripcion": "Los olivares rodean Estepa y forman terrazas en sus lomas. El aceite de la comarca tiene fama por su calidad.",
       "rareza": "epica",
       "color": "#bf8b5c"
     },
@@ -1071,7 +1302,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Plano del castillo",
       "categoria": "historia",
-      "descripcion": "Plano ficticio del juego para investigar escalas.",
+      "descripcion": "Plano inventado para el juego. Sirve para practicar escalas: cada centímetro del papel representa una distancia real.",
       "rareza": "legendaria",
       "color": "#bf8b5c"
     },
@@ -1081,7 +1312,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Antigua Universidad de Osuna",
       "categoria": "patrimonio",
-      "descripcion": "Edificio emblemático de la historia académica de Osuna.",
+      "descripcion": "Universidad fundada en el siglo XVI por el conde de Ureña. Su edificio, con torres en las esquinas y patio central, domina Osuna desde lo alto.",
       "rareza": "comun",
       "color": "#779ad6"
     },
@@ -1091,7 +1322,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Colegiata de Osuna",
       "categoria": "patrimonio",
-      "descripcion": "Monumento destacado de la villa ducal.",
+      "descripcion": "Gran templo renacentista del siglo XVI, junto a la antigua universidad. Guarda obras de arte y el panteón de los duques de Osuna.",
       "rareza": "comun",
       "color": "#779ad6"
     },
@@ -1101,7 +1332,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Calle San Pedro",
       "categoria": "patrimonio",
-      "descripcion": "Calle conocida por sus palacios y arquitectura histórica.",
+      "descripcion": "Calle de Osuna famosa por sus palacios y portadas barrocas. Pasear por ella es recorrer la arquitectura señorial de la villa.",
       "rareza": "rara",
       "color": "#779ad6"
     },
@@ -1111,7 +1342,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Canteras de Osuna",
       "categoria": "patrimonio",
-      "descripcion": "Espacio de piedra que inspira los enigmas algebraicos.",
+      "descripcion": "Antiguas canteras de piedra explotadas desde época romana. Sus paredes talladas forman hoy un paisaje singular junto a la localidad.",
       "rareza": "rara",
       "color": "#779ad6"
     },
@@ -1121,7 +1352,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Villa ducal",
       "categoria": "historia",
-      "descripcion": "Recuerdo de la importante historia señorial de Osuna.",
+      "descripcion": "Osuna fue sede del ducado del mismo nombre, uno de los más poderosos de España. Sus palacios e iglesias recuerdan aquella época.",
       "rareza": "epica",
       "color": "#779ad6"
     },
@@ -1131,7 +1362,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Pergamino de la incógnita",
       "categoria": "historia",
-      "descripcion": "Objeto ficticio para resolver expresiones algebraicas.",
+      "descripcion": "Objeto inventado para el juego. Esconde expresiones algebraicas: letras que guardan números desconocidos.",
       "rareza": "legendaria",
       "color": "#779ad6"
     },
@@ -1141,7 +1372,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Puente de Isabel II",
       "categoria": "patrimonio",
-      "descripcion": "Puente de Triana que une las dos orillas del Guadalquivir.",
+      "descripcion": "Inaugurado en 1852, fue el primer puente fijo de hierro sobre el Guadalquivir en Sevilla. Une el barrio de Triana con el centro de la ciudad.",
       "rareza": "comun",
       "color": "#b787ce"
     },
@@ -1151,7 +1382,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Esperanza de Triana",
       "categoria": "devocion",
-      "descripcion": "Advocación mariana muy vinculada al barrio de Triana.",
+      "descripcion": "Advocación mariana de la Hermandad de la Esperanza de Triana, muy vinculada a los marineros del barrio. Procesiona en la Madrugada del Viernes Santo.",
       "rareza": "comun",
       "color": "#b787ce"
     },
@@ -1161,7 +1392,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Virgen de la Estrella",
       "categoria": "devocion",
-      "descripcion": "Devoción popular vinculada al patrimonio de Triana.",
+      "descripcion": "Advocación de la Hermandad de la Estrella, del barrio de Triana. Procesiona el Domingo de Ramos y es muy querida en el barrio.",
       "rareza": "rara",
       "color": "#b787ce"
     },
@@ -1171,7 +1402,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Cerámica de Triana",
       "categoria": "tradicion",
-      "descripcion": "Tradición artesanal ligada a talleres y azulejos.",
+      "descripcion": "Triana es desde hace siglos un gran centro alfarero. Sus talleres han dado azulejos, platos y piezas de cerámica que decoran toda Sevilla.",
       "rareza": "rara",
       "color": "#b787ce"
     },
@@ -1181,7 +1412,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Joaquín Sánchez",
       "categoria": "futbol",
-      "descripcion": "Leyenda del Real Betis Balompié nacida en El Puerto de Santa María.",
+      "descripcion": "Futbolista nacido en El Puerto de Santa María en 1981, símbolo del Real Betis Balompié. Se retiró en 2023, con más de 40 años.",
       "rareza": "epica",
       "color": "#b787ce"
     },
@@ -1191,7 +1422,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Rafael Gordillo",
       "categoria": "futbol",
-      "descripcion": "Referente histórico verdiblanco del fútbol andaluz.",
+      "descripcion": "Futbolista nacido en Almendralejo en 1957, referente histórico del Real Betis Balompié. También jugó en el Real Madrid y en la selección española.",
       "rareza": "legendaria",
       "color": "#b787ce"
     },
@@ -1201,7 +1432,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Castillo de Alcalá",
       "categoria": "patrimonio",
-      "descripcion": "Fortaleza ligada a la historia de Alcalá de Guadaíra.",
+      "descripcion": "Castillo de origen almohade, uno de los mayores recintos fortificados de la provincia. Se alza sobre el río Guadaíra.",
       "rareza": "comun",
       "color": "#70b9b1"
     },
@@ -1211,7 +1442,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Molinos del Guadaíra",
       "categoria": "patrimonio",
-      "descripcion": "Molinos de agua que aprovechan la corriente del río.",
+      "descripcion": "Durante siglos, decenas de molinos harineros aprovecharon la corriente del Guadaíra. Molían el trigo con el que se hacía el famoso pan de Alcalá.",
       "rareza": "comun",
       "color": "#70b9b1"
     },
@@ -1221,7 +1452,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Río Guadaíra",
       "categoria": "campina",
-      "descripcion": "Paisaje fluvial del entorno de Alcalá.",
+      "descripcion": "Afluente del Guadalquivir que atraviesa Alcalá de Guadaíra. Sus orillas, con pinares y molinos, forman un paisaje muy valioso.",
       "rareza": "rara",
       "color": "#70b9b1"
     },
@@ -1231,7 +1462,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Puente del Dragón",
       "categoria": "patrimonio",
-      "descripcion": "Puente contemporáneo con una silueta singular.",
+      "descripcion": "Puente moderno de Alcalá de Guadaíra cuya estructura, recubierta de cerámica, recuerda a un dragón. Es uno de los iconos contemporáneos de la ciudad.",
       "rareza": "rara",
       "color": "#70b9b1"
     },
@@ -1241,7 +1472,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Pan de Alcalá",
       "categoria": "tradicion",
-      "descripcion": "La tradición panadera inspira problemas funcionales.",
+      "descripcion": "A Alcalá se la conoció como «Alcalá de los Panaderos» porque abastecía de pan a Sevilla. La tradición panadera sigue viva en el pueblo.",
       "rareza": "epica",
       "color": "#70b9b1"
     },
@@ -1251,7 +1482,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Rueda del molino",
       "categoria": "historia",
-      "descripcion": "Objeto de juego inspirado en la mecánica hidráulica.",
+      "descripcion": "Rueda inspirada en los molinos hidráulicos. El agua mueve la rueda y la rueda mueve la piedra que muele el grano.",
       "rareza": "legendaria",
       "color": "#70b9b1"
     },
@@ -1261,7 +1492,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Anfiteatro de Itálica",
       "categoria": "patrimonio",
-      "descripcion": "Uno de los espacios más reconocibles del conjunto romano.",
+      "descripcion": "Uno de los mayores anfiteatros del Imperio romano, con capacidad para unos 25 000 espectadores. Se usaba para espectáculos de gladiadores.",
       "rareza": "comun",
       "color": "#cb9b6b"
     },
@@ -1271,7 +1502,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Mosaico romano",
       "categoria": "historia",
-      "descripcion": "Diseño geométrico basado en los mosaicos de la antigua ciudad.",
+      "descripcion": "Los suelos de las casas de Itálica se decoraban con mosaicos de teselas: figuras geométricas, aves y escenas mitológicas.",
       "rareza": "comun",
       "color": "#cb9b6b"
     },
@@ -1281,7 +1512,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "Teatro de Itálica",
       "categoria": "patrimonio",
-      "descripcion": "Edificio escénico del yacimiento arqueológico.",
+      "descripcion": "Teatro romano de Itálica, donde se representaban obras para el público de la ciudad. Sus gradas siguen en pie en el actual Santiponce.",
       "rareza": "rara",
       "color": "#cb9b6b"
     },
@@ -1291,7 +1522,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Trajano",
       "categoria": "historia",
-      "descripcion": "Emperador romano asociado a Itálica.",
+      "descripcion": "Marco Ulpio Trajano nació en Itálica en el año 53 y fue el primer emperador romano nacido fuera de Italia. Bajo su gobierno el Imperio alcanzó su mayor extensión.",
       "rareza": "rara",
       "color": "#cb9b6b"
     },
@@ -1301,7 +1532,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Adriano",
       "categoria": "historia",
-      "descripcion": "Emperador romano relacionado con la historia de Itálica.",
+      "descripcion": "Emperador romano muy ligado a Itálica, de donde procedía su familia. Embelleció la ciudad con nuevos barrios y edificios.",
       "rareza": "epica",
       "color": "#cb9b6b"
     },
@@ -1311,7 +1542,7 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Santiponce histórico",
       "categoria": "patrimonio",
-      "descripcion": "Municipio en cuyo entorno se conservan los restos de Itálica.",
+      "descripcion": "Localidad sevillana junto a la que se conservan las ruinas de Itálica. También alberga el monasterio de San Isidoro del Campo.",
       "rareza": "legendaria",
       "color": "#cb9b6b"
     },
@@ -1321,7 +1552,7 @@ window.GALOIS_CAMPINA={
       "etapa": 1,
       "nombre": "Esperanza Macarena",
       "categoria": "devocion",
-      "descripcion": "Advocación mariana vinculada a la Basílica de la Macarena.",
+      "descripcion": "Advocación mariana de la Hermandad de la Macarena, cuya basílica está junto a las murallas de Sevilla. Procesiona en la Madrugada del Viernes Santo.",
       "rareza": "comun",
       "color": "#b8779b"
     },
@@ -1331,7 +1562,7 @@ window.GALOIS_CAMPINA={
       "etapa": 2,
       "nombre": "Virgen de los Reyes",
       "categoria": "devocion",
-      "descripcion": "Advocación mariana de especial relevancia en la tradición sevillana.",
+      "descripcion": "Patrona de Sevilla y de su archidiócesis, venerada en la Catedral. Su procesión del 15 de agosto es una de las tradiciones más antiguas de la ciudad.",
       "rareza": "comun",
       "color": "#b8779b"
     },
@@ -1341,7 +1572,7 @@ window.GALOIS_CAMPINA={
       "etapa": 3,
       "nombre": "La Giralda",
       "categoria": "patrimonio",
-      "descripcion": "La gran torre que forma parte de la Catedral de Sevilla.",
+      "descripcion": "Antiguo alminar almohade del siglo XII, al que en el siglo XVI se añadió el campanario renacentista. Mide unos 100 metros y la corona el Giraldillo.",
       "rareza": "rara",
       "color": "#b8779b"
     },
@@ -1351,7 +1582,7 @@ window.GALOIS_CAMPINA={
       "etapa": 4,
       "nombre": "Real Alcázar",
       "categoria": "patrimonio",
-      "descripcion": "Conjunto palaciego y jardines históricos de Sevilla.",
+      "descripcion": "Conjunto de palacios y jardines usado por los reyes durante siglos, con arte mudéjar. Es Patrimonio de la Humanidad junto con la Catedral y el Archivo de Indias.",
       "rareza": "rara",
       "color": "#b8779b"
     },
@@ -1361,7 +1592,7 @@ window.GALOIS_CAMPINA={
       "etapa": 5,
       "nombre": "Jesús Navas",
       "categoria": "futbol",
-      "descripcion": "Futbolista de Los Palacios y Villafranca y leyenda del Sevilla FC.",
+      "descripcion": "Futbolista nacido en Los Palacios y Villafranca en 1985, capitán y leyenda del Sevilla FC. Fue campeón del mundo con la selección española en 2010.",
       "rareza": "epica",
       "color": "#b8779b"
     },
@@ -1371,9 +1602,189 @@ window.GALOIS_CAMPINA={
       "etapa": 6,
       "nombre": "Plaza de España",
       "categoria": "patrimonio",
-      "descripcion": "Conjunto monumental emblemático de Sevilla.",
+      "descripcion": "Obra del arquitecto Aníbal González para la Exposición Iberoamericana de 1929. Sus bancos de azulejos representan las provincias de España.",
       "rareza": "legendaria",
       "color": "#b8779b"
+    },
+    {
+      "id": "campina-11-1",
+      "mundo": 11,
+      "etapa": 1,
+      "nombre": "Traza en cuadrícula",
+      "categoria": "patrimonio",
+      "descripcion": "La Luisiana se trazó en el siglo XVIII con calles rectas que se cruzan en ángulo recto. Es un urbanismo planificado, propio del espíritu de la Ilustración.",
+      "rareza": "comun",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-2",
+      "mundo": 11,
+      "etapa": 2,
+      "nombre": "Colonos de Centroeuropa",
+      "categoria": "historia",
+      "descripcion": "Las Nuevas Poblaciones de Andalucía se fundaron en tiempos de Carlos III con familias llegadas de Centroeuropa. Cada familia recibió una «suerte»: un lote de tierra para cultivar.",
+      "rareza": "comun",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-3",
+      "mundo": 11,
+      "etapa": 3,
+      "nombre": "El Camino Real",
+      "categoria": "historia",
+      "descripcion": "La colonia se levantó junto al antiguo Camino Real que unía Madrid con Sevilla y Cádiz. Poblarlo hacía el viaje más seguro y daba servicio a los viajeros.",
+      "rareza": "rara",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-4",
+      "mundo": 11,
+      "etapa": 4,
+      "nombre": "Pablo de Olavide",
+      "categoria": "historia",
+      "descripcion": "Ilustrado nacido en Lima, asistente de Sevilla y superintendente de las Nuevas Poblaciones. Dirigió la fundación de las colonias de Sierra Morena y Andalucía.",
+      "rareza": "rara",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-5",
+      "mundo": 11,
+      "etapa": 5,
+      "nombre": "Purísima Concepción de La Luisiana",
+      "categoria": "patrimonio",
+      "descripcion": "La parroquia de la Purísima Concepción fue la primera construcción de la colonia. Se inauguró en 1769.",
+      "rareza": "epica",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-11-6",
+      "mundo": 11,
+      "etapa": 6,
+      "nombre": "El Campillo",
+      "categoria": "campina",
+      "descripcion": "Aldea del término de La Luisiana que también nació como Nueva Población. Sus calles y parcelas recuerdan el reparto ordenado de la tierra entre los colonos.",
+      "rareza": "legendaria",
+      "color": "#7fb0d8"
+    },
+    {
+      "id": "campina-12-1",
+      "mundo": 12,
+      "etapa": 1,
+      "nombre": "La gran campana",
+      "categoria": "tradicion",
+      "descripcion": "El nombre del pueblo evoca las campanas, que durante siglos marcaron las horas y el trabajo en el campo. Una campana es también un prodigio de medida: su tamaño decide su sonido.",
+      "rareza": "comun",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-2",
+      "mundo": 12,
+      "etapa": 2,
+      "nombre": "Santa María la Blanca de La Campana",
+      "categoria": "patrimonio",
+      "descripcion": "La iglesia de Santa María la Blanca se alza en la plaza de Andalucía. Sus dos torres desiguales la distinguen en el paisaje del pueblo.",
+      "rareza": "comun",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-3",
+      "mundo": 12,
+      "etapa": 3,
+      "nombre": "Campanas y relojes",
+      "categoria": "tradicion",
+      "descripcion": "Antes de los relojes de bolsillo, las campanas avisaban de las horas, de las fiestas y de los peligros. Cada toque tenía un significado que todo el pueblo conocía.",
+      "rareza": "rara",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-4",
+      "mundo": 12,
+      "etapa": 4,
+      "nombre": "Pesos y medidas antiguas",
+      "categoria": "historia",
+      "descripcion": "Antes del sistema métrico se usaban la vara, la arroba o la fanega, que cambiaban de una comarca a otra. En España el sistema métrico decimal se hizo oficial en 1849.",
+      "rareza": "rara",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-5",
+      "mundo": 12,
+      "etapa": 5,
+      "nombre": "Campiña de secano",
+      "categoria": "campina",
+      "descripcion": "Entre La Campana y Fuentes se extienden campos de cereal, girasol y olivar, con cortijos en lo alto de las lomas. Sus parcelas se miden hoy en hectáreas.",
+      "rareza": "epica",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-12-6",
+      "mundo": 12,
+      "etapa": 6,
+      "nombre": "El toque manual de campanas",
+      "categoria": "tradicion",
+      "descripcion": "Los toques manuales de campana son un patrimonio sonoro. En 2022 la UNESCO los reconoció en España como Patrimonio Cultural Inmaterial de la Humanidad.",
+      "rareza": "legendaria",
+      "color": "#c8a050"
+    },
+    {
+      "id": "campina-13-1",
+      "mundo": 13,
+      "etapa": 1,
+      "nombre": "Lagunas endorreicas",
+      "categoria": "campina",
+      "descripcion": "Son lagunas sin salida al mar: el agua de lluvia se acumula en hondonadas y se evapora en verano. Al secarse dejan una costra blanca de sal.",
+      "rareza": "comun",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-2",
+      "mundo": 13,
+      "etapa": 2,
+      "nombre": "Aves acuáticas",
+      "categoria": "campina",
+      "descripcion": "En invierno y primavera las lagunas de la campiña reciben flamencos, cigüeñuelas, patos y otras aves. Muchas se detienen aquí durante sus migraciones.",
+      "rareza": "comun",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-3",
+      "mundo": 13,
+      "etapa": 3,
+      "nombre": "Reserva natural",
+      "categoria": "patrimonio",
+      "descripcion": "La reserva natural del Complejo Endorreico de la Lantejuela protege las lagunas de la Ballestera y Calderón Chica, situadas en el término de Osuna. Sus aguas someras y salinas atraen a numerosas aves.",
+      "rareza": "rara",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-4",
+      "mundo": 13,
+      "etapa": 4,
+      "nombre": "Olivar de la campiña",
+      "categoria": "campina",
+      "descripcion": "El olivar rodea el pueblo y marca el paisaje en hileras ordenadas. La aceituna se pesa en kilos con decimales cuando llega a la cooperativa.",
+      "rareza": "rara",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-5",
+      "mundo": 13,
+      "etapa": 5,
+      "nombre": "Plaza e iglesia",
+      "categoria": "patrimonio",
+      "descripcion": "La iglesia de la Purísima Concepción está en la plaza de España de Lantejuela. El templo actual, de una sola nave y pequeño campanario, se inauguró en 1964.",
+      "rareza": "epica",
+      "color": "#5ab8b0"
+    },
+    {
+      "id": "campina-13-6",
+      "mundo": 13,
+      "etapa": 6,
+      "nombre": "El observatorio de aves",
+      "categoria": "campina",
+      "descripcion": "Desde los observatorios se cuentan las aves con prismáticos sin molestarlas. Los censos usan números decimales y porcentajes para seguir su evolución año a año.",
+      "rareza": "legendaria",
+      "color": "#5ab8b0"
     }
   ],
   "categorias": {
@@ -1390,5 +1801,87 @@ window.GALOIS_CAMPINA={
     "epica": "Épica",
     "legendaria": "Legendaria"
   },
-  "historiaCentral": "Los planos de los alarifes de Fuentes se han fragmentado en diez piezas del Compás de la Campiña. Cada reino conserva una pieza y seis cartas culturales. Al recuperar las diez piezas y dominar los desafíos, se restaura el archivo de Galois."
+  "historiaCentral": "Los planos de los alarifes de Fuentes se han fragmentado en trece piezas del Compás de la Campiña. Cada reino conserva una pieza y seis cartas culturales. Al recuperar las trece piezas y dominar los desafíos, se restaura el archivo de Galois.",
+  "caminos": [
+    [
+      1,
+      12,
+      13
+    ],
+    [
+      1,
+      11,
+      16
+    ],
+    [
+      1,
+      4,
+      19
+    ],
+    [
+      1,
+      13,
+      22
+    ],
+    [
+      11,
+      3,
+      13
+    ],
+    [
+      12,
+      2,
+      22
+    ],
+    [
+      4,
+      2,
+      28
+    ],
+    [
+      4,
+      13,
+      17
+    ],
+    [
+      13,
+      6,
+      15
+    ],
+    [
+      3,
+      6,
+      34
+    ],
+    [
+      6,
+      5,
+      24
+    ],
+    [
+      2,
+      8,
+      22
+    ],
+    [
+      2,
+      10,
+      33
+    ],
+    [
+      8,
+      10,
+      16
+    ],
+    [
+      10,
+      7,
+      2
+    ],
+    [
+      7,
+      9,
+      8
+    ]
+  ]
 };
